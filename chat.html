@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyMaxx AI Chat</title>
+
+  <link rel="stylesheet" href="chat.css">
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body data-theme="dark">
+
+<div id="ai-chat-root"></div>
+
+<script type="text/babel">
+  const { useState, useEffect, useRef } = React;
+
+  // Function to toggle dark/light mode
+  function toggleTheme() {
+    const currentTheme = document.body.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.body.setAttribute('data-theme', newTheme);
+  }
+
+  // --- ThemeToggle Component (Standalone for this minimal page) ---
+  const ThemeToggle = () => (
+          <button id="theme-toggle" className="theme-toggle" onClick={toggleTheme} aria-label="Toggle dark and light mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+  );
+
+  // NOTE: initialTools data structure is removed since no chips are rendered.
+
+  // --- Main Minimal Chat App Component ---
+  function MinimalChatApp({ userName }) {
+    const [messages, setMessages] = useState([]);
+    const [input, setInput] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [isVoiceMode, setIsVoiceMode] = useState(false);
+    const [showFullChat, setShowFullChat] = useState(false);
+    const chatEndRef = useRef(null);
+
+    const scrollToBottom = () => {
+      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    // --- Core Fetch Logic (connects to your secure backend) ---
+    const handleSendMessage = async (text) => {
+      if (!text.trim() || isLoading) return;
+
+      // Show the full chat window when the user sends the first message
+      setShowFullChat(true);
+
+      const newMessage = { sender: 'user', text };
+      setMessages((prev) => [...prev, newMessage]);
+      setInput('');
+      setIsLoading(true);
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text }),
+        });
+
+        if (!response.ok) {
+          throw new Error('Backend server error. Status: ' + response.status);
+        }
+
+        const data = await response.json();
+        const aiResponse = { sender: 'ai', text: data.response || "Sorry, I encountered an error." };
+        setMessages((prev) => [...prev, aiResponse]);
+
+      } catch (error) {
+        console.error("Chat error:", error);
+        const errorMsg = { sender: 'ai', text: "Connection error. Please check your backend server status (e.g., port 3000)." };
+        setMessages((prev) => [...prev, errorMsg]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    // --- Voice Mode Logic Placeholder ---
+    const toggleVoiceMode = () => {
+      setIsVoiceMode(!isVoiceMode);
+    };
+
+    useEffect(() => {
+      if (showFullChat) {
+        scrollToBottom();
+      }
+    }, [messages, showFullChat]);
+
+
+    // --- RENDERING ---
+    return (
+            <div className="chat-page-wrapper">
+
+              {/* TOP LEFT: Go Back/Home Link */}
+              <a href="index.html" className="go-back-link">StudyMaxx</a>
+
+              {/* TOP RIGHT: Theme Toggle */}
+              <ThemeToggle />
+
+              <h1 className="chat-greeting">Hello, {userName}</h1>
+
+              <div className="main-chat-container">
+                <form
+                        className="minimal-input-wrapper"
+                        onSubmit={(e) => { e.preventDefault(); handleSendMessage(input); }}
+                >
+                  <div className="minimal-input-area">
+                    {/* Plus button used for file upload/tools, kept as a placeholder action */}
+                    <button type="button" className="input-action-btn plus-btn" aria-label="Attach File/Tools">
+                      +
+                    </button>
+                    <input
+                            type="text"
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            placeholder={isVoiceMode ? "Speaking..." : "Ask StudyMaxx..."}
+                            disabled={isLoading || isVoiceMode}
+                    />
+                    <button
+                            type="submit"
+                            className="input-action-btn"
+                            disabled={isLoading || isVoiceMode || !input.trim()}
+                            aria-label="Send Message"
+                    >
+                      {isLoading ? '...' : '↑'}
+                    </button>
+                    <button
+                            type="button"
+                            className={`input-action-btn mic-btn ${isVoiceMode ? 'active' : ''}`}
+                            onClick={toggleVoiceMode}
+                            aria-label="Voice Mode"
+                    >
+                      {isVoiceMode ? '🛑' : '🎤'}
+                    </button>
+                  </div>
+
+                  {/* The tool-chips-container is removed */}
+
+                </form>
+
+              </div>
+            </div>
+    );
+  }
+
+  // Render the main chat app, using "Friend" as the placeholder name
+  ReactDOM.createRoot(document.getElementById("ai-chat-root"))
+          .render(<MinimalChatApp userName="Friend" />);
+</script>
+
+</body>
+</html>
