@@ -32,6 +32,31 @@
           </button>
   );
 
+  const Sidebar = ({ isOpen, historyItems }) => (
+          <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
+            <div className="sidebar-header">
+              <a href="index.html" className="sidebar-logo">StudyMaxx</a>
+            </div>
+
+            <button className="new-chat-btn">
+              <span>+</span> New Chat
+            </button>
+
+            <div className="history-list">
+              <div className="history-label">Recent</div>
+              {historyItems.map((item, index) => (
+                      <div key={index} className="history-item">
+                        {item}
+                      </div>
+              ))}
+
+              <div className="history-label">Previous 7 Days</div>
+              <div className="history-item">Calculus II Exam Prep</div>
+              <div className="history-item">Physics Lab Report</div>
+            </div>
+          </aside>
+  );
+
   // NOTE: initialTools data structure is removed since no chips are rendered.
 
   // --- Main Minimal Chat App Component ---
@@ -157,4 +182,5 @@
 </script>
 
 </body>
+
 </html>
