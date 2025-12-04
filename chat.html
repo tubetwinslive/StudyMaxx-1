@@ -65,12 +65,10 @@
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [isVoiceMode, setIsVoiceMode] = useState(false);
-    const [showFullChat, setShowFullChat] = useState(false);
-    const chatEndRef = useRef(null);
 
-    const scrollToBottom = () => {
-      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
+    //sidebar state
+    const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+    
 
     // --- Core Fetch Logic (connects to your secure backend) ---
     const handleSendMessage = async (text) => {
@@ -91,34 +89,7 @@
           body: JSON.stringify({ message: text }),
         });
 
-        if (!response.ok) {
-          throw new Error('Backend server error. Status: ' + response.status);
-        }
-
-        const data = await response.json();
-        const aiResponse = { sender: 'ai', text: data.response || "Sorry, I encountered an error." };
-        setMessages((prev) => [...prev, aiResponse]);
-
-      } catch (error) {
-        console.error("Chat error:", error);
-        const errorMsg = { sender: 'ai', text: "Connection error. Please check your backend server status (e.g., port 3000)." };
-        setMessages((prev) => [...prev, errorMsg]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    // --- Voice Mode Logic Placeholder ---
-    const toggleVoiceMode = () => {
-      setIsVoiceMode(!isVoiceMode);
-    };
-
-    useEffect(() => {
-      if (showFullChat) {
-        scrollToBottom();
-      }
-    }, [messages, showFullChat]);
-
+            
 
     // --- RENDERING ---
     return (
@@ -184,3 +155,4 @@
 </body>
 
 </html>
+
