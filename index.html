@@ -153,9 +153,7 @@
             </div>
         </div>
 
-
-        <div id="stats-root"></div>
-
+        
     </div>
 </section>
 
@@ -397,88 +395,14 @@
         );
     }
 
-    // --- 4. Feature Stats Visualization Component ---
-    function FeatureStats() {
-        const [stats, setStats] = useState({ aiInteractions: 0, notesProcessed: 0 });
-
-        useEffect(() => {
-            const fetchStats = () => {
-                setStats({
-                    aiInteractions: Math.floor(Math.random() * 500) + 1500,
-                    notesProcessed: Math.floor(Math.random() * 50) + 450,
-                });
-            };
-            fetchStats();
-
-            const interval = setInterval(fetchStats, 5000);
-            return () => clearInterval(interval);
-        }, []);
-
-        const maxInteractions = 2000;
-        const maxNotes = 500;
-
-        const interactionPercent = (stats.aiInteractions / maxInteractions) * 100;
-        const notesPercent = (stats.notesProcessed / maxNotes) * 100;
-
-        const StatBar = ({ label, value, max, percent }) => (
-            <div style={{ margin: '15px 0' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                    <span>{label}</span>
-                    <span style={{color: 'var(--purple-lighter)'}}>{value}</span>
-                </div>
-                <div style={{ background: 'rgba(147, 51, 234, 0.2)', height: '8px', borderRadius: '4px', overflow: 'hidden' }}>
-                    <div style={{
-                        width: `${percent}%`,
-                        height: '100%',
-                        background: 'var(--primary-purple)',
-                        transition: 'width 1s ease-out'
-                    }}></div>
-                </div>
-            </div>
-        );
-
-        return (
-            <div style={{
-                maxWidth: '450px',
-                margin: '50px auto 0 auto',
-                padding: '25px',
-                background: 'var(--card-bg)',
-                borderRadius: '12px',
-                border: '1px solid var(--border-color)',
-                boxShadow: '0 5px 15px rgba(0,0,0,0.2)'
-            }}>
-                <h3 style={{ color: 'var(--text-primary)', marginBottom: '20px' }}>Daily Feature Usage (Live)</h3>
-                <StatBar
-                    label="AI Tutor Interactions"
-                    value={stats.aiInteractions}
-                    max={maxInteractions}
-                    percent={interactionPercent}
-                />
-                <StatBar
-                    label="Notes Summarized"
-                    value={stats.notesProcessed}
-                    max={maxNotes}
-                    percent={notesPercent}
-                />
-            </div>
-        );
-    }
-
-    // --- 5. Team Modal Component (Removed) ---
-    // The component logic and rendering were removed.
-
 
     // --- Rendering all components ---
-    // REMOVED: ReactDOM.createRoot(document.getElementById("alert-root")).render(<AlertManager />);
 
     ReactDOM.createRoot(document.getElementById("greeting-root-hero"))
         .render(<HeaderGreeting />);
 
     ReactDOM.createRoot(document.getElementById("back-to-top-root"))
         .render(<BackToTop />);
-
-    ReactDOM.createRoot(document.getElementById("stats-root"))
-        .render(<FeatureStats />);
 </script>
 
 <footer class="footer">
