@@ -25,10 +25,14 @@
     document.body.setAttribute('data-theme', newTheme);
   }
 
-  // --- ThemeToggle Component (Standalone for this minimal page) ---
   const ThemeToggle = () => (
           <button id="theme-toggle" className="theme-toggle" onClick={toggleTheme} aria-label="Toggle dark and light mode">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
           </button>
   );
 
@@ -57,25 +61,20 @@
           </aside>
   );
 
-  // NOTE: initialTools data structure is removed since no chips are rendered.
-
-  // --- Main Minimal Chat App Component ---
   function MinimalChatApp({ userName }) {
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [isVoiceMode, setIsVoiceMode] = useState(false);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [chatHistory, setChatHistory] = useState([
+      "Database Schema Help",
+      "React Component Logic",
+      "Study Plan for Finals"
+    ]);
 
-    //sidebar state
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true)
-    
-
-    // --- Core Fetch Logic (connects to your secure backend) ---
     const handleSendMessage = async (text) => {
       if (!text.trim() || isLoading) return;
-
-      // Show the full chat window when the user sends the first message
-      setShowFullChat(true);
 
       const newMessage = { sender: 'user', text };
       setMessages((prev) => [...prev, newMessage]);
@@ -89,31 +88,53 @@
           body: JSON.stringify({ message: text }),
         });
 
-            
+        if (!response.ok) throw new Error('Backend error');
 
-    // --- RENDERING ---
+        const data = await response.json();
+        setMessages((prev) => [...prev, { sender: 'ai', text: data.response }]);
+      } catch (error) {
+        setMessages((prev) => [...prev, { sender: 'ai', text: "Error: Could not connect to the server." }]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
     return (
             <div className="app-shell">
-
-              {/* Left Sidebar */}
               <Sidebar isOpen={isSidebarOpen} historyItems={chatHistory} />
 
-              {/* Main Content Area */}
               <main className="chat-page-wrapper">
-
-                {/* Top Left: Sidebar Toggle */}
                 <button
                         className="sidebar-toggle-btn"
                         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
                         aria-label="Toggle Sidebar"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+                  </svg>
                 </button>
 
-                {/* Top Right: Theme Toggle */}
                 <ThemeToggle />
 
-                <h1 className="chat-greeting">Hello, {userName}</h1>
+                {messages.length === 0 && <h1 className="chat-greeting">Hello, {userName}</h1>}
+
+                <div className="message-container" style={{ flexGrow: 1, width: '100%', maxWidth: '700px', overflowY: 'auto', padding: '20px 0' }}>
+                  {messages.map((m, i) => (
+                          <div key={i} style={{
+                            marginBottom: '20px',
+                            textAlign: m.sender === 'user' ? 'right' : 'left',
+                            padding: '10px',
+                            borderRadius: '12px',
+                            background: m.sender === 'user' ? 'transparent' : 'var(--card-bg)',
+                            border: m.sender === 'user' ? 'none' : '1px solid var(--border-color)'
+                          }}>
+                            <div style={{ fontWeight: 'bold', color: 'var(--primary-purple)', marginBottom: '5px' }}>
+                              {m.sender === 'user' ? 'You' : 'StudyMaxx'}
+                            </div>
+                            <div style={{ color: 'var(--text-primary)' }}>{m.text}</div>
+                          </div>
+                  ))}
+                </div>
 
                 <div className="main-chat-container">
                   <form className="minimal-input-wrapper" onSubmit={(e) => { e.preventDefault(); handleSendMessage(input); }}>
@@ -139,31 +160,13 @@
                     </div>
                   </form>
                 </div>
-
-                {/* Messages Display (Optional: Only show if there are messages) */}
-                {messages.length > 0 && (
-                        <div style={{ marginTop: '20px', maxWidth: '700px', width: '100%', overflowY: 'auto', maxHeight: '400px', padding: '10px' }}>
-                          {messages.map((m, i) => (
-                                  <div key={i} style={{ marginBottom: '10px', textAlign: m.sender === 'user' ? 'right' : 'left', color: m.sender === 'user' ? 'var(--primary-purple)' : 'var(--text-primary)' }}>
-                                    <strong>{m.sender === 'user' ? 'You' : 'AI'}:</strong> {m.text}
-                                  </div>
-                          ))}
-                        </div>
-                )}
-
               </main>
             </div>
-      );
+    );
   }
 
-  // Render the main chat app, using "Friend" as the placeholder name
   ReactDOM.createRoot(document.getElementById("ai-chat-root"))
           .render(<MinimalChatApp userName="Friend" />);
 </script>
-
 </body>
-
 </html>
-
-
-
