@@ -44,6 +44,11 @@ body {
   transition: background-color 0.3s, color 0.3s;
 }
 
+/* .container { REMOVED - NOW IN global.css } */
+
+/* .header { and all related styles REMOVED - NOW IN global.css } */
+
+
 /* Hero Section with animated blobs and word animations */
 .hero {
   padding: 120px 0;
@@ -520,31 +525,50 @@ body {
   transform: translateY(0);
 }
 
+/* Ensure the wrapper acts as a viewport */
 .reviews-carousel-wrapper {
   position: relative;
   overflow: hidden;
+  padding: 20px 0; /* Add padding so hover transforms aren't clipped */
 }
 
 .reviews-grid {
   display: flex;
   width: 100%;
-  gap: 2.5rem;
-  transition: transform 0.5s ease-in-out;
-  padding-bottom: 30px;
+  gap: 2rem; /* Consistent gap */
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: grab;
+}
+
+.reviews-grid:active {
+  cursor: grabbing;
 }
 
 .review-card {
-  background: rgba(26, 26, 26, 0.8);
+  background: var(--card-bg);
   border: 1px solid rgba(147, 51, 234, 0.15);
   padding: 2.5rem;
   border-radius: 12px;
   transition: all 0.4s ease;
   backdrop-filter: blur(8px);
-  min-width: calc(100% / 3 - (2.5rem * 2 / 3));
-  flex-shrink: 0;
+  /* Calculate width: 100% of container minus the gaps, divided by 3 visible cards */
+  flex: 0 0 calc((100% - (2rem * 2)) / 3);
   box-sizing: border-box;
 }
 
+/* Tablet: Show 2 cards */
+@media (max-width: 992px) {
+  .review-card {
+    flex: 0 0 calc((100% - 2rem) / 2);
+  }
+}
+
+/* Mobile: Show 1 card */
+@media (max-width: 600px) {
+  .review-card {
+    flex: 0 0 100%;
+  }
+}
 [data-theme="light"] .review-card {
   background: var(--card-bg);
   border-color: var(--border-color);
@@ -851,7 +875,9 @@ body {
   padding: 0 20px;
 }
 
-/* HEADER / NAVIGATION STYLES*/
+/* =================================================================
+   HEADER / NAVIGATION STYLES
+   ================================================================= */
 
 /* Header Wrapper (Transparent/Open) */
 .header {
@@ -1025,6 +1051,7 @@ body {
   box-shadow: none;
 }
 
+/* LIGHT MODE FIX: CTA */
 [data-theme="light"] .cta-btn {
   color: var(--text-primary);
   border-color: var(--text-primary);
@@ -1081,7 +1108,9 @@ body {
   transform: rotate(15deg) scale(1.05);
 }
 
-/* FOOTER STYLES*/
+/* =================================================================
+   FOOTER STYLES
+   ================================================================= */
 
 .footer {
   border-top: 1px solid rgba(147, 51, 234, 0.1);
