@@ -1,54 +1,3 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-:root {
-  /* Common */
-  --primary-purple: #9333ea;
-  --purple-light: #a855f7;
-  --purple-lighter: #c084fc;
-
-  /* Dark Mode Defaults */
-  --bg-color: #0f0f0f;
-  --dark-bg: #0f0f0f;
-  --card-bg: #1a1a1a;
-  --border-color: #2a2a2a;
-  --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  /* --header-bg: rgba(26, 26, 26, 0.9); REMOVED - NOW IN global.css */
-}
-
-/* Light Mode Variables */
-[data-theme="light"] {
-  --bg-color: #ffffff;
-  --dark-bg: #f8f8f8;
-  --card-bg: #ffffff;
-  --border-color: #e0e0e0;
-  --text-primary: #1a1a1a;
-  --text-secondary: #666666;
-  /* --header-bg: rgba(255, 255, 255, 0.9); REMOVED - NOW IN global.css */
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", sans-serif;
-  background-color: var(--bg-color);
-  color: var(--text-primary);
-  line-height: 1.6;
-  overflow-x: hidden;
-  transition: background-color 0.3s, color 0.3s;
-}
-
-/* .container { REMOVED - NOW IN global.css } */
-
-/* .header { and all related styles REMOVED - NOW IN global.css } */
-
-
 /* Hero Section with animated blobs and word animations */
 .hero {
   padding: 120px 0;
@@ -842,37 +791,6 @@ body {
   display: flex;
   justify-content: center;
   gap: 1.5rem;
-}
-
-:root {
-  /* Common */
-  --primary-purple: #9333ea;
-  --purple-light: #a855f7;
-  --purple-lighter: #c084fc;
-
-  /* Dark Mode Defaults */
-  --bg-color: #0f0f0f; /* Keep for component use */
-  --card-bg: #1a1a1a; /* Keep for component use */
-  --border-color: #2a2a2a;
-  --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --header-bg: rgba(26, 26, 26, 0.9); /* High opacity dark background */
-}
-
-/* Light Mode Variables */
-[data-theme="light"] {
-  --bg-color: #ffffff;
-  --card-bg: #ffffff;
-  --border-color: #e0e0e0;
-  --text-primary: #1a1a1a;
-  --text-secondary: #666666;
-  --header-bg: rgba(255, 255, 255, 0.9); /* High opacity light background */
-}
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px;
 }
 
 /* =================================================================
