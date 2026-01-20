@@ -1,6 +1,6 @@
 /* Hero Section with animated blobs and word animations */
 .hero {
-  padding: 120px 0;
+  padding: 0 0 120px 0;
   min-height: 60vh;
   text-align: center;
   position: relative;
@@ -43,6 +43,7 @@
 
 /* Ensure the text content is above the video and overlay */
 .hero-content {
+  padding-top: 100px;
   position: relative;
   z-index: 2;
 }
@@ -927,8 +928,10 @@
   -webkit-backdrop-filter: blur(12px);
   border-bottom: none !important;
   box-shadow: none !important;
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  width: 100%;
   z-index: 100;
   transition: background-color 0.3s ease;
   padding: 1rem 0;
