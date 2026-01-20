@@ -1,9 +1,12 @@
 /* Hero Section with animated blobs and word animations */
 .hero {
   padding: 120px 0;
+  min-height: 60vh;
   text-align: center;
   position: relative;
   overflow: hidden;
+  display: flex;
+  align-items: center;
 }
 
 .hero-background {
@@ -155,6 +158,28 @@
   justify-content: center;
   animation: fade-in 0.8s ease 1s forwards;
   opacity: 0;
+}
+
+/* Hero pc scaling */
+@media (min-width: 1024px) {
+  .hero {
+    padding: 200px 0; /* Significantly increases vertical space */
+    min-height: 90vh; /* Almost fills the entire viewport height on PC */
+  }
+
+  .hero-title {
+    font-size: 5rem; /* Larger title for big screens */
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-subtitle {
+    font-size: 1.6rem; /* Proportional subtitle increase */
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 /* Hero Mobile Scaling */
