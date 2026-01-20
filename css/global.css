@@ -12,12 +12,12 @@
     --purple-lighter: #c084fc;
 
     /* Dark Mode Defaults */
-    --bg-color: #0f0f0f; /* Keep for component use */
-    --card-bg: #1a1a1a; /* Keep for component use */
+    --bg-color: #0f0f0f;
+    --card-bg: #1a1a1a;
     --border-color: #2a2a2a;
     --text-primary: #ffffff;
     --text-secondary: #a0a0a0;
-    --header-bg: rgba(26, 26, 26, 0.9); /* High opacity dark background */
+    --header-bg: rgba(26, 26, 26, 0.9);
 }
 
 /* Light Mode Variables */
@@ -27,7 +27,7 @@
     --border-color: #e0e0e0;
     --text-primary: #1a1a1a;
     --text-secondary: #666666;
-    --header-bg: rgba(255, 255, 255, 0.9); /* High opacity light background */
+    --header-bg: rgba(255, 255, 255, 0.9);
 }
 
 .container {
@@ -57,7 +57,7 @@ body {
     left: 0;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    z-index: 10000; /* Higher than your header (100) */
+    z-index: 10000;
     pointer-events: none;
     will-change: left, top;
 }
@@ -65,13 +65,12 @@ body {
 .cursor-dot {
     width: 8px;
     height: 8px;
-    background-color: var(--primary-purple);
+    background-color: var(--text-secondary);
 }
 
 .cursor-outline {
     width: 40px;
     height: 40px;
-    border: 2px solid var(--primary-purple);
-    /* The transition creates the "follower" lag effect */
+    border: 2px solid var(--text-secondary);
     transition: left 0.1s ease-out, top 0.1s ease-out, width 0.2s, height 0.2s;
 }
