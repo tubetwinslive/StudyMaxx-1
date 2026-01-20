@@ -294,24 +294,94 @@
 }
 
 
-/* Why Choose Us Section & Grid (Uses feature-card styling) */
-.why-choose-us {
+/* Our Mission Section Styling */
+.our-mission {
   padding: 100px 0;
-  background-color: var(--dark-bg);
   opacity: 0;
   transform: translateY(50px);
   transition: opacity 0.8s ease, transform 0.8s ease;
 }
 
-.why-choose-us.animated {
+.our-mission.animated {
   opacity: 1;
   transform: translateY(0);
 }
 
-.choose-us-grid {
+.mission-container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2.5rem;
+  grid-template-columns: 1fr 1fr; /* Two equal columns */
+  gap: 4rem;
+  align-items: center;
+}
+
+.mission-text-content {
+  text-align: left;
+}
+
+.section-title.left-align {
+  text-align: left;
+  margin-bottom: 1.5rem;
+}
+
+.section-description-mission {
+  color: var(--text-secondary);
+  font-size: 1.15rem;
+  line-height: 1.8;
+}
+
+/* Minimal Tiles Styling */
+.mission-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.minimal-tile {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: var(--card-bg);
+  border: 1px solid rgba(147, 51, 234, 0.1);
+  border-radius: 16px;
+  transition: all 0.3s ease;
+}
+
+.minimal-tile:hover {
+  border-color: var(--primary-purple);
+  transform: translateX(10px); /* Slides right slightly on hover */
+  background: rgba(147, 51, 234, 0.05);
+}
+
+.tile-icon {
+  font-size: 2rem;
+  background: rgba(147, 51, 234, 0.1);
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.tile-text h4 {
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+  font-size: 1.1rem;
+}
+
+.tile-text p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 992px) {
+  .mission-container {
+    grid-template-columns: 1fr; /* Stack on small screens */
+    gap: 2.5rem;
+  }
 }
 
 /* Feature Icon Wrapper (Visual Consistency with Images) */

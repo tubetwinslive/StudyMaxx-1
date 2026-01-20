@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }, observerOptions);
 
-  document.querySelectorAll(".why-choose-us, .features, .reviews, .team, .join-us, .title-word, .feature-card, .review-card, .team-card").forEach((el) => {
+  document.querySelectorAll(".our-mission, .features, .reviews, .team, .join-us, .title-word, .feature-card, .review-card, .team-card").forEach((el) => {
     observer.observe(el);
   });
 
