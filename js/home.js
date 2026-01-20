@@ -84,7 +84,24 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => { logo.style.animation = "spin 0.6s ease"; }, 10);
   });
 
-  // --- 2. THEME TOGGLE ---
+  // Custom cursor logic
+  const dot = document.getElementById("cursor-dot");
+  const outline = document.getElementById("cursor-outline");
+
+  window.addEventListener("mousemove", (e) => {
+    const posX = e.clientX;
+    const posY = e.clientY;
+
+    // Move the solid dot instantly
+    dot.style.left = `${posX}px`;
+    dot.style.top = `${posY}px`;
+
+    // Move the outline (CSS transition handles the smooth follow)
+    outline.style.left = `${posX}px`;
+    outline.style.top = `${posY}px`;
+  });
+
+  // Theme toggle
 
   const body = document.body;
   const themeToggle = document.getElementById('theme-toggle');
@@ -98,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem('theme', newTheme);
   });
 
-  // --- 3. TEAM SECTION CUSTOM SCROLLBAR ---
+  // Team section scroll bar
 
   const teamWrapper = document.getElementById('team-marquee-wrapper');
   const thumb = document.getElementById('custom-scroll-thumb');
@@ -124,7 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateThumb();
   }
 
-  // --- 4. TESTIMONIAL CAROUSEL (SWIPE + NAVIGATION) ---
+  // --- 4. Testimonial carousel
 
   const carousel = document.querySelector('.testimonial-carousel');
   const indicators = document.querySelectorAll('.indicator');
