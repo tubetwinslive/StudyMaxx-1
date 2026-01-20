@@ -84,6 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => { logo.style.animation = "spin 0.6s ease"; }, 10);
   });
 
+
   // Custom cursor logic
   const dot = document.getElementById("cursor-dot");
   const outline = document.getElementById("cursor-outline");
@@ -100,6 +101,22 @@ document.addEventListener("DOMContentLoaded", () => {
     outline.style.left = `${posX}px`;
     outline.style.top = `${posY}px`;
   });
+
+  // hover effect for the cursor
+  const interactables = document.querySelectorAll('a, button, .js-3d-card');
+  interactables.forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      outline.style.width = '60px';
+      outline.style.height = '60px';
+      outline.style.backgroundColor = 'rgba(147, 51, 234, 0.1)';
+    });
+    el.addEventListener('mouseleave', () => {
+      outline.style.width = '40px';
+      outline.style.height = '40px';
+      outline.style.backgroundColor = 'transparent';
+    });
+  });
+
 
   // Theme toggle
 
@@ -227,7 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener('resize', updateCarousel);
   updateCarousel();
 
-  // --- 5. 3D HOVER CARDS (TILT EFFECT) ---
+  // 3D HOVER CARDS (TILT EFFECT)
 
   const tiltCards = document.querySelectorAll('.js-3d-card');
   tiltCards.forEach(card => {
