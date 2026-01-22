@@ -448,7 +448,7 @@
 /* Features Section (3D Hover Cards) */
 .features {
   padding: 100px 0;
-  background-color: var(--dark-bg);
+  background-color: var(--bg-color);
   opacity: 0;
   transform: translateY(50px);
   transition: opacity 0.8s ease, transform 0.8s ease;
@@ -459,132 +459,126 @@
   transform: translateY(0);
 }
 
-/* Update this section in your home.css */
 .features-grid {
   display: grid;
-  /* Changed from auto-fit to a specific 2-column or 4-column layout */
-  grid-template-columns: repeat(2, 1fr);
-  gap: 2.5rem;
-  max-width: 900px; /* Optional: Constrains the width so 4 cards don't get too wide */
+  /* Defining a 3-column grid to allow 2:1 ratio spanning */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  max-width: 1100px;
   margin: 0 auto;
 }
 
-/* Tablet/Mobile adjustment */
-@media (max-width: 768px) {
-  .features-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
+/* Base Card Styling */
 .feature-card {
-  /* background: rgba(26, 26, 26, 0.6); REMOVED */
-  border: 1px solid rgba(147, 51, 234, 0.2);
-  padding: 2.5rem;
-  border-radius: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  padding: 2rem;
+  border-radius: 20px; /* Softer corners like the screenshot */
   transition: all 0.4s ease;
-  text-align: center;
-  backdrop-filter: blur(8px);
   position: relative;
   overflow: hidden;
-  /* 3D CARD SETUP */
-  perspective: 1000px;
-  transform-style: preserve-3d;
-  background: var(--card-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: left; /* Aligned left like the screenshot */
 }
 
-/* Ensure the anchor link takes on card properties */
-.feature-card a {
-  text-decoration: none;
-  color: inherit;
-  display: block;
+/* The "Uneven" Logic */
+.card-wide {
+  grid-column: span 2; /* Takes up 2/3 of the row */
 }
 
-/* Card Accent: Removing the confusing background effect */
-.card-accent {
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: transparent;
-  transition: all 0.4s ease;
-  pointer-events: none;
-  transform: translateZ(50px);
+/* Horizontal Layout for Wide Cards */
+.card-horizontal-content {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  height: 100%;
 }
 
-.feature-card:hover .card-accent {
-  top: -25%;
-  left: -25%;
-}
-
-/* Light Mode Card Adjustments */
-[data-theme="light"] .feature-card {
-  background: var(--card-bg);
-  border-color: var(--border-color);
-}
-[data-theme="light"] .feature-card:hover {
-  box-shadow: 0 10px 40px rgba(147, 51, 234, 0.1);
-}
-
-.feature-card[data-index="0"] {
-  animation-delay: 0.1s;
-}
-.feature-card[data-index="1"] {
-  animation-delay: 0.2s;
-}
-.feature-card[data-index="2"] {
-  animation-delay: 0.3s;
-}
-.feature-card[data-index="3"] {
-  animation-delay: 0.4s;
-}
-.feature-card[data-index="4"] {
-  animation-delay: 0.5s;
-}
-.feature-card[data-index="5"] {
-  animation-delay: 0.6s;
-}
-
-@keyframes card-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.feature-card:hover {
-  border-color: var(--primary-purple);
-  transform: scale(1.05);
-  box-shadow: 0 10px 40px rgba(147, 51, 234, 0.25);
-}
-
-/* Image wrapper kept for features section */
+/* Image Wrapper Adjustments */
 .feature-image-wrapper {
   position: relative;
   width: 100%;
-  height: 150px;
-  margin-bottom: 1.5rem;
-  border-radius: 8px;
+  height: 180px;
+  border-radius: 12px;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, rgba(147, 51, 234, 0.1), rgba(168, 85, 247, 0.1));
+  background: #f0f0f0;
+}
+
+.card-wide .feature-image-wrapper {
+  width: 50%; /* Image takes half of the wide card */
+  height: 240px;
 }
 
 .feature-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s ease;
 }
 
-.feature-card:hover .feature-image {
-  transform: scale(1.1);
+/* Icon Box Styling (Matches the floating icons in your screenshot) */
+.icon-box {
+  width: 48px;
+  height: 48px;
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  font-size: 1.2rem;
+}
+
+/* Text Content */
+.feature-text {
+  flex: 1;
+}
+
+.feature-card h3 {
+  font-size: 1.4rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.feature-card p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* Hover Effects */
+.feature-card:hover {
+  border-color: var(--primary-purple);
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] .feature-card:hover {
+  box-shadow: 0 12px 30px rgba(147, 51, 234, 0.15);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 992px) {
+  .features-grid {
+    grid-template-columns: 1fr; /* Stack everything in one column */
+  }
+
+  .card-wide {
+    grid-column: span 1;
+  }
+
+  .card-horizontal-content {
+    flex-direction: column; /* Stack image and text inside the card */
+    gap: 1.5rem;
+  }
+
+  .card-wide .feature-image-wrapper {
+    width: 100%;
+  }
 }
 
 
