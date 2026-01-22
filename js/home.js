@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add('animated');
-        if (entry.target.id === 'features' || entry.target.id === 'why-choose-us') {
+        if (entry.target.id === 'features' || entry.target.id === 'our-mission') {
           entry.target.querySelectorAll('.feature-card').forEach((card) => {
             card.style.animation = getComputedStyle(card).animation;
           });
