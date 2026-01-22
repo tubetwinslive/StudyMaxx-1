@@ -379,7 +379,7 @@
   background: rgba(147, 51, 234, 0.05);
 }
 
-.tile-icon {
+.tile-icon img {
   font-size: 2rem;
   background: rgba(147, 51, 234, 0.1);
   width: 60px;
