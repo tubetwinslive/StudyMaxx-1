@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomodoro Timer</title>
+    <link rel="stylesheet" href="global.css">
+    <link rel="stylesheet" href="pomodoro.css">
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <div class="container">
+        <main class="pomodoro-wrapper">
+            <h1 class="pomodoro-title">Pomodoro Timer</h1>
+            
+            <!-- Timer Display -->
+            <div class="timer-display">
+                <div class="timer-circle">
+                    <svg class="progress-ring" viewBox="0 0 200 200">
+                        <circle class="progress-ring-bg" cx="100" cy="100" r="90"/>
+                        <circle class="progress-ring-circle" cx="100" cy="100" r="90"/>
+                    </svg>
+                    <div class="timer-text">
+                        <span id="minutes">25</span>:<span id="seconds">00</span>
+                    </div>
+                </div>
+                <p class="timer-label" id="timerLabel">Focus Time</p>
+            </div>
+
+            <!-- Timer Controls -->
+            <div class="timer-controls">
+                <button class="control-btn" id="startBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                    Start
+                </button>
+                <button class="control-btn" id="pauseBtn" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="4" width="4" height="16"/>
+                        <rect x="14" y="4" width="4" height="16"/>
+                    </svg>
+                    Pause
+                </button>
+                <button class="control-btn" id="resetBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                    Reset
+                </button>
+            </div>
+
+            <!-- Preset Times -->
+            <div class="presets-section">
+                <h2 class="section-title">Quick Presets</h2>
+                <div class="preset-buttons">
+                    <button class="preset-btn active" data-minutes="25" data-label="Focus Time">
+                        <span class="preset-time">25</span>
+                        <span class="preset-label">Focus</span>
+                    </button>
+                    <button class="preset-btn" data-minutes="5" data-label="Short Break">
+                        <span class="preset-time">5</span>
+                        <span class="preset-label">Short Break</span>
+                    </button>
+                    <button class="preset-btn" data-minutes="15" data-label="Long Break">
+                        <span class="preset-time">15</span>
+                        <span class="preset-label">Long Break</span>
+                    </button>
+                    <button class="preset-btn" data-minutes="50" data-label="Deep Work">
+                        <span class="preset-time">50</span>
+                        <span class="preset-label">Deep Work</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Custom Time Input -->
+            <div class="custom-time-section">
+                <h2 class="section-title">Custom Time</h2>
+                <div class="custom-time-input">
+                    <div class="input-group">
+                        <label for="customMinutes">Minutes</label>
+                        <input type="number" id="customMinutes" min="1" max="120" value="25" placeholder="25">
+                    </div>
+                    <div class="input-group">
+                        <label for="customSeconds">Seconds</label>
+                        <input type="number" id="customSeconds" min="0" max="59" value="0" placeholder="0">
+                    </div>
+                    <button class="set-custom-btn" id="setCustomBtn">Set Timer</button>
+                </div>
+            </div>
+
+            <!-- Session Counter -->
+            <div class="session-counter">
+                <p>Sessions Completed: <span id="sessionCount">0</span></p>
+            </div>
+        </main>
+    </div>
+
+    <script src="pomodoro.js"></script>
+</body>
+</html>
