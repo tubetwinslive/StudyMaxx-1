@@ -27,11 +27,11 @@
 /* Light Mode Variables */
 [data-theme="light"] {
     --bg-color: #ffffff;
-    --card-bg: #ffffff;
+    --card-bg: rgb(214, 210, 210);
     --border-color: #e0e0e0;
     --text-primary: #1a1a1a;
     --text-secondary: #666666;
-    --header-bg: rgba(255, 255, 255, 0.5);
+    --header-bg: rgba(255, 255, 255, 0.7);
 }
 
 .container {
