@@ -31,6 +31,9 @@
   object-fit: cover;
 }
 
+[data-theme="light"] .hero-video {
+  filter: brightness(1.5) saturate(0.7) opacity(0.5);}
+
 .hero-overlay {
   position: absolute;
   top: 0;
