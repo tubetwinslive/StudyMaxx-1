@@ -550,6 +550,12 @@
   line-height: 1.5;
 }
 
+.feature-card a {
+  text-decoration: none;
+  display: block;
+  height: 100%;
+}
+
 /* Hover Effects */
 .feature-card:hover {
   border-color: var(--primary-purple);
