@@ -116,6 +116,18 @@
   animation: word-fade 0.6s ease forwards;
 }
 
+[data-theme="light"] .hero-word {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--hero-purple-color), var(--primary-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0 0.3rem;
+  opacity: 0;
+  animation: word-fade 0.6s ease forwards;
+
+}
+
 .hero-word:nth-child(1) {
   animation-delay: 0.1s;
 }
@@ -142,6 +154,15 @@
 .hero-subtitle {
   font-size: 1.35rem;
   color: var(--text-secondary);
+  margin-bottom: 3rem;
+  line-height: 1.6;
+  animation: fade-in 0.8s ease 0.8s forwards;
+  opacity: 0;
+}
+
+[data-theme="light"] .hero-subtitle {
+  font-size: 1.35rem;
+  color: var(--bg-color);
   margin-bottom: 3rem;
   line-height: 1.6;
   animation: fade-in 0.8s ease 0.8s forwards;
