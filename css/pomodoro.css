@@ -303,8 +303,8 @@
 
 .theme-toggle {
     flex-shrink: 0;
-    margin-right: 15px;
-    margin-top: 15px;
+    margin-right: 25px;
+    margin-top: 25px;
     background: var(--card-bg);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
