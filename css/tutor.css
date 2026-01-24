@@ -254,7 +254,7 @@
 }
 
 .user-message .message-content {
-    background: var(--message-user-bg);
+    background: var(--purple-light);
     color: white;
     border-radius: 16px 4px 16px 16px;
     max-width: 80%;
@@ -267,7 +267,7 @@
 }
 
 .ai-message .message-content {
-    background: var(--message-ai-bg);
+    background: var(--purple-lighter);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
     border-radius: 4px 16px 16px 16px;
@@ -522,4 +522,18 @@
     .message-content {
         font-size: 0.9rem;
     }
+}
+
+/* voice icon */
+.voice-icon-img {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    object-fit: cover;
+    transition: filter 0.3s ease;
+    filter: invert(0); /* default clr */
+}
+
+[data-theme="dark"] .voice-icon-img {
+    filter: invert(1) brightness(2); /* Turns the icon white */
 }
