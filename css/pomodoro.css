@@ -295,9 +295,16 @@
 }
 
 /* Theme Toggle */
+.btn-container {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+}
+
 .theme-toggle {
     flex-shrink: 0;
-    margin-right: 0;
+    margin-right: 15px;
+    margin-top: 15px;
     background: var(--card-bg);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
@@ -305,9 +312,6 @@
     height: 40px;
     border-radius: 50%;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     transition: all 0.3s ease;
 }
 
