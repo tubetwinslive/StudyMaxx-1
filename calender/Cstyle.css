@@ -1,5 +1,5 @@
 :root {
-  --primary-clr: #2d1447;
+  --primary-clr: #7222c8;
 }
 * {
   margin: 0;
@@ -12,7 +12,7 @@
   width: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #f5f5f5;
+  background: #663788;
   border-radius: 50px;
 }
 ::-webkit-scrollbar-thumb {
@@ -27,7 +27,7 @@ body {
   align-items: center;
   justify-content: center;
   padding-bottom: 30px;
-  background-color: #e2e1dc;
+  background-color: #290045;
 }
 .container {
   position: relative;
@@ -35,11 +35,11 @@ body {
   min-height: 850px;
   margin: 0 auto;
   padding: 5px;
-  color: #fff;
+  color: #c367fd;
   display: flex;
 
   border-radius: 10px;
-  background-color: #373c4f;
+  background-color: #4f056e;
 }
 .left {
   width: 60%;
@@ -53,9 +53,9 @@ body {
   flex-direction: column;
   flex-wrap: wrap;
   justify-content: space-between;
-  color: #878895;
+  color: #690594;
   border-radius: 5px;
-  background-color: #fff;
+  background-color: #ffffff;
 }
 /* set after behind the main element */
 .calendar::before,
@@ -268,7 +268,7 @@ body {
 .right .today-date .event-date {
   font-size: 1rem;
   font-weight: 400;
-  color: #878895;
+  color: #edcdf9;
 }
 .events {
   width: 100%;
@@ -321,7 +321,7 @@ body {
 .events .event .event-time {
   font-size: 0.8rem;
   font-weight: 400;
-  color: #878895;
+  color: #eed7f9;
   margin-left: 15px;
   pointer-events: none;
 }
@@ -377,7 +377,7 @@ body {
   justify-content: center;
   font-size: 1.5rem;
   font-weight: 500;
-  color: #878895;
+  color: #d19ff5;
 }
 .add-event-wrapper {
   position: absolute;
@@ -546,7 +546,7 @@ body {
   padding: 10px;
   font-size: 12px;
   color: #fff;
-  background-color: #b38add;
+  background-color: #b06af7;
 }
 .credits a {
   color: #fff;
