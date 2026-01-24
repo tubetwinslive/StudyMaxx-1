@@ -117,7 +117,7 @@
       setIsLoading(true);
 
       try {
-        const response = await fetch('/api/chat', {
+        const response = await fetch('studymaxx-backend-production.up.railway.app', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: text }),
