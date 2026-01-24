@@ -427,11 +427,6 @@
     color: var(--primary-purple);
 }
 
-.mic-btn.active {
-    color: #ef4444;
-    background: rgba(239, 68, 68, 0.1);
-}
-
 .input-hint {
     font-size: 0.8rem;
     color: var(--text-secondary);
