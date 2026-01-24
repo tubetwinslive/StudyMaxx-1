@@ -304,7 +304,7 @@
 .theme-toggle {
     flex-shrink: 0;
     margin-right: 25px;
-    margin-top: 25px;
+    margin-top: 5px;
     background: var(--card-bg);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
@@ -339,4 +339,41 @@
 .theme-toggle:hover {
     border-color: var(--primary-purple);
     transform: rotate(15deg) scale(1.05);
+}
+
+.back-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 25px;
+    margin-top: 25px;
+    margin-bottom:-40px;
+    width: 40px;
+    height: 40px;
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    text-decoration: none;
+    font-size: 1.6rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    background: var(--card-bg);
+}
+
+.back-btn:hover {
+    border-color: var(--primary-purple);
+    color: var(--primary-purple);
+    transform: translateX(-3px) scale(1.05);
+}
+
+[data-theme="light"] .back-btn {
+    background: transparent;
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+[data-theme="light"] .back-btn:hover {
+    color: var(--primary-purple);
+    border-color: var(--primary-purple);
 }
