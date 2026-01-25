@@ -9,7 +9,18 @@
 /*  SIDEBAR STYLES  */
 .sidebar {
     width: 280px;
-    background-color: var(--sidebar-bg);
+    background-color:rgba(42, 42, 42, 0.7);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 50;
+}
+
+[data-theme="light"] .sidebar {
+    width: 280px;
+    background-color: var(--header-bg);
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
@@ -531,6 +542,4 @@
     filter: invert(0); /* default clr */
 }
 
-[data-theme="dark"] .voice-icon-img {
-    filter: invert(1) brightness(2); /* Turns the icon white */
-}
+
