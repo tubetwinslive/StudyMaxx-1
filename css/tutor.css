@@ -542,4 +542,8 @@
     filter: invert(0); /* default clr */
 }
 
+[data-theme="dark"] .voice-icon-img {
+    filter: invert(1) brightness(2); /* Turns the icon white */
+}
+
 
