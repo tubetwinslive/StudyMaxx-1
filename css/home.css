@@ -930,9 +930,7 @@
   gap: 1.5rem;
 }
 
-/* =================================================================
-   HEADER / NAVIGATION STYLES
-   ================================================================= */
+/* HEADER / NAVIGATION STYLES */
 
 /* Header Wrapper (Transparent/Open) */
 .header {
@@ -953,10 +951,11 @@
 .header-content {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 0;
+  justify-content: space-between;
+  padding: 0 20px;
   max-width: 1200px;
   margin: 0 auto;
+  width: 100%;
 }
 
 /* Logo */
@@ -964,6 +963,7 @@
   display: flex;
   align-items: center;
   height: 100%;
+  margin-right: auto;
 }
 
 .logo-image {
@@ -989,7 +989,11 @@
   margin: 0;
   flex-grow: 1;
   justify-content: center;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
 }
+
 
 .nav-link {
   color: var(--text-secondary);
@@ -1029,10 +1033,13 @@
 
   .nav {
     display: none; /* Hide links on mobile to prevent overflow */
+    position: static;
+    transform: none;
   }
 
   .header-actions {
     gap: 0.8rem;
+    margin-left: auto;
   }
 
   .cta-btn {
@@ -1047,6 +1054,7 @@
   align-items: center;
   gap: 1.5rem;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 /* CTA Button */
