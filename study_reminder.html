@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyMaxx | Put Smart Study Reminders</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="study_reminder.css">
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="selection:bg-purple-500/30">
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 w-full glass-nav px-6 py-4">
+        <div class="max-w-[1440px] mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-600/40">
+                    <span class="font-black italic text-white text-xl">M</span>
+                </div>
+                <span class="text-2xl font-black tracking-tighter text-white">StudyMaxx</span>
+            </div>
+            <div class="hidden md:flex gap-12 text-sm font-bold text-gray-400">
+                <a href="#calendar" class="hover:text-purple-400 transition-colors">Calendar</a>
+                <a href="#" class="hover:text-purple-400 transition-colors">Insights</a>
+                <a href="#" class="hover:text-purple-400 transition-colors">Study Groups</a>
+            </div>
+            <button class="px-7 py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-2xl transition-all shadow-lg shadow-purple-600/20 active:scale-95">
+                Get Started
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-[1440px] mx-auto px-6 py-16 md:py-24">
+        <!-- Hero Section -->
+        <header class="text-center mb-24">
+            <h1 class="text-6xl md:text-9xl font-black tracking-tighter mb-10 leading-[0.9]">
+                Dominate Your <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-br from-purple-300 via-purple-500 to-fuchsia-600">Academics.</span>
+            </h1>
+            <p class="text-gray-400 text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium">
+                The high-performance workspace for students. <br class="hidden md:block"> Set smart reminders and master your schedule with StudyMaxx.
+            </p>
+        </header>
+
+        <!-- Big Calendar Section -->
+        <section id="calendar" class="glass-card rounded-[3rem] md:rounded-[4rem] overflow-hidden shadow-2xl">
+            <!-- Calendar Header -->
+            <div class="p-10 md:p-16 flex flex-col md:flex-row items-center justify-between border-b border-purple-900/20 gap-8">
+                <div class="text-center md:text-left">
+                    <h2 id="monthName" class="text-5xl md:text-7xl font-black mb-2 tracking-tight">January</h2>
+                    <p id="yearLabel" class="text-purple-400 font-black tracking-[0.5em] uppercase text-base">2024</p>
+                </div>
+                <div class="flex gap-6 items-center">
+                    <button id="todayBtn" class="px-6 py-3 bg-white/5 rounded-2xl text-sm font-bold text-gray-300 hover:text-white hover:bg-white/10 transition-all">Go to Today</button>
+                    <div class="flex gap-3 p-2 bg-black/50 rounded-3xl border border-purple-900/30">
+                        <button id="prevBtn" class="p-5 hover:bg-purple-600/30 text-purple-300 rounded-2xl transition-all active:scale-90">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <button id="nextBtn" class="p-5 hover:bg-purple-600/30 text-purple-300 rounded-2xl transition-all active:scale-90">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Days Area -->
+            <div class="p-6 md:p-16">
+                <div class="grid grid-cols-7 mb-10">
+                    <div class="text-center text-xs font-black text-gray-500 uppercase tracking-[0.2em] py-4">Sun</div>
+                    <div class="text-center text-xs font-black text-gray-500 uppercase tracking-[0.2em] py-4">Mon</div>
+                    <div class="text-center text-xs font-black text-gray-500 uppercase tracking-[0.2em] py-4">Tue</div>
+                    <div class="text-center text-xs font-black text-gray-500 uppercase tracking-[0.2em] py-4">Wed</div>
+                    <div class="text-center text-xs font-black text-gray-500 uppercase tracking-[0.2em] py-4">Thu</div>
+                    <div class="text-center text-xs font-black text-gray-500 uppercase tracking-[0.2em] py-4">Fri</div>
+                    <div class="text-center text-xs font-black text-gray-500 uppercase tracking-[0.2em] py-4">Sat</div>
+                </div>
+                <div id="calendarDays" class="calendar-grid">
+                    <!-- Days injected by JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Reminder Modal -->
+    <div id="modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/95 backdrop-blur-3xl p-4">
+        <div class="bg-[#0a0a0c] border border-purple-500/40 w-full max-w-lg rounded-[3.5rem] p-12 md:p-16 shadow-[0_0_100px_rgba(168,85,247,0.15)]">
+            <h3 class="text-4xl font-black mb-10 text-white tracking-tight">Set New Goal</h3>
+            <div class="space-y-8">
+                <div>
+                    <label class="block text-xs font-black text-purple-400 uppercase tracking-[0.3em] mb-4">What's the topic?</label>
+                    <input id="reminderText" type="text" placeholder="e.g. Advanced Calculus Review" 
+                           class="w-full bg-black border border-purple-900/50 focus:border-purple-500 outline-none rounded-2xl p-6 text-white text-lg placeholder-gray-700 transition-all shadow-inner">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-purple-400 uppercase tracking-[0.3em] mb-4">Starting Time</label>
+                    <input id="reminderTime" type="time" class="w-full bg-black border border-purple-900/50 focus:border-purple-500 outline-none rounded-2xl p-6 text-white text-lg transition-all shadow-inner">
+                </div>
+                <div class="flex gap-6 pt-8">
+                    <button id="cancelModal" class="flex-1 px-6 py-5 bg-white/5 hover:bg-white/10 rounded-2xl font-bold transition-all text-gray-300">Discard</button>
+                    <button id="saveReminder" class="flex-1 px-6 py-5 bg-purple-600 hover:bg-purple-700 rounded-2xl font-black shadow-xl shadow-purple-600/30 transition-all active:scale-95">Save Goal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Improved Footer -->
+    <footer class="bg-black border-t border-purple-900/30 py-32 px-10 mt-40">
+        <div class="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-4 gap-20">
+            <div class="col-span-1 md:col-span-2">
+                <div class="flex items-center gap-4 mb-10">
+                    <div class="w-10 h-10 bg-purple-600 rounded-xl flex items-center justify-center font-black italic text-sm">M</div>
+                    <span class="text-2xl font-black tracking-tighter text-white">StudyMaxx</span>
+                </div>
+                <p class="text-gray-500 text-xl leading-relaxed mb-12 max-w-md">
+                    The only workspace that understands the grind. Built by students, for students.
+                </p>
+                <div class="flex gap-8">
+                    <a href="#" class="text-gray-600 hover:text-purple-400 transition-all transform hover:scale-110">
+                        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
+                    </a>
+                    <a href="#" class="text-gray-600 hover:text-purple-400 transition-all transform hover:scale-110">
+                        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-span-1 flex flex-col gap-8">
+                <span class="text-white text-xs font-black uppercase tracking-[0.5em]">Network</span>
+                <a href="#" class="text-gray-500 hover:text-purple-400 font-bold transition-all text-lg">Discord Community</a>
+                <a href="#" class="text-gray-500 hover:text-purple-400 font-bold transition-all text-lg">Student Portal</a>
+                <a href="#" class="text-gray-500 hover:text-purple-400 font-bold transition-all text-lg">Twitter / X</a>
+            </div>
+
+            <div class="col-span-1 flex flex-col gap-8">
+                <span class="text-white text-xs font-black uppercase tracking-[0.5em]">Project</span>
+                <a href="#" class="text-gray-500 hover:text-purple-400 font-bold transition-all text-lg">Documentation</a>
+                <a href="#" class="text-gray-500 hover:text-purple-400 font-bold transition-all text-lg">Open Source</a>
+                <a href="#" class="text-gray-500 hover:text-purple-400 font-bold transition-all text-lg">Privacy Policy</a>
+            </div>
+        </div>
+        <div class="mt-40 pt-16 border-t border-purple-900/10 flex flex-col md:flex-row justify-between items-center gap-8">
+            <p class="text-gray-700 text-[10px] uppercase tracking-[1em] font-black">StudyMaxx Performance Engine v2.5</p>
+            <p class="text-gray-700 text-[10px] uppercase tracking-[0.2em] font-black">All rights reserved &copy; 2024</p>
+        </div>
+    </footer>
+
+    <!-- CALENDAR LOGIC -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentMonth = new Date().getMonth();
+            let currentYear = new Date().getFullYear();
+            let reminders = JSON.parse(localStorage.getItem('study_reminders') || '{}');
+            let activeDateKey = null;
+
+            const daysContainer = document.getElementById('calendarDays');
+            const monthLabel = document.getElementById('monthName');
+            const yearLabel = document.getElementById('yearLabel');
+            const modal = document.getElementById('modal');
+            const reminderInput = document.getElementById('reminderText');
+            const timeInput = document.getElementById('reminderTime');
+
+            function render() {
+                const dateObj = new Date(currentYear, currentMonth);
+                monthLabel.innerText = dateObj.toLocaleString('default', { month: 'long' });
+                yearLabel.innerText = currentYear;
+
+                const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
+                const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+                daysContainer.innerHTML = '';
+
+                // 1. Spacers
+                for (let i = 0; i < firstDayOfMonth; i++) {
+                    const spacer = document.createElement('div');
+                    spacer.className = 'calendar-day spacer';
+                    daysContainer.appendChild(spacer);
+                }
+
+                // 2. Big Tiles
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateKey = `${currentYear}-${currentMonth}-${day}`;
+                    const isToday = new Date().toDateString() === new Date(currentYear, currentMonth, day).toDateString();
+                    
+                    const cell = document.createElement('div');
+                    cell.className = `calendar-day ${isToday ? 'today' : ''}`;
+                    
+                    // Main Date Number
+                    const dateDisplay = document.createElement('span');
+                    dateDisplay.className = `date-number ${isToday ? 'text-purple-400' : 'text-white'}`;
+                    dateDisplay.innerText = day;
+                    cell.appendChild(dateDisplay);
+
+                    // Reminders List
+                    const remindersList = document.createElement('div');
+                    remindersList.className = 'flex flex-col gap-2 overflow-y-auto pr-1 flex-1';
+                    
+                    if (reminders[dateKey]) {
+                        reminders[dateKey].forEach(r => {
+                            const chip = document.createElement('div');
+                            chip.className = 'reminder-chip';
+                            chip.innerText = `${r.time} • ${r.subject}`;
+                            remindersList.appendChild(chip);
+                        });
+                    }
+                    cell.appendChild(remindersList);
+
+                    cell.onclick = () => {
+                        activeDateKey = dateKey;
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex');
+                        reminderInput.focus();
+                    };
+
+                    daysContainer.appendChild(cell);
+                }
+            }
+
+            document.getElementById('prevBtn').onclick = () => {
+                currentMonth--;
+                if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+                render();
+            };
+
+            document.getElementById('nextBtn').onclick = () => {
+                currentMonth++;
+                if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+                render();
+            };
+
+            document.getElementById('todayBtn').onclick = () => {
+                const d = new Date();
+                currentMonth = d.getMonth();
+                currentYear = d.getFullYear();
+                render();
+            }
+
+            document.getElementById('cancelModal').onclick = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            document.getElementById('saveReminder').onclick = () => {
+                if (activeDateKey && reminderInput.value.trim()) {
+                    if (!reminders[activeDateKey]) reminders[activeDateKey] = [];
+                    reminders[activeDateKey].push({
+                        subject: reminderInput.value,
+                        time: timeInput.value || '12:00'
+                    });
+                    
+                    localStorage.setItem('study_reminders', JSON.stringify(reminders));
+                    
+                    reminderInput.value = '';
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    render();
+                }
+            };
+
+            render();
+        });
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
