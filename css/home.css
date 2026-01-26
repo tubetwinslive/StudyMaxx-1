@@ -961,40 +961,25 @@
 
 /* Logo */
 .logo {
-  font-size: 1.5rem;
-  font-weight: 800;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.logo-image {
+  height: 70px;
+  width: auto;  /* Maintains aspect ratio */
+  display: block;
   position: relative;
-  cursor: pointer;
-  flex-shrink: 0;
+  z-index: 2;
+  transition: transform 0.3s ease;
 }
 
-.logo-text {
-  background: linear-gradient(135deg, var(--primary-purple), var(--purple-lighter));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: -0.5px;
-  position: relative;
-  z-index: 1;
+
+.logo:hover .logo-image {
+  transform: scale(1.05);
 }
 
-.logo-glow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100px;
-  height: 40px;
-  background: radial-gradient(ellipse at center, rgba(147, 51, 234, 0.3), transparent);
-  border-radius: 50%;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 0;
-}
-
-.logo:hover .logo-glow {
-  opacity: 1;
-}
 
 /* Navigation Links */
 .nav {

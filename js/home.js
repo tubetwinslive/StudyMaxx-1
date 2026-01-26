@@ -76,14 +76,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Logo click animation
-  const logo = document.querySelector(".logo");
-  logo.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    logo.style.animation = "none";
-    setTimeout(() => { logo.style.animation = "spin 0.6s ease"; }, 10);
-  });
-
 
   // Custom cursor logic
   const dot = document.getElementById("cursor-dot");
