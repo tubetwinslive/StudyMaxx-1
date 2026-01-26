@@ -1025,6 +1025,10 @@
 
 /* Mobile Navigation Adjustments */
 @media (max-width: 768px) {
+  .header-content {
+    padding: 0 15px;
+  }
+
   .dynamic-island {
     gap: 1rem;
     padding: 0.6rem 1rem;
@@ -1157,10 +1161,11 @@
   }
 
   .nav {
+    display: flex;
     position: fixed;
     top: 0;
     right: -100%; /* Initially hidden off-screen to the right */
-    width: 80%; /* Takes up most of the screen width */
+    width: 80%;
     height: 100vh;
     background-color: var(--card-bg);
     flex-direction: column;
