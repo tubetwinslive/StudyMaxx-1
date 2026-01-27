@@ -413,3 +413,57 @@
 [data-theme="dark"] .back-btn-icon {
     filter:invert(1);
 }
+
+/* Background Video Styling */
+.background-video-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.background-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Ensure body and html take full height */
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+/* Ensure all main content is above the background */
+body {
+    position: relative;
+    z-index: 1;
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+}
+
+/* Optional: Add a dark overlay for better text readability */
+.background-video-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.3); /* Adjust opacity as needed */
+    z-index: 0;
+    pointer-events: none;
+}
+
+[data-theme="light"] .background-video {
+    filter:brightness(1.5) saturate(0.7) opacity(0.5);
+}
