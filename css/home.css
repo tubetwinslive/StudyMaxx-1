@@ -994,7 +994,6 @@
   transform: translateX(-50%);
 }
 
-
 .nav-link {
   color: var(--text-secondary);
   text-decoration: none;
@@ -1161,25 +1160,48 @@
   }
 
   .nav {
-    display: flex;
+    display: none;
     position: fixed;
-    top: 0;
-    right: -100%; /* Initially hidden off-screen to the right */
-    width: 80%;
-    height: 100vh;
+    top: 70px;
+    right: 15px;
+    width: auto;
+    min-width: 180px;
     background-color: var(--card-bg);
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 2.5rem;
-    transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.3);
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 0;
+    padding: 1rem 0;
+    border: 1px solid rgba(147, 51, 234, 0.2);
+    border-radius: 12px;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
   }
 
-  /* When the menu is active, slide it in */
+  /* When the menu is active, show it */
   .nav.mobile-active {
-    right: 0;
+    display: flex;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .nav-link {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1.5rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: none;
+    background: transparent;
+  }
+
+  .nav-link:hover {
+    background-color: rgba(147, 51, 234, 0.1);
+    color: var(--primary-purple);
   }
 
   /* Transform the Hamburger into an 'X' */
