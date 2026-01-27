@@ -250,10 +250,15 @@
 
             document.getElementById('saveReminder').onclick = () => {
                 if (activeDateKey && reminderInput.value.trim()) {
+                    const hour = document.getElementById('reminderHour').value;
+                    const minute = document.getElementById('reminderMinute').value;
+                    const period = document.getElementById('reminderPeriod').value;
+                    const timeDisplay = hour && minute && period ? `${hour}:${minute} ${period}` : '12:00 PM';
+                    
                     if (!reminders[activeDateKey]) reminders[activeDateKey] = [];
                     reminders[activeDateKey].push({
                         subject: reminderInput.value,
-                        time: timeInput.value || '12:00'
+                        time: timeDisplay
                     });
                     
                     localStorage.setItem('study_reminders', JSON.stringify(reminders));
