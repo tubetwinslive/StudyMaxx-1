@@ -70,8 +70,16 @@
             <div class="space-y-8">
                 <div>
                     <label class="block text-xs font-black text-purple-400 uppercase tracking-[0.3em] mb-4">What's the topic?</label>
-                    <input id="reminderText" type="text" placeholder="e.g. Advanced Calculus Review" 
-                           class="w-full bg-black border border-purple-900/50 focus:border-purple-500 outline-none rounded-2xl p-6 text-white text-lg placeholder-gray-700 transition-all shadow-inner">
+                    <div class="flex gap-4 items-center">
+                        <input id="reminderHour" type="number" min="01" max="12" placeholder="Hour" class="flex-1 bg-black border border-purple-900/50 focus:border-purple-500 outline-none rounded-2xl p-4 text-white text-lg transition-all shadow-inner">
+
+                        <input id="reminderMinute" type="number" min="00" max="59" placeholder="Min" class="flex-1 bg-black border border-purple-900/50 focus:border-purple-500 outline-none rounded-2xl p-4 text-white text-lg transition-all shadow-inner">
+
+                        <select id="reminderPeriod" placeholder="Period" class="flex-1 bg-black border border-purple-900/50 focus:border-purple-500 outline-none rounded-2xl p-4 text-white text-lg transition-all shadow-inner">
+                            <option value="AM">AM</option>
+                            <option value="PM">PM</option>
+                        </select>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-black text-purple-400 uppercase tracking-[0.3em] mb-4">Starting Time</label>
