@@ -177,11 +177,30 @@
                     remindersList.className = 'flex flex-col gap-2 overflow-y-auto pr-1 flex-1';
                     
                     if (reminders[dateKey]) {
-                        reminders[dateKey].forEach(r => {
-                            const chip = document.createElement('div');
-                            chip.className = 'reminder-chip';
-                            chip.innerText = `${r.time} • ${r.subject}`;
-                            remindersList.appendChild(chip);
+
+                        reminders[dateKey].forEach((r, index) => {
+                        const chipContainer = document.createElement('div');
+                        chipContainer.className = 'flex items-center gap-2';
+                        
+                        const chip = document.createElement('div');
+                        chip.className = 'reminder-chip flex-1';
+                        chip.innerText = `${r.time} • ${r.subject}`;
+                        
+                        const deleteBtn = document.createElement('button'); //delete option making
+                        deleteBtn.className = 'text-red-400 hover:text-red-300 font-bold text-sm px-2 py-1 rounded hover:bg-red-500/20 transition-all';
+                        deleteBtn.innerText = '✕';
+                        deleteBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            reminders[dateKey].splice(index, 1);
+                            if (reminders[dateKey].length === 0) delete reminders[dateKey];
+                            localStorage.setItem('study_reminders', JSON.stringify(reminders));
+                            render();
+                        };
+                        
+                        chipContainer.appendChild(chip);
+                        chipContainer.appendChild(deleteBtn);
+                        remindersList.appendChild(chipContainer);
+
                         });
                     }
                     cell.appendChild(remindersList);
