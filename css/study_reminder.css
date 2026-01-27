@@ -16,8 +16,8 @@
 body {
     font-family: 'Plus Jakarta Sans', sans-serif;
     /* Fixed the disappearing gradient: Using a linear-gradient with explicit black fallbacks */
-    background: linear-gradient(180deg, #1a0830 0%, #0c0418 30%, #000000 100%) no-repeat fixed;
-    background-color: var(--darkest);
+    /* background: linear-gradient(180deg, #1a0830 0%, #0c0418 30%, #000000 100%) no-repeat fixed;
+    background-color: var(--darkest); */
     color: white;
     min-height: 100vh;
     margin: 0;
