@@ -12,8 +12,17 @@
 <body class="selection:bg-purple-500/30">
 
     <video autoplay muted loop playsinline class="fixed inset-0 w-full h-full object-cover -z-50">
+        <!-- Background video -->
         <source src="images/hero.mp4" type="video/mp4">
     </video>
+
+    <!-- back button -->
+    <a href="index.html" class="fixed top-8 left-8 z-[110] flex items-center gap-3 px-5 py-3 bg-white/5 hover:bg-white/10 backdrop-blur-md border border-purple-500/30 rounded-2xl group transition-all duration-300 hover:-translate-x-1">
+        <svg class="w-5 h-5 text-purple-400 group-hover:text-purple-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+        </svg>
+        <span class="text-sm font-black uppercase tracking-widest text-gray-300 group-hover:text-white transition-colors">Back</span>
+    </a>
 
 
     <main class="max-w-[1440px] mx-auto px-6 py-16 md:py-24">
