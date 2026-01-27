@@ -409,3 +409,7 @@
     color: var(--primary-purple);
     border-color: var(--primary-purple);
 }
+
+[data-theme="dark"] .back-btn-icon {
+    filter:invert(1);
+}
