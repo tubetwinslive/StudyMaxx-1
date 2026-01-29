@@ -97,6 +97,27 @@ body {
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
 }
 
+/* reminder priority */
+
+.reminder-chip.exam { 
+    border-left-color: #ef4444; /* Red */
+    background: rgba(239, 68, 68, 0.2); 
+}
+.reminder-chip.homework { 
+    border-left-color: #22c55e; /* Green */
+    background: rgba(34, 197, 94, 0.2); 
+}
+.reminder-chip.reading { 
+    border-left-color: #3b82f6; /* Blue */
+    background: rgba(59, 130, 246, 0.2); 
+}
+.reminder-chip.general { 
+    border-left-color: #a855f7; /* Default Purple */
+    background: rgba(168, 85, 247, 0.2); 
+}
+
+
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: #000; }

@@ -98,6 +98,17 @@
                                 <option value="PM">PM</option>
                             </select>
                         </div>
+
+                        <div>
+                            <!-- reminder priority -->
+                            <label class="block text-xs font-black text-purple-400 uppercase tracking-[0.3em] mb-4">Category</label>
+                            <select id="reminderCategory" class="w-full bg-black border border-purple-900/50 focus:border-purple-500 outline-none rounded-2xl p-4 text-white text-lg transition-all shadow-inner">
+                                <option value="general">General Study</option>
+                                <option value="exam">Exam/Quiz</option>
+                                <option value="homework">Homework</option>
+                                <option value="reading">Reading</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="flex gap-6 pt-8">
                         <button id="cancelModal" class="flex-1 px-6 py-5 bg-white/5 hover:bg-white/10 rounded-2xl font-bold transition-all text-gray-300">Discard</button>
@@ -165,7 +176,9 @@
                         chipContainer.className = 'flex items-center gap-2';
                         
                         const chip = document.createElement('div');
-                        chip.className = 'reminder-chip flex-1';
+                        //applying category
+
+                        chip.className = `reminder-chip flex-1 ${r.category || 'general'}`;
                         chip.innerText = `${r.time} • ${r.subject}`;
                         
                         const deleteBtn = document.createElement('button'); //delete option making
@@ -223,24 +236,39 @@
             };
 
             document.getElementById('saveReminder').onclick = () => {
-                if (activeDateKey && reminderInput.value.trim()) {
-                    const hour = document.getElementById('reminderHour').value;
-                    const minute = document.getElementById('reminderMinute').value;
-                    const period = document.getElementById('reminderPeriod').value;
-                    const timeDisplay = hour && minute && period ? `${hour}:${minute} ${period}` : '12:00 PM';
+                // 1. Get references to the specific inputs
+                const subjectInput = document.getElementById('reminderText');
+                const hour = document.getElementById('reminderHour').value;
+                const minute = document.getElementById('reminderMinute').value;
+                const period = document.getElementById('reminderPeriod').value;
+                const category = document.getElementById('reminderCategory').value;
+
+                // 2. Validate that the subject isn't empty
+                if (activeDateKey && subjectInput.value.trim()) {
                     
+                    // 3. Construct the time string
+                    const timeDisplay = (hour && minute) ? `${hour}:${minute} ${period}` : '12:00 PM';
+                    
+                    // 4. Initialize the array for this date if it doesn't exist
                     if (!reminders[activeDateKey]) reminders[activeDateKey] = [];
+                    
+                    // 5. Push the data
                     reminders[activeDateKey].push({
-                        subject: reminderInput.value,
-                        time: timeDisplay
+                        subject: subjectInput.value,
+                        time: timeDisplay,
+                        category: category
                     });
                     
+                    // 6. Save to LocalStorage
                     localStorage.setItem('study_reminders', JSON.stringify(reminders));
                     
-                    reminderInput.value = '';
+                    // 7. UI Cleanup
+                    subjectInput.value = '';
                     modal.classList.add('hidden');
                     modal.classList.remove('flex');
-                    render();
+                    render(); // Refresh the calendar to show the new chip
+                } else {
+                    alert("Please enter a study topic!");
                 }
             };
 
