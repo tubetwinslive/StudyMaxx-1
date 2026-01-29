@@ -91,11 +91,25 @@ body {
 
 
 .glass-card {
-    background: rgba(10, 5, 25, 0.6);
+    background: rgba(10, 5, 25, 0.7);
     backdrop-filter: blur(40px);
-    border: 1px solid rgba(168, 85, 247, 0.15);
+
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    border-top: 1px solid rgba(168, 85, 247, 0.5);
+
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
+
+/* Add a hover effect to the stats cards to make them feel interactive */
+.glass-card:hover {
+    border-top: 1px solid rgba(168, 85, 247, 0.8);
+    box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.9), 
+                0 0 30px rgba(168, 85, 247, 0.1);
+}
+
+
 
 /* reminder priority */
 
