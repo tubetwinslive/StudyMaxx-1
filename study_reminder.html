@@ -26,16 +26,32 @@
 
 
     <main class="max-w-[1440px] mx-auto px-6 py-16 md:py-24">
-        <!-- Hero Section -->
-        <header class="text-center mb-24">
-            <h1 class="text-6xl md:text-9xl font-black tracking-tighter mb-10 leading-[0.9]">
-                Dominate Your <br>
-                <span class="text-transparent bg-clip-text bg-gradient-to-br from-purple-300 via-purple-500 to-fuchsia-600">Academics.</span>
-            </h1>
-            <p class="text-gray-400 text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium">
-                The high-performance workspace for students. <br class="hidden md:block"> Set smart reminders and master your schedule with StudyMaxx.
-            </p>
-        </header>
+        <!-- stats Section -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div class="glass-card p-8 rounded-[2.5rem] flex items-center gap-6 border-white/5">
+                <div class="w-14 h-14 bg-purple-500/20 rounded-2xl flex items-center justify-center text-purple-400 text-2xl shadow-inner">📚</div>
+                <div>
+                    <p class="text-xs font-black uppercase tracking-[0.2em] text-gray-500 mb-1">Total Goals</p>
+                    <h4 id="totalTasks" class="text-4xl font-black text-white">0</h4>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 rounded-[2.5rem] flex items-center gap-6 border-l-4 border-l-purple-500">
+                <div class="w-14 h-14 bg-fuchsia-500/20 rounded-2xl flex items-center justify-center text-fuchsia-400 text-2xl shadow-inner">🎯</div>
+                <div class="overflow-hidden">
+                    <p class="text-xs font-black uppercase tracking-[0.2em] text-gray-500 mb-1">Upcoming</p>
+                    <h4 id="nextDeadline" class="text-xl font-bold text-white truncate w-full">No Goals Set</h4>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 rounded-[2.5rem] flex items-center gap-6 border-white/5 opacity-50">
+                <div class="w-14 h-14 bg-orange-500/20 rounded-2xl flex items-center justify-center text-orange-400 text-2xl shadow-inner">🔥</div>
+                <div>
+                    <p class="text-xs font-black uppercase tracking-[0.2em] text-gray-500 mb-1">Study Streak</p>
+                    <h4 id="streakCount" class="text-4xl font-black text-white">--</h4>
+                </div>
+            </div>
+        </div>
 
         <!-- Big Calendar Section -->
         <section id="calendar" class="glass-card max-w-[1320px] mx-auto rounded-[3rem] md:rounded-[4rem] overflow-hidden shadow-2xl">
@@ -134,6 +150,37 @@
             const reminderInput = document.getElementById('reminderText');
             const timeInput = document.getElementById('reminderTime');
 
+            function updateDashboard() {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0); // Reset time for accurate comparison
+
+                let total = 0;
+                let upcomingTask = "No Goals Set";
+                let closestDate = null;
+
+                // Loop through all saved dates in localStorage
+                Object.keys(reminders).forEach(dateKey => {
+                    const [y, m, d] = dateKey.split('-').map(Number);
+                    const taskDate = new Date(y, m, d);
+                    
+                    // 1. Calculate Total Tasks
+                    total += reminders[dateKey].length;
+
+                    // 2. Find the next upcoming task (today or in the future)
+                    if (taskDate >= today) {
+                        if (!closestDate || taskDate < closestDate) {
+                            closestDate = taskDate;
+                            // Grab the first task of that day
+                            upcomingTask = reminders[dateKey][0].subject;
+                        }
+                    }
+                });
+
+                // Update the UI
+                document.getElementById('totalTasks').innerText = total;
+                document.getElementById('nextDeadline').innerText = upcomingTask;
+            }
+
             function render() {
                 const dateObj = new Date(currentYear, currentMonth);
                 monthLabel.innerText = dateObj.toLocaleString('default', { month: 'long' });
@@ -190,6 +237,7 @@
                             if (reminders[dateKey].length === 0) delete reminders[dateKey];
                             localStorage.setItem('study_reminders', JSON.stringify(reminders));
                             render();
+                            updateDashboard();
                         };
                         
                         chipContainer.appendChild(chip);
@@ -266,13 +314,16 @@
                     subjectInput.value = '';
                     modal.classList.add('hidden');
                     modal.classList.remove('flex');
-                    render(); // Refresh the calendar to show the new chip
+                    render();
+                    updateDashboard();
+                     // Refresh the calendar to show the new chip
                 } else {
                     alert("Please enter a study topic!");
                 }
             };
 
             render();
+            updateDashboard();
         });
     </script>
 <script type="module" src="/index.tsx"></script>
