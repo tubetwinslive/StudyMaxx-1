@@ -54,7 +54,7 @@ function handleFiles(files) {
     for (let file of files) {
         // Validate file type
         const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain', 'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'];
-        
+
         if (validTypes.includes(file.type) || file.name.match(/\.(pdf|docx?|txt|ppt|pptx)$/i)) {
             state.uploadedFiles.push(file);
         }
@@ -76,7 +76,7 @@ function updateFilesList() {
     state.uploadedFiles.forEach((file, index) => {
         const fileSize = (file.size / 1024).toFixed(2); // Convert to KB
         const fileType = file.name.split('.').pop().toUpperCase();
-        
+
         const fileItem = document.createElement('div');
         fileItem.className = 'file-item';
         fileItem.innerHTML = `
@@ -125,15 +125,15 @@ async function generateFlashcards() {
     try {
         // Simulate API call to ChatGPT (will be replaced with actual API call)
         state.flashcards = await simulateFlashcardGeneration(cardCount, difficulty, format);
-        
+
         displayFlashcards();
-        
+
         // Hide upload section and show flashcards
         uploadBox.parentElement.style.display = 'none';
         document.querySelector('.settings-panel').style.display = 'none';
         flashcardsDisplay.style.display = 'block';
         emptyState.style.display = 'none';
-        
+
     } catch (error) {
         console.error('Error generating flashcards:', error);
         alert('Error generating flashcards. Please try again.');
@@ -216,21 +216,42 @@ function displayFlashcards() {
         const flashcardElement = document.createElement('div');
         flashcardElement.className = 'flashcard-item';
         flashcardElement.innerHTML = `
-            <div class="flashcard-content">
-                <span class="flashcard-label">Card ${index + 1}</span>
-                <div class="flashcard-text">
-                    <strong>Q: ${card.question}</strong><br><br>
-                    <span style="color: var(--primary-purple); font-weight: 600;">A: ${card.answer}</span>
+            <div class="flashcard-inner">
+                <div class="flashcard-front">
+                    <div class="flashcard-content">
+                        <span class="flashcard-label">Card ${index + 1} - Question</span>
+                        <div class="flashcard-text">
+                            <strong>${card.question}</strong>
+                        </div>
+                        <div class="flashcard-footer">
+                            <span>${card.category}</span>
+                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Click to reveal answer</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="flashcard-footer">
-                    <span>${card.category}</span>
-                    <div class="flashcard-actions">
-                        <button class="icon-btn" title="Edit">✎</button>
-                        <button class="icon-btn" title="Delete">✕</button>
+                <div class="flashcard-back">
+                    <div class="flashcard-content">
+                        <span class="flashcard-label">Card ${index + 1} - Answer</span>
+                        <div class="flashcard-text">
+                            <strong>${card.answer}</strong>
+                        </div>
+                        <div class="flashcard-footer">
+                            <span>${card.category}</span>
+                            <div class="flashcard-actions">
+                                <button class="icon-btn" title="Edit">✎</button>
+                                <button class="icon-btn" title="Delete">✕</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         `;
+
+        flashcardElement.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('icon-btn')) {
+                flashcardElement.classList.toggle('flipped');
+            }
+        });
 
         flashcardsGrid.appendChild(flashcardElement);
     });
@@ -241,7 +262,7 @@ function displayFlashcards() {
 function updateProgress() {
     const total = state.flashcards.length;
     const percentage = total > 0 ? ((state.currentCardIndex + 1) / total) * 100 : 0;
-    
+
     progressText.textContent = `Card ${state.currentCardIndex + 1} of ${total}`;
     progressFill.style.width = `${percentage}%`;
 }
@@ -260,7 +281,7 @@ function downloadFlashcards() {
     // Create CSV content
     let csvContent = 'data:text/csv;charset=utf-8,';
     csvContent += 'Card Number,Question,Answer,Category\n';
-    
+
     state.flashcards.forEach((card, index) => {
         csvContent += `${index + 1},"${card.question}","${card.answer}","${card.category}"\n`;
     });
@@ -283,7 +304,7 @@ function printFlashcards() {
 
     // Create a new window for printing
     const printWindow = window.open('', '', 'height=600,width=800');
-    
+
     let printContent = `
         <html>
             <head>
@@ -337,7 +358,7 @@ function printFlashcards() {
 
     printWindow.document.write(printContent);
     printWindow.document.close();
-    
+
     setTimeout(() => {
         printWindow.print();
     }, 250);
@@ -348,14 +369,14 @@ function resetFlashcards() {
         state.uploadedFiles = [];
         state.flashcards = [];
         state.currentCardIndex = 0;
-        
+
         fileInput.value = '';
         uploadBox.parentElement.style.display = 'block';
         document.querySelector('.settings-panel').style.display = 'block';
         flashcardsDisplay.style.display = 'none';
         filesSection.style.display = 'none';
         emptyState.style.display = 'block';
-        
+
         updateFilesList();
         generateBtn.disabled = true;
     }
