@@ -15,7 +15,6 @@
 }
 
 /* Back Button - Top Left */
-/* New Back Button Styles (from Pomodoro) */
 .back-btn {
     position: absolute; /* Changed to absolute for Voice Mode layout */
     top: 25px;
