@@ -6,26 +6,59 @@
 
 /* Hero Section */
 .flashcards-hero {
-    padding: 60px 0;
+    padding: 120px 0;
     text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-spinner {
+    position: absolute;
+    top: 40px;
+    left: 40px;
+    width: 60px;
+    height: 60px;
+    border: 2px solid rgba(147, 51, 234, 0.3);
+    border-top-color: var(--primary-purple);
+    border-radius: 50%;
+    animation: spin 3s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
 .flashcards-hero .hero-content {
-    max-width: 600px;
+    max-width: 900px;
     margin: 0 auto;
+    position: relative;
+    z-index: 1;
 }
 
 .flashcards-hero .hero-title {
-    font-size: 2.5rem;
+    font-size: 4.5rem;
     font-weight: 700;
-    margin-bottom: 1rem;
-    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    line-height: 1.1;
+    letter-spacing: -2px;
+}
+
+.flashcards-hero .hero-title span {
+    display: inline-block;
+    background: linear-gradient(135deg, #a855f7, #9333ea, #7c3aed);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0 0.3rem;
 }
 
 .flashcards-hero .hero-subtitle {
-    font-size: 1.1rem;
+    font-size: 1.25rem;
     color: var(--text-secondary);
-    line-height: 1.6;
+    line-height: 1.8;
+    max-width: 700px;
+    margin: 0 auto;
 }
 
 /* Upload Section */
