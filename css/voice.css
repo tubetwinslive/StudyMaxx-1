@@ -70,40 +70,6 @@
     filter: invert(1);
 }
 
-/* Mute Button - Top Right */
-.voice-mute-btn {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    width: 44px;
-    height: 44px;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    color: var(--text-primary);
-    border-radius: 12px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    z-index: 100;
-    padding: 0;
-}
-
-.voice-mute-btn:hover {
-    border-color: var(--primary-purple);
-    background: rgba(147, 51, 234, 0.1);
-}
-
-.voice-mute-btn svg {
-    width: 20px;
-    height: 20px;
-}
-
-.voice-mute-btn.muted {
-    color: #ef4444;
-}
-
 /* Main Content */
 .voice-content {
     display: flex;
@@ -128,34 +94,101 @@
     position: relative;
     width: 200px;
     height: 200px;
-    background: radial-gradient(circle at 30% 30%, rgba(147, 51, 234, 0.3), rgba(147, 51, 234, 0.05));
+    background: radial-gradient(circle at 30% 30%, rgba(147, 51, 234, 0.4), rgba(147, 51, 234, 0.1));
     border: 2px solid var(--primary-purple);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    animation: orbGlow 2s ease-in-out infinite;
-    box-shadow: 0 0 30px rgba(147, 51, 234, 0.3);
+    animation: orbCorePulse 2s ease-in-out infinite, orbCoreGlow 3s ease-in-out infinite;
+    box-shadow:
+            0 0 20px rgba(147, 51, 234, 0.4),
+            0 0 40px rgba(147, 51, 234, 0.2);
+}
+
+/* Multiple ripple layers */
+.orb-ripple {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(147, 51, 234, 0.6);
+    animation: rippleExpand 2s ease-out infinite;
+}
+
+.orb-ripple:nth-child(1) {
+    width: 200px;
+    height: 200px;
+    animation-delay: 0s;
+}
+
+.orb-ripple:nth-child(2) {
+    width: 200px;
+    height: 200px;
+    animation-delay: 0.5s;
+    border-color: rgba(147, 51, 234, 0.4);
+}
+
+.orb-ripple:nth-child(3) {
+    width: 200px;
+    height: 200px;
+    animation-delay: 1s;
+    border-color: rgba(147, 51, 234, 0.2);
 }
 
 .orb-pulse {
     width: 160px;
     height: 160px;
-    background: radial-gradient(circle, rgba(147, 51, 234, 0.2), transparent);
+    background: radial-gradient(circle, rgba(147, 51, 234, 0.3), transparent);
     border-radius: 50%;
-    animation: pulseWave 1.5s ease-out infinite;
+    animation: innerPulseWave 1.5s ease-out infinite;
+    position: relative;
 }
 
-@keyframes orbGlow {
+/* Inner expanding glow */
+.orb-glow {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(147, 51, 234, 0.4), transparent);
+    border-radius: 50%;
+    animation: expandingGlow 2s ease-in-out infinite;
+}
+
+@keyframes orbCorePulse {
     0%, 100% {
-        box-shadow: 0 0 30px rgba(147, 51, 234, 0.3), inset 0 0 30px rgba(147, 51, 234, 0.1);
+        transform: scale(1);
     }
     50% {
-        box-shadow: 0 0 50px rgba(147, 51, 234, 0.5), inset 0 0 40px rgba(147, 51, 234, 0.2);
+        transform: scale(1.08);
     }
 }
 
-@keyframes pulseWave {
+@keyframes orbCoreGlow {
+    0%, 100% {
+        box-shadow:
+                0 0 20px rgba(147, 51, 234, 0.4),
+                0 0 40px rgba(147, 51, 234, 0.2),
+                inset 0 0 30px rgba(147, 51, 234, 0.15);
+    }
+    50% {
+        box-shadow:
+                0 0 40px rgba(147, 51, 234, 0.6),
+                0 0 80px rgba(147, 51, 234, 0.3),
+                inset 0 0 50px rgba(147, 51, 234, 0.25);
+    }
+}
+
+@keyframes rippleExpand {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+@keyframes innerPulseWave {
     0% {
         transform: scale(1);
         opacity: 1;
@@ -166,25 +199,70 @@
     }
 }
 
+@keyframes expandingGlow {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.5;
+    }
+    50% {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+}
+
 /* Speaking state animation - faster pulse */
 .voice-orb.speaking {
-    animation: orbGlowSpeaking 0.8s ease-in-out infinite !important;
+    animation: orbCorePulseSpeaking 0.8s ease-in-out infinite, orbCoreGlowSpeaking 1.2s ease-in-out infinite !important;
+}
+
+.voice-orb.speaking .orb-ripple {
+    animation: rippleExpandSpeaking 1s ease-out infinite !important;
 }
 
 .voice-orb.speaking .orb-pulse {
-    animation: pulseWaveSpeaking 0.8s ease-out infinite !important;
+    animation: innerPulseWaveSpeaking 0.8s ease-out infinite !important;
 }
 
-@keyframes orbGlowSpeaking {
+.voice-orb.speaking .orb-glow {
+    animation: expandingGlowSpeaking 1.2s ease-in-out infinite !important;
+}
+
+@keyframes orbCorePulseSpeaking {
     0%, 100% {
-        box-shadow: 0 0 40px rgba(147, 51, 234, 0.5), inset 0 0 40px rgba(147, 51, 234, 0.15);
+        transform: scale(1);
     }
     50% {
-        box-shadow: 0 0 60px rgba(147, 51, 234, 0.8), inset 0 0 50px rgba(147, 51, 234, 0.3);
+        transform: scale(1.15);
     }
 }
 
-@keyframes pulseWaveSpeaking {
+@keyframes orbCoreGlowSpeaking {
+    0%, 100% {
+        box-shadow:
+                0 0 40px rgba(147, 51, 234, 0.6),
+                0 0 60px rgba(147, 51, 234, 0.3),
+                inset 0 0 40px rgba(147, 51, 234, 0.2);
+    }
+    50% {
+        box-shadow:
+                0 0 60px rgba(147, 51, 234, 0.9),
+                0 0 100px rgba(147, 51, 234, 0.5),
+                inset 0 0 60px rgba(147, 51, 234, 0.35);
+    }
+}
+
+@keyframes rippleExpandSpeaking {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(2.2);
+        opacity: 0;
+    }
+}
+
+@keyframes innerPulseWaveSpeaking {
     0% {
         transform: scale(1);
         opacity: 1;
@@ -195,12 +273,17 @@
     }
 }
 
-/* Voice Controls */
-.voice-controls {
-    display: flex;
-    align-items: center;
-    gap: 20px;
+@keyframes expandingGlowSpeaking {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+    50% {
+        transform: scale(1.25);
+        opacity: 1;
+    }
 }
+
 
 /* Stop Button */
 .voice-stop-btn {

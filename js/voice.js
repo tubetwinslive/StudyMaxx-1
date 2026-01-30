@@ -53,7 +53,7 @@ stopBtn.addEventListener("click", () => {
 });
 
 // Mute Button
-const muteBtn = document.getElementById("muteBtn");
+/*const muteBtn = document.getElementById("muteBtn");
 let isMuted = false;
 
 muteBtn.addEventListener("click", () => {
@@ -70,7 +70,7 @@ muteBtn.addEventListener("click", () => {
         unmuteIcon.style.display = "block";
         muteIcon.style.display = "none";
     }
-});
+});*/
 
 // Keyboard shortcuts
 document.addEventListener("keydown", (e) => {
