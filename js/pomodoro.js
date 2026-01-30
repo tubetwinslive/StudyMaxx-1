@@ -144,20 +144,28 @@ function completeTimer() {
 // Play notification sound
 function playNotificationSound() {
     const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-    
-    oscillator.frequency.value = 800;
-    oscillator.type = 'sine';
-    
-    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-    
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.5);
+    const beepDuration = 0.5; // Duration of each beep
+    const delayBetweenBeeps = 0.3; // Delay between beeps
+    const totalBeeps = 3; // Number of times to repeat
+
+    for (let i = 0; i < totalBeeps; i++) {
+        const startTime = audioContext.currentTime + (i * (beepDuration + delayBetweenBeeps));
+
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        oscillator.frequency.value = 700;
+        oscillator.type = 'triangle';
+
+        gainNode.gain.setValueAtTime(0.3, startTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + beepDuration);
+
+        oscillator.start(startTime);
+        oscillator.stop(startTime + beepDuration);
+    }
 }
 
 // Set Timer
