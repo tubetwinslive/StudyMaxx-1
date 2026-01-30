@@ -211,18 +211,19 @@
                         {isLoading ? '...' : '↑'}
                       </button>
 
-                      <button
-                              type="button"
+
+                      <a
+                              href="voice.html"
                               className="input-action-btn"
-                              onClick={() => window.location.href = 'your-target-page.html'}
-                              title="Go to Page"
+                              title="Go to Voice Mode"
+                              style={{ textDecoration: 'none' }}
                       >
                         <img
                                 src="images/icon_voice.png"
                                 alt="Voice Mode"
                                 className="voice-icon-img"
                         />
-                      </button>
+                      </a>
                     </div>
                   </form>
                   <p className="input-hint">Press Enter to send • AI responses take a moment to generate</p>
