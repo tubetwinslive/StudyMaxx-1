@@ -10,7 +10,7 @@ const state = {
 // DOM Elements
 const uploadBox = document.getElementById('upload-box');
 const fileInput = document.getElementById('file-input');
-const uploadBtn = document.getElementById('upload-btn');
+const chooseFilesBtn = document.getElementById('choose-files-btn');
 const generateBtn = document.getElementById('generate-btn');
 const flashcardCountSelect = document.getElementById('flashcard-count');
 const difficultySelect = document.getElementById('difficulty-level');
@@ -27,8 +27,15 @@ const progressText = document.getElementById('progress-text');
 const progressFill = document.getElementById('progress-fill');
 
 // File Upload Handlers
-uploadBtn.addEventListener('click', () => {
+chooseFilesBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
     fileInput.click();
+});
+
+uploadBox.addEventListener('click', (e) => {
+    if (e.target !== chooseFilesBtn && !chooseFilesBtn.contains(e.target)) {
+        fileInput.click();
+    }
 });
 
 fileInput.addEventListener('change', (e) => {
@@ -65,6 +72,8 @@ function handleFiles(files) {
 }
 
 function updateFilesList() {
+    const filesSection = document.getElementById('files-section');
+
     if (state.uploadedFiles.length === 0) {
         filesSection.style.display = 'none';
         return;
@@ -83,9 +92,9 @@ function updateFilesList() {
             <div class="file-icon">📄</div>
             <div class="file-info">
                 <div class="file-name">${file.name}</div>
-                <div class="file-size">${fileSize} KB • ${fileType}</div>
+                <div class="file-size">${fileSize} KB</div>
             </div>
-            <button class="file-remove" data-index="${index}">Remove</button>
+            <button class="file-remove" data-index="${index}">✕</button>
         `;
 
         filesList.appendChild(fileItem);
@@ -129,8 +138,7 @@ async function generateFlashcards() {
         displayFlashcards();
 
         // Hide upload section and show flashcards
-        uploadBox.parentElement.style.display = 'none';
-        document.querySelector('.settings-panel').style.display = 'none';
+        document.getElementById('upload-section').style.display = 'none';
         flashcardsDisplay.style.display = 'block';
         emptyState.style.display = 'none';
 
@@ -365,21 +373,17 @@ function printFlashcards() {
 }
 
 function resetFlashcards() {
-    if (confirm('Are you sure you want to start over? All progress will be lost.')) {
-        state.uploadedFiles = [];
-        state.flashcards = [];
-        state.currentCardIndex = 0;
+    state.uploadedFiles = [];
+    state.flashcards = [];
+    state.currentCardIndex = 0;
 
-        fileInput.value = '';
-        uploadBox.parentElement.style.display = 'block';
-        document.querySelector('.settings-panel').style.display = 'block';
-        flashcardsDisplay.style.display = 'none';
-        filesSection.style.display = 'none';
-        emptyState.style.display = 'block';
+    fileInput.value = '';
+    document.getElementById('upload-section').style.display = 'block';
+    flashcardsDisplay.style.display = 'none';
+    emptyState.style.display = 'block';
 
-        updateFilesList();
-        generateBtn.disabled = true;
-    }
+    updateFilesList();
+    generateBtn.disabled = true;
 }
 
 // Initialize on page load
@@ -387,4 +391,5 @@ window.addEventListener('DOMContentLoaded', () => {
     generateBtn.disabled = true;
     emptyState.style.display = 'block';
     flashcardsDisplay.style.display = 'none';
+    document.getElementById('upload-section').style.display = 'block';
 });
