@@ -61,11 +61,12 @@
 }
 
 .timer-text {
-    font-size: 50px;
+    font-size: clamp(2.5rem, 10vw, 50px);
     font-weight: 700;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
     letter-spacing: 2px;
+    line-height: 1;
 }
 
 .timer-label {
@@ -252,18 +253,25 @@
 }
 
 /* Responsive Design */
+@media (max-width: 768px) {
+    .timer-circle {
+        width: 250px;
+        height: 250px;
+    }
+}
+
 @media (max-width: 600px) {
     .pomodoro-title {
         font-size: 1.8rem;
     }
 
     .timer-circle {
-        width: 200px;
-        height: 200px;
+        width: 180px;
+        height: 180px;
     }
 
     .timer-text {
-        font-size: 3rem;
+        font-size: clamp(1.8rem, 6vw, 3rem);
     }
 
     .preset-buttons {
