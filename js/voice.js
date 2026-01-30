@@ -1,6 +1,4 @@
-
-// Custom cursor (global)
-
+// CURSOR
 const dot = document.getElementById("cursor-dot");
 const outline = document.getElementById("cursor-outline");
 
@@ -12,46 +10,47 @@ window.addEventListener("mousemove", (e) => {
 });
 
 
-// Elements
-
+//  ELEMENTS
 const voiceOrb = document.getElementById("voiceOrb");
 const backBtn = document.getElementById("backBtn");
 const stopBtn = document.getElementById("stopBtn");
 
-
-// Backend connect
-
 const API_BASE = "https://studymaxx-backend-production.up.railway.app";
 
 
-// Speech Recognition Setup
-
+//  SPEECH RECOGNITION
 const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
 
 if (!SpeechRecognition) {
-    alert("Your browser does not support voice recognition.");
+    alert("Speech recognition not supported");
 }
 
 const recognition = new SpeechRecognition();
 recognition.continuous = false;
 recognition.interimResults = false;
-recognition.lang = "en-US"; // change to "si-LK" later
+recognition.lang = "en-GB"; // IMPORTANT
 
 let isListening = false;
+let userActivated = false;
 
 
-// Orb State Helper
+//  USER GESTURE FIX
+document.body.addEventListener("click", () => {
+    if (!userActivated) {
+        userActivated = true;
+        startListening();
+    }
+}, { once: true });
 
+
+//  ORB
 function setSpeaking(state) {
     voiceOrb.classList.toggle("speaking", state);
 }
 
 
-// Start Listening
-
-window.addEventListener("load", startListening);
-
+//  LISTEN
 function startListening() {
     if (isListening) return;
 
@@ -59,37 +58,34 @@ function startListening() {
         recognition.start();
         isListening = true;
         setSpeaking(true);
+        console.log("Listening...");
     } catch (err) {
         console.error(err);
     }
 }
 
 
-// Speech Recognition Events
-
+//  SPEECH EVENTS
 recognition.onresult = async (event) => {
     const userText = event.results[0][0].transcript;
+    console.log("User:", userText);
+
     isListening = false;
-    setSpeaking(true); // thinking
+    setSpeaking(true);
 
     try {
-        const response = await fetch(`${API_BASE}/api/chat`, {
+        const res = await fetch(`${API_BASE}/api/chat`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ message: userText })
         });
 
-        const data = await response.json();
+        const data = await res.json();
+        speakText(data.response || "I didn't understand.");
 
-        if (data.response) {
-            speakText(data.response);
-        } else {
-            speakText("Sorry, I couldn't understand that.");
-        }
-
-    } catch (error) {
-        console.error(error);
-        speakText("Something went wrong. Please try again.");
+    } catch (err) {
+        console.error(err);
+        speakText("Something went wrong.");
     }
 };
 
@@ -103,10 +99,9 @@ recognition.onend = () => {
 };
 
 
-// OpenAI Text-to-Speech (BACKEND)
-
+// TEXT TO SPEECH
 async function speakText(text) {
-    setSpeaking(true);
+    if (!userActivated) return;
 
     try {
         const res = await fetch(`${API_BASE}/api/tts`, {
@@ -121,7 +116,7 @@ async function speakText(text) {
 
         audio.onended = () => {
             setSpeaking(false);
-            startListening(); // continuous conversation
+            startListening();
         };
 
         audio.play();
@@ -133,8 +128,7 @@ async function speakText(text) {
 }
 
 
-// Buttons
-
+// CONTROLS
 backBtn.addEventListener("click", () => {
     recognition.stop();
     window.location.href = "chat.html";
@@ -144,9 +138,6 @@ stopBtn.addEventListener("click", () => {
     recognition.stop();
     setSpeaking(false);
 });
-
-
-// Keyboard Shortcuts
 
 document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") backBtn.click();
