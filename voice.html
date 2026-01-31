@@ -1,32 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StudyMaxx AI Voice Mode</title>
-    <link rel="stylesheet" href="css/global.css">
-    <link rel="stylesheet" href="css/voice.css">
+
+    <link rel="stylesheet" href="css/global.css" />
+    <link rel="stylesheet" href="css/voice.css" />
 </head>
+
 <body data-theme="dark">
 <div class="cursor-dot" id="cursor-dot"></div>
 <div class="cursor-outline" id="cursor-outline"></div>
 
 <div class="voice-mode-container">
     <!-- Back Button -->
-    <div class="back-btn" id="backBtn">
-        <button>
-            <span href="chat.html">
-            <span>
-                <img src="images/Back_button.png" alt="Back button" class="back-btn-icon">
-            </span>
-            </span>
+    <div class="back-btn" id="backBtn" title="Back">
+        <button type="button">
+        <span>
+          <img src="images/Back_button.png" alt="Back" class="back-btn-icon" />
+        </span>
         </button>
     </div>
 
-    <!-- Main Voice Orb and Controls -->
+    <!-- Main -->
     <div class="voice-content">
-        <!-- Animated Voice Orb -->
-        <div class="voice-orb" id="voiceOrb">
+        <!-- Status text -->
+        <div class="voice-status" id="voiceStatus">Tap Start to begin</div>
+
+        <!-- Orb -->
+        <div class="voice-orb" id="voiceOrb" aria-label="Voice orb">
             <div class="orb-ripple"></div>
             <div class="orb-ripple"></div>
             <div class="orb-pulse">
@@ -34,14 +37,25 @@
             </div>
         </div>
 
-        <!-- Control Buttons -->
+        <!-- Controls -->
         <div class="voice-controls">
-            <!-- Stop Button -->
-            <button class="voice-stop-btn" id="stopBtn" title="Stop conversation">
+            <button class="voice-start-btn" id="startBtn" title="Start listening">
+                Start
+            </button>
+
+            <button class="voice-stop-btn" id="stopBtn" title="Stop">
                 <svg viewBox="0 0 24 24" fill="currentColor">
-                    <rect x="6" y="6" width="12" height="12" rx="1.5"/>
+                    <rect x="6" y="6" width="12" height="12" rx="1.5"></rect>
                 </svg>
             </button>
+
+            <button class="voice-mute-btn" id="muteBtn" title="Mute / Unmute">
+                <span class="mute-label" id="muteLabel">Mute</span>
+            </button>
+        </div>
+
+        <div class="voice-hint">
+            Tip: Press <b>S</b> to stop, <b>Esc</b> to go back.
         </div>
     </div>
 </div>

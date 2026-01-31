@@ -1,144 +1,284 @@
-// CURSOR
+
+// StudyMaxx Voice Mode (Complete)
+
+// RAILWAY URL
+const API_BASE = "https://studymaxx-backend-production.up.railway.app";
+
+// ----- Cursor (from global) -----
 const dot = document.getElementById("cursor-dot");
 const outline = document.getElementById("cursor-outline");
 
 window.addEventListener("mousemove", (e) => {
-    dot.style.left = `${e.clientX}px`;
-    dot.style.top = `${e.clientY}px`;
-    outline.style.left = `${e.clientX}px`;
-    outline.style.top = `${e.clientY}px`;
+    const x = e.clientX;
+    const y = e.clientY;
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+    outline.style.left = `${x}px`;
+    outline.style.top = `${y}px`;
 });
 
-
-//  ELEMENTS
+// ----- Elements -----
 const voiceOrb = document.getElementById("voiceOrb");
+const voiceStatus = document.getElementById("voiceStatus");
+
 const backBtn = document.getElementById("backBtn");
+const startBtn = document.getElementById("startBtn");
 const stopBtn = document.getElementById("stopBtn");
 
-const API_BASE = "https://studymaxx-backend-production.up.railway.app";
+const muteBtn = document.getElementById("muteBtn");
+const muteLabel = document.getElementById("muteLabel");
 
+// ----- State -----
+let isMuted = false;
+let isBusy = false; // prevents double loops
+let currentAudio = null;
 
-//  SPEECH RECOGNITION
-const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
-
-if (!SpeechRecognition) {
-    alert("Speech recognition not supported");
+// ----- Orb helpers -----
+function setOrbSpeaking(on) {
+    voiceOrb.classList.toggle("speaking", !!on);
 }
 
-const recognition = new SpeechRecognition();
-recognition.continuous = false;
-recognition.interimResults = false;
-recognition.lang = "en-GB"; // IMPORTANT
+function setStatus(text) {
+    voiceStatus.textContent = text;
+}
 
-let isListening = false;
-let userActivated = false;
+// ----- Speech Recognition -----
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
 
-
-//  USER GESTURE FIX
-document.body.addEventListener("click", () => {
-    if (!userActivated) {
-        userActivated = true;
-        startListening();
+function initRecognition() {
+    if (!SpeechRecognition) {
+        setStatus("Voice recognition is not supported in this browser. Try Chrome.");
+        return null;
     }
-}, { once: true });
+
+    const r = new SpeechRecognition();
+    r.continuous = false;
+    r.interimResults = false;
 
 
-//  ORB
-function setSpeaking(state) {
-    voiceOrb.classList.toggle("speaking", state);
+    r.lang = "en-US";
+
+    r.onstart = () => {
+        setOrbSpeaking(true);
+        setStatus("Listening…");
+    };
+
+    r.onerror = (e) => {
+        console.error("SpeechRecognition error:", e);
+        setOrbSpeaking(false);
+        isBusy = false;
+
+        // Common: "not-allowed" if mic permission blocked
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+            setStatus("Microphone blocked. Allow mic permission, then press Start.");
+        } else {
+            setStatus("Voice error. Press Start to try again.");
+        }
+    };
+
+    r.onend = () => {
+        setOrbSpeaking(false);
+    };
+
+    r.onresult = async (event) => {
+        try {
+            const userText = event.results?.[0]?.[0]?.transcript?.trim();
+            if (!userText) {
+                isBusy = false;
+                setStatus("Didn’t catch that. Press Start to try again.");
+                return;
+            }
+
+            setStatus(`You: "${userText}"`);
+            setOrbSpeaking(true);
+            setStatus("Thinking…");
+
+            const aiText = await sendToChat(userText);
+
+            if (!aiText) {
+                isBusy = false;
+                setOrbSpeaking(false);
+                setStatus("No response. Press Start to try again.");
+                return;
+            }
+
+            if (isMuted) {
+                // If muted, just show text and stop loop.
+                isBusy = false;
+                setOrbSpeaking(false);
+                setStatus(`AI (muted): ${aiText}`);
+                return;
+            }
+
+            setStatus("Speaking…");
+            await speakWithBestAvailableTTS(aiText);
+
+            // loop again
+            isBusy = false;
+            setStatus("Tap Start to speak again");
+            setOrbSpeaking(false);
+        } catch (err) {
+            console.error(err);
+            isBusy = false;
+            setOrbSpeaking(false);
+            setStatus("Something went wrong. Press Start to try again.");
+        }
+    };
+
+    return r;
 }
 
+// ----- Backend: chat -----
+async function sendToChat(userText) {
+    const res = await fetch(`${API_BASE}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: userText })
+    });
 
-//  LISTEN
-function startListening() {
-    if (isListening) return;
+    // Helpful debug if backend fails
+    if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        console.error("Chat failed:", res.status, text);
+        throw new Error(`Chat failed: ${res.status}`);
+    }
+
+    const data = await res.json();
+
+    return (data.response || "").trim();
+}
+
+// ----- Backend: TTS  -----
+async function speakViaOpenAITTS(text) {
+    const res = await fetch(`${API_BASE}/api/tts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+    });
+
+    if (!res.ok) {
+        const t = await res.text().catch(() => "");
+        console.error("TTS failed:", res.status, t);
+        throw new Error(`TTS failed: ${res.status}`);
+    }
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+
+    // stop any previous audio
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+    }
+
+    currentAudio = new Audio(url);
+
+    return new Promise((resolve, reject) => {
+        currentAudio.onended = () => resolve();
+        currentAudio.onerror = (e) => reject(e);
+        currentAudio.play().catch(reject);
+    });
+}
+
+// ----- Browser TTS fallback -----
+function speakViaBrowserTTS(text) {
+    return new Promise((resolve) => {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US"; // change to "si-LK" if you want
+        u.rate = 1;
+        u.pitch = 1;
+
+        u.onend = () => resolve();
+        u.onerror = () => resolve();
+        speechSynthesis.speak(u);
+    });
+}
+
+// Try OpenAI TTS first; if endpoint not there or fails, fallback to browser TTS
+async function speakWithBestAvailableTTS(text) {
+    setOrbSpeaking(true);
 
     try {
-        recognition.start();
-        isListening = true;
-        setSpeaking(true);
-        console.log("Listening...");
-    } catch (err) {
-        console.error(err);
+        await speakViaOpenAITTS(text);
+    } catch (e) {
+        console.warn("OpenAI TTS not available, using browser TTS.", e);
+        await speakViaBrowserTTS(text);
+    } finally {
+        setOrbSpeaking(false);
     }
 }
 
-
-//  SPEECH EVENTS
-recognition.onresult = async (event) => {
-    const userText = event.results[0][0].transcript;
-    console.log("User:", userText);
-
-    isListening = false;
-    setSpeaking(true);
+// ----- Controls -----
+function stopEverything() {
+    try {
+        if (recognition) recognition.stop();
+    } catch (_) {}
 
     try {
-        const res = await fetch(`${API_BASE}/api/chat`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: userText })
-        });
+        speechSynthesis.cancel();
+    } catch (_) {}
 
-        const data = await res.json();
-        speakText(data.response || "I didn't understand.");
-
-    } catch (err) {
-        console.error(err);
-        speakText("Something went wrong.");
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
     }
-};
 
-recognition.onerror = () => {
-    isListening = false;
-    setSpeaking(false);
-};
-
-recognition.onend = () => {
-    isListening = false;
-};
-
-
-// TEXT TO SPEECH
-async function speakText(text) {
-    if (!userActivated) return;
-
-    try {
-        const res = await fetch(`${API_BASE}/api/tts`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text })
-        });
-
-        const audioBlob = await res.blob();
-        const audioUrl = URL.createObjectURL(audioBlob);
-        const audio = new Audio(audioUrl);
-
-        audio.onended = () => {
-            setSpeaking(false);
-            startListening();
-        };
-
-        audio.play();
-
-    } catch (err) {
-        console.error(err);
-        setSpeaking(false);
-    }
+    setOrbSpeaking(false);
+    isBusy = false;
+    setStatus("Stopped. Tap Start to begin.");
 }
 
-
-// CONTROLS
 backBtn.addEventListener("click", () => {
-    recognition.stop();
+    stopEverything();
     window.location.href = "chat.html";
 });
 
 stopBtn.addEventListener("click", () => {
-    recognition.stop();
-    setSpeaking(false);
+    stopEverything();
 });
 
+muteBtn.addEventListener("click", () => {
+    isMuted = !isMuted;
+    muteBtn.classList.toggle("muted", isMuted);
+    muteLabel.textContent = isMuted ? "Muted" : "Mute";
+
+    if (isMuted) {
+        // stop audio immediately if muting
+        stopEverything();
+        setStatus("Muted. Tap Start (text only) or unmute to hear AI.");
+    } else {
+        setStatus("Unmuted. Tap Start to begin.");
+    }
+});
+
+startBtn.addEventListener("click", async () => {
+    if (isBusy) return;
+
+    // init on first user gesture (important for mic permission)
+    if (!recognition) recognition = initRecognition();
+    if (!recognition) return;
+
+    // stop any previous audio
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+    }
+    speechSynthesis.cancel();
+
+    isBusy = true;
+
+    try {
+        recognition.start();
+    } catch (e) {
+        console.error("recognition.start failed:", e);
+        isBusy = false;
+        setStatus("Couldn’t start mic. Check permissions, then press Start.");
+    }
+});
+
+// Keyboard shortcuts
 document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") backBtn.click();
     if (e.key.toLowerCase() === "s") stopBtn.click();

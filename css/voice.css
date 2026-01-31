@@ -381,3 +381,75 @@
         gap: 50px;
     }
 }
+
+/*  Voice status + buttons  */
+
+.voice-status {
+    font-size: 16px;
+    opacity: 0.85;
+    text-align: center;
+    max-width: 520px;
+    line-height: 1.4;
+}
+
+.voice-controls {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Start button */
+.voice-start-btn {
+    height: 52px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: rgba(147, 51, 234, 0.12);
+    border: 1px solid rgba(147, 51, 234, 0.6);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease, border 0.2s ease;
+}
+
+.voice-start-btn:hover {
+    transform: scale(1.04);
+    background: rgba(147, 51, 234, 0.18);
+}
+
+.voice-start-btn:active {
+    transform: scale(0.97);
+}
+
+/* Mute button */
+.voice-mute-btn {
+    height: 52px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease, border 0.2s ease;
+}
+
+.voice-mute-btn:hover {
+    transform: scale(1.04);
+    border-color: rgba(147, 51, 234, 0.7);
+}
+
+.voice-mute-btn:active {
+    transform: scale(0.97);
+}
+
+.voice-mute-btn.muted {
+    opacity: 0.7;
+}
+
+.voice-hint {
+    font-size: 13px;
+    opacity: 0.7;
+    text-align: center;
+    margin-top: -10px;
+}
+
