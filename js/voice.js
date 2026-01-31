@@ -65,17 +65,27 @@ function initRecognition() {
     };
 
     r.onerror = (e) => {
-        console.error("SpeechRecognition error:", e);
-        setOrbSpeaking(false);
-        isBusy = false;
+  console.error("SpeechRecognition error:", e);
 
-        // Common: "not-allowed" if mic permission blocked
-        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-            setStatus("Microphone blocked. Allow mic permission, then press Start.");
-        } else {
-            setStatus("Voice error. Press Start to try again.");
-        }
-    };
+  // Handle "no-speech" quietly
+  if (e.error === "no-speech") {
+    setStatus("I didn’t hear anything. Try speaking a bit louder 🙂");
+    setOrbSpeaking(false);
+    isBusy = false;
+    return;
+  }
+
+  // Other errors
+  if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+    setStatus("Microphone access blocked. Allow mic permission and reload.");
+  } else {
+    setStatus("Voice error. Press Start to try again.");
+  }
+
+  setOrbSpeaking(false);
+  isBusy = false;
+};
+
 
     r.onend = () => {
         setOrbSpeaking(false);
