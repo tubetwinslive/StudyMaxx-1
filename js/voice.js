@@ -279,8 +279,10 @@ startBtn.addEventListener("click", async () => {
 
     isBusy = true;
 
-    try {
-        recognition.start();
+    setTimeout(() => {
+  recognition.start();
+}, 300);
+
     } catch (e) {
         console.error("recognition.start failed:", e);
         isBusy = false;
