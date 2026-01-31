@@ -264,31 +264,42 @@ muteBtn.addEventListener("click", () => {
 });
 
 startBtn.addEventListener("click", async () => {
-    if (isBusy) return;
+  if (isBusy) return;
 
-    // init on first user gesture (important for mic permission)
-    if (!recognition) recognition = initRecognition();
-    if (!recognition) return;
+  // init on first user gesture (important for mic permission)
+  if (!recognition) recognition = initRecognition();
+  if (!recognition) return;
 
-    // stop any previous audio
-    if (currentAudio) {
-        currentAudio.pause();
-        currentAudio = null;
-    }
-    speechSynthesis.cancel();
+  // stop any previous audio
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+  speechSynthesis.cancel();
 
-    isBusy = true;
+  isBusy = true;
 
+  // Tell user to speak NOW
+  setStatus("Listening… speak now");
+
+  try {
+    // small delay helps reduce 'no-speech' false triggers
     setTimeout(() => {
-  recognition.start();
-}, 300);
-
-    } catch (e) {
-        console.error("recognition.start failed:", e);
+      try {
+        recognition.start();
+      } catch (err) {
+        console.error("recognition.start failed:", err);
         isBusy = false;
         setStatus("Couldn’t start mic. Check permissions, then press Start.");
-    }
+      }
+    }, 300);
+  } catch (e) {
+    console.error("Start handler error:", e);
+    isBusy = false;
+    setStatus("Couldn’t start mic. Check permissions, then press Start.");
+  }
 });
+
 
 // Keyboard shortcuts
 document.addEventListener("keydown", (e) => {
