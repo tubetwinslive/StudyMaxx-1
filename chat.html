@@ -45,8 +45,11 @@
   const Sidebar = ({ isOpen, historyItems, onNewChat }) => (
           <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
             <div className="sidebar-header">
-              <a href="index.html" className="sidebar-logo">StudyMaxx</a>
+              <a href="index.html" className="sidebar-logo-img">
+                <img src="images/StudyMaxx_Logo_Long_Black.png" alt="StudyMaxx Logo" />
+              </a>
             </div>
+
 
             <button className="new-chat-btn" onClick={onNewChat}>
               <span className="plus-icon">+</span> New Chat
