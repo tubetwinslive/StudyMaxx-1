@@ -32,7 +32,7 @@
 }
 
 [data-theme="light"] .hero-video {
-  filter: brightness(1) saturate(0.8) opacity(0.5);}
+  filter: brightness(1) saturate(0.8) opacity(0.2);}
 
 .hero-overlay {
   position: absolute;
@@ -162,7 +162,7 @@
 
 [data-theme="light"] .hero-subtitle {
   font-size: 1.35rem;
-  color: var(--bg-color);
+  color: var(--text-secondary);
   margin-bottom: 3rem;
   line-height: 1.6;
   animation: fade-in 0.8s ease 0.8s forwards;
