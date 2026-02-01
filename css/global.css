@@ -76,3 +76,16 @@ body {
     border: 2px solid var(--text-secondary);
     transition: left 0.1s ease-out, top 0.1s ease-out, width 0.2s, height 0.2s;
 }
+
+[data-theme="light"] .cursor-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--hero-purple-color);
+}
+
+[data-theme="light"] .cursor-outline {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--hero-purple-color);
+    transition: left 0.1s ease-out, top 0.1s ease-out, width 0.2s, height 0.2s;
+}
