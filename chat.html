@@ -81,7 +81,12 @@
     return (
             <div className={`msg-row ${isUser ? "msg-row-user" : "msg-row-ai"}`}>
               <div className="msg-inner">
-                {!isUser && <div className="message-avatar"></div>}
+                {!isUser && (
+                        <div className="message-avatar">
+                          <img src="images/StudyMaxx%20Logo%20Short.png" alt="AI Avatar" />
+                        </div>
+                )}
+
 
                 <div className={`msg-body ${isUser ? "msg-bubble-user" : "msg-bubble-ai"}`}>
                   {message.text}
@@ -187,7 +192,10 @@
                               <div className="message-content">
                                 <LoadingDots />
                               </div>
-                              <div className="message-avatar">Max</div>
+                              <div className="message-avatar">
+                                <img src="images/StudyMaxx%20Logo%20Short.png" alt="AI Avatar" />
+                              </div>
+
                             </div>
                     )}
                     <div ref={messagesEndRef} />
