@@ -271,7 +271,7 @@
     max-width: 700px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 0;
     padding: 0;
 }
 
@@ -578,5 +578,95 @@
 [data-theme="dark"] .voice-icon-img {
     filter: invert(1) brightness(2); /* Turns the icon white */
 }
+
+
+/* The scrolling area */
+.messages-wrapper {
+    padding: 0;
+}
+
+/* Full-width row  */
+.msg-row {
+    width: 100%;
+    padding: 18px 14px;
+}
+
+.msg-row-ai {
+    background: var(--bg-color);
+}
+
+[data-theme="light"] .msg-row-ai {
+    background: var(--bg-color);
+}
+
+.msg-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+/* User row aligns its inner content to the right */
+.msg-row-user .msg-inner {
+    justify-content: flex-end;
+}
+
+/* Message body */
+.msg-body {
+    line-height: 1.6;
+    font-size: 0.98rem;
+    white-space: pre-wrap; /* keeps line breaks */
+    word-break: break-word;
+}
+
+/* User bubble */
+.msg-bubble-user {
+    background: var(--purple-light);
+    color: var(--text-primary);
+    padding: 12px 16px;
+    border-radius: 16px 6px 16px 16px;
+    max-width: min(520px, 85%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* no bubble */
+.msg-bubble-ai {
+    background: transparent;
+    border: none;
+    padding: 0;
+    max-width: 100%;
+}
+
+/* Make avatar match row style */
+.message-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--primary-purple), var(--purple-lighter));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.msg-row {
+    animation: slideIn 0.25s ease;
+}
+
+@media (max-width: 768px) {
+    .msg-inner {
+        max-width: 92vw;
+    }
+
+    .msg-bubble-user {
+        max-width: 90%;
+    }
+}
+
 
 

@@ -76,16 +76,21 @@
   );
 
   const MessageBubble = ({ message }) => {
-    const isUser = message.sender === 'user';
+    const isUser = message.sender === "user";
+
     return (
-            <div className={`message ${isUser ? 'user-message' : 'ai-message'}`}>
-              <div className="message-content">
-                {message.text}
+            <div className={`msg-row ${isUser ? "msg-row-user" : "msg-row-ai"}`}>
+              <div className="msg-inner">
+                {!isUser && <div className="message-avatar"></div>}
+
+                <div className={`msg-body ${isUser ? "msg-bubble-user" : "msg-bubble-ai"}`}>
+                  {message.text}
+                </div>
               </div>
-              {!isUser && <div className="message-avatar">Max</div>}
             </div>
     );
   };
+
 
   function MinimalChatApp({ userName }) {
     const [messages, setMessages] = useState([]);
