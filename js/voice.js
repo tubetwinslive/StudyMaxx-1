@@ -33,6 +33,19 @@ let isMuted = false;
 let isBusy = false; // prevents double loops
 let currentAudio = null;
 
+async function ensureMicPermission() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        return true;
+    } catch (err) {
+        console.error("getUserMedia blocked:", err);
+        setStatus("Microphone blocked. Allow mic permission (lock icon) then reload.");
+        return false;
+    }
+}
+
+
 // ----- Orb helpers -----
 function setOrbSpeaking(on) {
     voiceOrb.classList.toggle("speaking", !!on);
@@ -264,41 +277,31 @@ muteBtn.addEventListener("click", () => {
 });
 
 startBtn.addEventListener("click", async () => {
-  if (isBusy) return;
+    if (isBusy) return;
 
-  // init on first user gesture (important for mic permission)
-  if (!recognition) recognition = initRecognition();
-  if (!recognition) return;
+    if (!recognition) recognition = initRecognition();
+    if (!recognition) return;
 
-  // stop any previous audio
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio = null;
-  }
-  speechSynthesis.cancel();
+    const ok = await ensureMicPermission();
+    if (!ok) return;
 
-  isBusy = true;
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    speechSynthesis.cancel();
 
-  // Tell user to speak NOW
-  setStatus("Listening… speak now");
+    isBusy = true;
+    setStatus("Listening… speak now");
 
-  try {
-    // small delay helps reduce 'no-speech' false triggers
     setTimeout(() => {
-      try {
-        recognition.start();
-      } catch (err) {
-        console.error("recognition.start failed:", err);
-        isBusy = false;
-        setStatus("Couldn’t start mic. Check permissions, then press Start.");
-      }
+        try {
+            recognition.start();
+        } catch (err) {
+            console.error("recognition.start failed:", err);
+            isBusy = false;
+            setStatus("Couldn’t start mic. Check permissions, then press Start.");
+        }
     }, 300);
-  } catch (e) {
-    console.error("Start handler error:", e);
-    isBusy = false;
-    setStatus("Couldn’t start mic. Check permissions, then press Start.");
-  }
 });
+
 
 
 // Keyboard shortcuts
