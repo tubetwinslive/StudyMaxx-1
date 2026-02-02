@@ -65,26 +65,26 @@ function initRecognition() {
     };
 
     r.onerror = (e) => {
-  console.error("SpeechRecognition error:", e);
+        console.error("SpeechRecognition error:", e);
 
-  // Handle "no-speech" quietly
-  if (e.error === "no-speech") {
-    setStatus("I didn’t hear anything. Try speaking a bit louder 🙂");
-    setOrbSpeaking(false);
-    isBusy = false;
-    return;
-  }
+        const code = e.error || "unknown";
+        // show the error code in UI
+        setStatus(`Voice error: ${code}. Press Start and speak immediately.`);
 
-  // Other errors
-  if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-    setStatus("Microphone access blocked. Allow mic permission and reload.");
-  } else {
-    setStatus("Voice error. Press Start to try again.");
-  }
+        if (code === "no-speech") {
+            setStatus("No speech detected. Press Start and speak immediately (louder).");
+        }
+        if (code === "not-allowed" || code === "service-not-allowed") {
+            setStatus("Mic blocked. Click the lock icon → Microphone: Allow → reload.");
+        }
+        if (code === "network") {
+            setStatus("Speech service network error. Disable VPN/adblock and try again.");
+        }
 
-  setOrbSpeaking(false);
-  isBusy = false;
-};
+        setOrbSpeaking(false);
+        isBusy = false;
+    };
+
 
 
     r.onend = () => {
