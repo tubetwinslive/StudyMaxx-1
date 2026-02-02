@@ -33,6 +33,25 @@ let isMuted = false;
 let isBusy = false; // prevents double loops
 let currentAudio = null;
 
+// ----- Audio unlock -----
+let audioUnlocked = false;
+
+async function unlockAudio() {
+    if (audioUnlocked) return;
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    try {
+        const ctx = new AudioCtx();
+        await ctx.resume();
+        audioUnlocked = true;
+    } catch (err) {
+        console.warn("Audio unlock failed:", err);
+    }
+}
+
+
 async function ensureMicPermission() {
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -285,7 +304,12 @@ startBtn.addEventListener("click", async () => {
     const ok = await ensureMicPermission();
     if (!ok) return;
 
-    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    await unlockAudio();
+
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+    }
     speechSynthesis.cancel();
 
     isBusy = true;
