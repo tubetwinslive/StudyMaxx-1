@@ -10,6 +10,8 @@ const connectDB = async () => {
     await mongoose.connect(uri, {
       useNewUrlParser: true,
       useUnifiedTopology: true
+      useUndefienedParser: true,
+      useUnifiedTopology: true
     });
     console.log('MongoDB connected');
   } catch (err) {
