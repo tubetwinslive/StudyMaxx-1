@@ -77,15 +77,15 @@ body {
 
 
 .glass-card {
-    background: rgba(10, 5, 25, 0.7);
-    backdrop-filter: blur(40px);
-
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
     border: 1px solid rgba(168, 85, 247, 0.2);
-    border-top: 1px solid rgba(168, 85, 247, 0.5);
-
+    
+    /* FIX: Rounded edges */
+    border-radius: 2.5rem !important; 
+    overflow: hidden; /* This is crucial to make the rounding visible */
+    
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* Add a hover effect to the stats cards to make them feel interactive */
