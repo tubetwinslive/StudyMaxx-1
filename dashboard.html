@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Dashboard - StudyMaxx</title>
+
+  <script
+          async
+          crossorigin="anonymous"
+          data-clerk-publishable-key="ppk_test_YW1hemVkLWJhcm5hY2xlLTEzLmNsZXJrLmFjY291bnRzLmRldiQ"
+          src="https://clerk.com/npm/@clerk/clerk-js@latest/dist/clerk.browser.js">
+  </script>
+</head>
+
+<body>
+<h1>Dashboard</h1>
+<p id="user-info">Loading...</p>
+
+<button id="logout-btn">Logout</button>
+
+<script>
+  window.addEventListener("load", async () => {
+    await Clerk.load();
+
+    if (!Clerk.user) {
+      window.location.href = "/login.html";
+      return;
+    }
+
+    document.getElementById("user-info").innerText =
+            "Logged in as: " + Clerk.user.primaryEmailAddress.emailAddress;
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await Clerk.signOut();
+      window.location.href = "/";
+    });
+  });
+</script>
+</body>
+</html>
