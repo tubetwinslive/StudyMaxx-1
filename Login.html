@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Login - StudyMaxx</title>
+
+    <script
+            async
+            crossorigin="anonymous"
+            data-clerk-publishable-key="ppk_test_YW1hemVkLWJhcm5hY2xlLTEzLmNsZXJrLmFjY291bnRzLmRldiQ"
+            src="https://clerk.com/npm/@clerk/clerk-js@latest/dist/clerk.browser.js">
+    </script>
+</head>
+
+<body>
+<h1>Login</h1>
+<div id="sign-in"></div>
+
+<script>
+    window.addEventListener("load", async () => {
+        await Clerk.load();
+
+        Clerk.mountSignIn(document.getElementById("sign-in"), {
+            afterSignInUrl: "/dashboard.html",
+            afterSignUpUrl: "/dashboard.html",
+        });
+    });
+</script>
+</body>
+</html>
