@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
   <title>Dashboard - StudyMaxx</title>
 
   <script
@@ -17,32 +16,37 @@
 <body>
 <h1>Dashboard</h1>
 <p id="user-info">Loading...</p>
-
 <button id="logout-btn">Logout</button>
 
 <script>
-  const token = await Clerk.session.getToken();
-  const res = await fetch("https://studymaxx-backend-production.up.railway.app/api/test", {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  const data = await res.json();
-  console.log(data);
-
   window.addEventListener("load", async () => {
     await Clerk.load();
 
+    //  If not logged in → redirect
     if (!Clerk.user) {
       window.location.href = "/login.html";
       return;
     }
 
+    //  Show user email
     document.getElementById("user-info").innerText =
             "Logged in as: " + Clerk.user.primaryEmailAddress.emailAddress;
 
+    //  Get token
+    const token = await Clerk.session.getToken();
+
+    //  Call backend protected route
+    const res = await fetch("https://studymaxx-backend-production.up.railway.app/api/protected", {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await res.json();
+    console.log("Backend Response:", data);
+
+    //  Logout button
     document.getElementById("logout-btn").addEventListener("click", async () => {
       await Clerk.signOut();
       window.location.href = "/";
