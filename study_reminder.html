@@ -142,9 +142,9 @@
                     {isModalOpen && (
                         <div className="modal-overlay">
                             <div className="modal-content">
-                                <h2 className="month-title" style={{fontSize: '1.8rem'}}>New Study Goal</h2>
-                                
-                                <div>
+                                <h2 className="month-title" style={{fontSize: '2.2rem', marginBottom: '0.5rem'}}>New Study Goal</h2>
+
+                                <div className="input-group">
                                     <p className="modal-label">Topic</p>
                                     <input 
                                         className="form-input" 
@@ -154,7 +154,7 @@
                                     />
                                 </div>
 
-                                <div>
+                                <div className="input-group">
                                     <p className="modal-label">Time & Priority</p>
                                     <div className="time-row">
                                         <input type="number" className="form-input" placeholder="HH" onChange={e => setFormData({...formData, hour: e.target.value})} />
@@ -166,9 +166,9 @@
                                     </div>
                                 </div>
 
-                                <div style={{display: 'flex', gap: '1rem', marginTop: '1rem'}}>
-                                    <button className="btn-discard" style={{flex: 1}} onClick={() => setIsModalOpen(false)}>Discard</button>
-                                    <button className="btn-save" style={{flex: 2, background: 'var(--primary-purple)', border: 'none', color: 'white', borderRadius: '1rem', fontWeight: 'bold', cursor: 'pointer'}} onClick={saveReminder}>Save Goal</button>
+                                <div style={{display: 'flex', gap: '1rem', marginTop: '1.5rem', minHeight: '50px'}}>
+                                    <button className="del-btn" style={{flex: 1, opacity: 0.8}} onClick={() => setIsModalOpen(false)}>Discard</button>
+                                    <button className="btn-save" style={{flex: 2, background: 'var(--primary-purple)', border: 'none', color: 'white', borderRadius: '1.2rem', fontWeight: 'bold', cursor: 'pointer', fontSize: '1rem'}} onClick={saveReminder}>Save Goal</button>
                                 </div>
                             </div>
                         </div>

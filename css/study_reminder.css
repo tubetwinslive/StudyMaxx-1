@@ -221,22 +221,28 @@ body {
 .modal-content { 
     background: #0a0a0c;
     border: 1px solid rgba(168, 85, 247, 0.4);
-    padding: 3rem;
+    padding: 2.5rem;
     border-radius: 2.5rem;
     width: 95%;
-    max-width: 500px; /* Prevents it from being too small */
+    max-width: 550px; /* Prevents it from being too small */
     display: flex;
     flex-direction: column;
-    gap: 1.5rem; /* Adds space between "crumpled" elements */
+    gap: 2rem; /* Adds space between "crumpled" elements */
 }
 
 .modal-label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 800;
     color: var(--primary-purple);
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    margin-bottom: -0.5rem;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.75rem;
+    display: block;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
 }
 
 
