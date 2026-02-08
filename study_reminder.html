@@ -93,7 +93,14 @@
                                 <h2 className="month-title">{currentDate.toLocaleString('default', { month: 'long' })}</h2>
                                 <p className="year-subtitle">{year}</p>
                             </div>
-                            <div style={{display: 'flex', gap: '10px'}}>
+                            <div style={{display: 'flex', gap: '10px', alignItems: 'center'}}>
+                                {/* New Today Button */}
+                                <button 
+                                    onClick={() => setCurrentDate(new Date())} 
+                                    className="today-btn"
+                                >
+                                    Today
+                                </button>
                                 <button onClick={() => setCurrentDate(new Date(year, month - 1))} className="nav-btn">←</button>
                                 <button onClick={() => setCurrentDate(new Date(year, month + 1))} className="nav-btn">→</button>
                             </div>
