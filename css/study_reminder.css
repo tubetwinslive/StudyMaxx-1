@@ -370,6 +370,41 @@ body {
     min-width: 0; /* Prevents overflow */
 }
 
+.nav-btn {
+    background: rgba(168, 85, 247, 0.1);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    color: white;
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(5px);
+}
+
+.nav-btn:hover {
+    background: var(--primary-purple);
+    border-color: var(--primary-purple);
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+    transform: translateY(-2px);
+    color: white;
+}
+
+.nav-btn:active {
+    transform: translateY(0) scale(0.95);
+}
+
+/* Optional: Styling the button container */
+.nav-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
 @keyframes fadeIn {
     from { opacity: 0; transform: scale(0.95); }
     to { opacity: 1; transform: scale(1); }
