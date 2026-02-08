@@ -442,6 +442,14 @@
     ReactDOM.createRoot(document.getElementById("back-to-top-root"))
         .render(<BackToTop />);
 
+    //Connecting clerk to buttons
+    window.addEventListener("load", async () => {
+        await Clerk.load();
+
+        document.getElementById("loginBtn").onclick = () => Clerk.openSignIn();
+        document.getElementById("signupBtn").onclick = () => Clerk.openSignUp();
+    });
+
 </script>
 
 <footer class="footer">
