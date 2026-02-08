@@ -36,11 +36,11 @@ body {
 }
 
 .calendar-day:hover {
-    background: rgba(168, 85, 247, 0.12);
-    border-color: rgba(168, 85, 247, 0.6);
-    transform: translateY(-8px) scale(1.02);
-    box-shadow: 0 20px 50px -15px rgba(168, 85, 247, 0.4);
-    z-index: 10;
+    background: rgba(168, 85, 247, 0.18); /* Slightly brighter */
+    border-color: rgba(168, 85, 247, 0.8);
+    transform: translateY(-12px) scale(1.05); /* Increased lift */
+    box-shadow: 0 30px 60px -15px rgba(168, 85, 247, 0.5);
+    z-index: 20;
 }
 
 .calendar-day.today {
@@ -73,6 +73,29 @@ body {
     border-left: 3px solid var(--primary-purple);
     background: rgba(168, 85, 247, 0.1);
     color: #efefff;
+    transition: all 0.2s ease;
+    cursor: default;
+}
+
+.calendar-day:hover .reminders-container {
+    max-height: 200px; /* Allows more detail to show */
+    overflow-y: auto;
+}
+
+.calendar-day:hover .reminder-chip {
+    padding: 8px 12px; /* Bigger padding on hover */
+    background: rgba(168, 85, 247, 0.25);
+    border-left-width: 5px; /* Thicker accent */
+}
+
+.reminders-container {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 80px; /* Limits size in "static" view */
+    overflow: hidden;
+    transition: max-height 0.3s ease;
 }
 
 
