@@ -33,7 +33,7 @@
             const [isModalOpen, setIsModalOpen] = useState(false);
             const [activeDateKey, setActiveDateKey] = useState(null);
             const [formData, setFormData] = useState({ 
-                subject: '', hour: '', minute: '', period: 'AM', category: 'general' 
+                subject: '', hour: '', minute: '', period: 'AM', category: 'general', priority: 'low' 
             });
 
             // --- 2. PERSISTENCE ---
@@ -58,7 +58,7 @@
                 
                 setReminders(updated);
                 setIsModalOpen(false);
-                setFormData({ subject: '', hour: '', minute: '', period: 'AM', category: 'general' });
+                setFormData({ subject: '', hour: '', minute: '', period: 'AM', category: 'general', priority: 'low' });
             };
 
             const deleteReminder = (dateKey, index, e) => {
