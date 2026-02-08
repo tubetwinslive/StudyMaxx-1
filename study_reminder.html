@@ -33,7 +33,7 @@
             const [isModalOpen, setIsModalOpen] = useState(false);
             const [activeDateKey, setActiveDateKey] = useState(null);
             const [formData, setFormData] = useState({ 
-                subject: '', hour: '', minute: '', period: 'AM', category: 'general' 
+                subject: '', hour: '', minute: '', period: 'AM', category: 'general', priority: 'low' 
             });
 
             // --- 2. PERSISTENCE ---
@@ -58,7 +58,7 @@
                 
                 setReminders(updated);
                 setIsModalOpen(false);
-                setFormData({ subject: '', hour: '', minute: '', period: 'AM', category: 'general' });
+                setFormData({ subject: '', hour: '', minute: '', period: 'AM', category: 'general', priority: 'low' });
             };
 
             const deleteReminder = (dateKey, index, e) => {
@@ -131,7 +131,7 @@
                             <div className="icon">📚</div>
                             <div>
                                 <p className="label">Total Goals</p>
-                                <h3 style={{fontSize: '2rem', margin: 0}}>{Object.values(reminders).flat().length}</h3>
+                                <h3 style={{fontSize: '1.5rem', margin: 0}}>{Object.values(reminders).flat().length}</h3>
                             </div>
                         </div>
 
@@ -139,7 +139,7 @@
                             <div className="icon">🔥</div>
                             <div>
                                 <p className="label">Study Streak</p>
-                                <h3 style={{fontSize: '2rem', margin: 0}}>{calculateStreak()} Days</h3>
+                                <h3 style={{fontSize: '1.5rem', margin: 0}}>{calculateStreak()} Days</h3>
                             </div>
                         </div>
 
@@ -147,7 +147,7 @@
                             <div className="icon">⏰</div>
                             <div>
                                 <p className="label">Up Next</p>
-                                <h3 style={{fontSize: '1.2rem', margin: 0, color: 'var(--soft-purple)'}}>
+                                <h3 style={{fontSize: '1.5rem', margin: 0, color: 'var(--soft-purple)'}}>
                                     {getNextReminder()}
                                 </h3>
                             </div>
@@ -202,7 +202,7 @@
                                         <span className="date-number" style={{color: isToday ? '#a855f7' : 'white'}}>{d}</span>
                                         <div className="reminders-container">
                                             {reminders[dateKey]?.map((rem, idx) => (
-                                                <div key={idx} className={`reminder-chip ${rem.category}`}>
+                                                <div key={idx} className={`reminder-chip ${rem.priority}`}>
                                                     <div style={{display: 'flex', flexDirection: 'column', gap: '2px'}}>
                                                         <small style={{
                                                             fontSize: '0.65rem', 
@@ -248,7 +248,7 @@
                                 </div>
 
                                 <div className="input-group">
-                                    <p className="modal-label">Time & Priority</p>
+                                    <p className="modal-label">Time</p>
                                     <div className="time-row">
                                         <input type="number" className="form-input" placeholder="HH" onChange={e => setFormData({...formData, hour: e.target.value})} />
                                         <input type="number" className="form-input" placeholder="MM" onChange={e => setFormData({...formData, minute: e.target.value})} />
@@ -259,8 +259,24 @@
                                     </div>
                                 </div>
 
+                                <div className="input-group">
+                                    <p className="modal-label">Priority Level</p>
+                                    <div className="priority-button-group">
+                                        {['low', 'mid', 'high'].map((p) => (
+                                            <button
+                                                key={p}
+                                                type="button"
+                                                className={`priority-btn ${p} ${formData.priority === p ? 'active' : ''}`}
+                                                onClick={() => setFormData({ ...formData, priority: p })}
+                                            >
+                                                {p.toUpperCase()}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
                                 <div style={{display: 'flex', gap: '1rem', marginTop: '1.5rem', minHeight: '50px'}}>
-                                    <button className="del-btn" style={{flex: 1, opacity: 0.8}} onClick={() => setIsModalOpen(false)}>Discard</button>
+                                    <button className="btn-discard" style={{flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center'}} onClick={() => setIsModalOpen(false)}> Discard</button>
                                     <button className="btn-save" style={{flex: 2, background: 'var(--primary-purple)', border: 'none', color: 'white', borderRadius: '1.2rem', fontWeight: 'bold', cursor: 'pointer', fontSize: '1rem'}} onClick={saveReminder}>Save Goal</button>
                                 </div>
                             </div>
