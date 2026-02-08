@@ -118,7 +118,7 @@ body {
                 0 0 30px rgba(168, 85, 247, 0.1);
 }
 
-.del-btn{
+.btn-discard {
     font-family: 'Plus Jakarta Sans', sans-serif !important; /* Forces the correct font */
     font-weight: 700;
     text-transform: uppercase;
@@ -131,13 +131,12 @@ body {
     transition: all 0.2s ease;
 }
 
-.del-btn:hover {
-    background: rgba(78, 16, 16, 0.1);
+.btn-discard:hover {
+    background: rgba(255, 68, 68, 0.1);
     border-color: #ff4444;
-    color: #ff4444;
-    opacity: 1;
+    color: #ff4444 !important; /* Forces the font color to red */
+    opacity: 1; /* Ensures it is fully visible */
 }
-
 /* reminder priority */
 
 .reminder-chip.exam { 
@@ -350,7 +349,16 @@ body {
     transform: translateY(0);
 }
 
+.del-btn {
+    opacity: 0.5;
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
 
+.del-btn:hover { opacity: 1; color: #ff4444; }
 
 .form-input {
     width: 100%;
