@@ -69,6 +69,22 @@
                 setReminders(updated);
             };
 
+            const calculateStreak = () => {
+                let streak = 0;
+                let checkDate = new Date();
+                
+                while (true) {
+                    const key = `${checkDate.getFullYear()}-${checkDate.getMonth()}-${checkDate.getDate()}`;
+                    if (reminders[key] && reminders[key].length > 0) {
+                        streak++;
+                        checkDate.setDate(checkDate.getDate() - 1);
+                    } else {
+                        break;
+                    }
+                }
+                return streak;
+            };
+
             // --- 5. RENDER LOGIC ---
             return (
                 <main className="container">
