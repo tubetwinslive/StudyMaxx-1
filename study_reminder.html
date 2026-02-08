@@ -120,6 +120,25 @@
                                 <h3 style={{fontSize: '2rem', margin: 0}}>{Object.values(reminders).flat().length}</h3>
                             </div>
                         </div>
+
+                        <div className="glass-card stat-item">
+                            <div className="icon">🔥</div>
+                            <div>
+                                <p className="label">Study Streak</p>
+                                <h3 style={{fontSize: '2rem', margin: 0}}>{calculateStreak()} Days</h3>
+                            </div>
+                        </div>
+
+                        <div className="glass-card stat-item">
+                            <div className="icon">⏰</div>
+                            <div>
+                                <p className="label">Up Next</p>
+                                <h3 style={{fontSize: '1.2rem', margin: 0, color: 'var(--soft-purple)'}}>
+                                    {getNextReminder()}
+                                </h3>
+                            </div>
+                        </div>
+
                     </div>
 
                     {/* Calendar Section */}
