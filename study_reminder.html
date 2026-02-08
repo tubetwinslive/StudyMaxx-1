@@ -257,6 +257,19 @@
                                             <option>PM</option>
                                         </select>
                                     </div>
+
+                                    <div className="priority-button-group">
+                                        {['low', 'mid', 'high'].map((p) => (
+                                            <button
+                                                key={p}
+                                                type="button"
+                                                className={`priority-btn ${p} ${formData.priority === p ? 'active' : ''}`}
+                                                onClick={() => setFormData({ ...formData, priority: p })}
+                                            >
+                                                {p.toUpperCase()}
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
 
                                 <div style={{display: 'flex', gap: '1rem', marginTop: '1.5rem', minHeight: '50px'}}>
