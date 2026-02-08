@@ -87,22 +87,36 @@
 
             const getNextReminder = () => {
                 const allReminders = [];
+                const now = new Date();
+
                 Object.keys(reminders).forEach(dateKey => {
+                    const [y, m, d] = dateKey.split('-').map(Number);
+                    
                     reminders[dateKey].forEach(rem => {
-                        const [y, m, d] = dateKey.split('-').map(Number);
-                        const reminderDate = new Date(y, m, d);
-                        // Only consider today or future
-                        if (reminderDate >= new Date().setHours(0,0,0,0)) {
-                            allReminders.push({ ...rem, date: reminderDate });
+                        // Convert 12h time (e.g. "02:30 PM") to 24h for comparison
+                        let [time, period] = rem.time.split(' ');
+                        let [hours, minutes] = time.split(':').map(Number);
+                        if (period === 'PM' && hours < 12) hours += 12;
+                        if (period === 'AM' && hours === 12) hours = 0;
+
+                        const reminderDateTime = new Date(y, m, d, hours, minutes);
+
+                        // Only add if the reminder is in the future
+                        if (reminderDateTime >= now) {
+                            allReminders.push({ ...rem, fullDate: reminderDateTime });
                         }
                     });
                 });
 
                 if (allReminders.length === 0) return "None";
+
+                // Sort by actual date and time
+                allReminders.sort((a, b) => a.fullDate - b.fullDate);
                 
-                // Sort by date and return the first one's subject
-                allReminders.sort((a, b) => a.date - b.date);
-                return allReminders[0].subject;
+                const next = allReminders[0];
+                const isToday = next.fullDate.toDateString() === now.toDateString();
+                
+                return `${isToday ? 'Today' : (next.fullDate.getMonth()+1)+'/'+next.fullDate.getDate()}: ${next.subject}`;
             };
 
             // --- 5. RENDER LOGIC ---
