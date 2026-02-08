@@ -202,7 +202,7 @@
                                         <span className="date-number" style={{color: isToday ? '#a855f7' : 'white'}}>{d}</span>
                                         <div className="reminders-container">
                                             {reminders[dateKey]?.map((rem, idx) => (
-                                                <div key={idx} className={`reminder-chip ${rem.category}`}>
+                                                <div key={idx} className={`reminder-chip ${rem.priority}`}>
                                                     <div style={{display: 'flex', flexDirection: 'column', gap: '2px'}}>
                                                         <small style={{
                                                             fontSize: '0.65rem', 
@@ -248,7 +248,7 @@
                                 </div>
 
                                 <div className="input-group">
-                                    <p className="modal-label">Time & Priority</p>
+                                    <p className="modal-label">Time</p>
                                     <div className="time-row">
                                         <input type="number" className="form-input" placeholder="HH" onChange={e => setFormData({...formData, hour: e.target.value})} />
                                         <input type="number" className="form-input" placeholder="MM" onChange={e => setFormData({...formData, minute: e.target.value})} />
@@ -257,7 +257,10 @@
                                             <option>PM</option>
                                         </select>
                                     </div>
+                                </div>
 
+                                <div className="input-group">
+                                    <p className="modal-label">Priority Level</p>
                                     <div className="priority-button-group">
                                         {['low', 'mid', 'high'].map((p) => (
                                             <button
