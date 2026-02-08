@@ -118,7 +118,25 @@ body {
                 0 0 30px rgba(168, 85, 247, 0.1);
 }
 
+.del-btn{
+    font-family: 'Plus Jakarta Sans', sans-serif !important; /* Forces the correct font */
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.8rem;
+    /* Optional: give it a slight border to match the aesthetic */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 0.75rem 1rem;
+    transition: all 0.2s ease;
+}
 
+.del-btn:hover {
+    background: rgba(78, 16, 16, 0.1);
+    border-color: #ff4444;
+    color: #ff4444;
+    opacity: 1;
+}
 
 /* reminder priority */
 
@@ -332,16 +350,7 @@ body {
     transform: translateY(0);
 }
 
-.del-btn {
-    opacity: 0.5;
-    background: none;
-    border: none;
-    color: white;
-    cursor: pointer;
-    font-size: 0.8rem;
-}
 
-.del-btn:hover { opacity: 1; color: #ff4444; }
 
 .form-input {
     width: 100%;
