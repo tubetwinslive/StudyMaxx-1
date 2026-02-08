@@ -85,6 +85,26 @@
                 return streak;
             };
 
+            const getNextReminder = () => {
+                const allReminders = [];
+                Object.keys(reminders).forEach(dateKey => {
+                    reminders[dateKey].forEach(rem => {
+                        const [y, m, d] = dateKey.split('-').map(Number);
+                        const reminderDate = new Date(y, m, d);
+                        // Only consider today or future
+                        if (reminderDate >= new Date().setHours(0,0,0,0)) {
+                            allReminders.push({ ...rem, date: reminderDate });
+                        }
+                    });
+                });
+
+                if (allReminders.length === 0) return "None";
+                
+                // Sort by date and return the first one's subject
+                allReminders.sort((a, b) => a.date - b.date);
+                return allReminders[0].subject;
+            };
+
             // --- 5. RENDER LOGIC ---
             return (
                 <main className="container">
