@@ -3,9 +3,11 @@ const axios = require("axios");
 const cors = require("cors");
 const mongoose = require("mongoose");
 const { requireAuth } = require("./middleware/clerkAuth");
-const multer = require('multer');
-const path = require('path');
-const pdfParse = require('pdf-parse');
+
+// ✅ NEW: file upload + parsing
+const multer = require("multer");
+const pdfParse = require("pdf-parse");
+const mammoth = require("mammoth");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,8 +23,6 @@ app.use(cors({
 }));
 
 app.use(express.json());
-
-// ================= PROTECTED ROUTE =================
 app.get("/api/protected", requireAuth, (req, res) => {
     res.json({
         message: "✅ Auth OK",
@@ -31,175 +31,6 @@ app.get("/api/protected", requireAuth, (req, res) => {
 });
 
 console.log("MONGO_URI exists:", !!process.env.MONGO_URI);
-
-// ================= FILE UPLOAD SETUP =================
-const upload = multer({ storage: multer.memoryStorage() });
-
-// Helper function to extract text from PDF
-async function extractTextFromPDF(buffer) {
-    try {
-        const data = await pdfParse(buffer);
-        return data.text;
-    } catch (error) {
-        throw new Error('Failed to parse PDF');
-    }
-}
-
-// Helper function to extract text from DOCX
-async function extractTextFromDOCX(buffer) {
-    try {
-        const docx = require('docx-parser');
-        const doc = new docx();
-        await doc.load(buffer);
-        return doc.getFullText();
-    } catch (error) {
-        throw new Error('Failed to parse DOCX');
-    }
-}
-
-// Helper function to extract text from TXT
-function extractTextFromTXT(buffer) {
-    return buffer.toString('utf-8');
-}
-
-// Helper function to extract text based on file type
-async function extractTextFromFile(file) {
-    const ext = path.extname(file.originalname).toLowerCase();
-
-    if (ext === '.pdf') {
-        return await extractTextFromPDF(file.buffer);
-    } else if (ext === '.docx' || ext === '.doc') {
-        return await extractTextFromDOCX(file.buffer);
-    } else if (ext === '.txt') {
-        return extractTextFromTXT(file.buffer);
-    } else if (ext === '.ppt' || ext === '.pptx') {
-        throw new Error('PowerPoint extraction not yet implemented. Use PDF or DOCX.');
-    } else {
-        throw new Error(`Unsupported file type: ${ext}`);
-    }
-}
-
-// ================= FLASHCARD GENERATION =================
-app.post('/api/generate-flashcards', upload.array('files'), async (req, res) => {
-    try {
-        const { cardCount, difficulty, format } = req.body;
-
-        if (!req.files || req.files.length === 0) {
-            return res.status(400).json({ error: 'No files uploaded' });
-        }
-
-        if (!OPENAI_API_KEY) {
-            return res.status(500).json({ error: 'Server API key not configured' });
-        }
-
-        console.log(`[Flashcard API] Processing ${req.files.length} files...`);
-
-        // Extract text from all uploaded files
-        let combinedText = '';
-        for (const file of req.files) {
-            console.log(`[Flashcard API] Extracting text from: ${file.originalname}`);
-            const text = await extractTextFromFile(file);
-            combinedText += `\n--- From ${file.originalname} ---\n${text}`;
-        }
-
-        // Truncate to reasonable size (ChatGPT context limit)
-        const maxTokens = 8000;
-        const textToUse = combinedText.substring(0, maxTokens * 4);
-
-        // Create the prompt for ChatGPT
-        const prompt = `Based on the following text, generate ${cardCount} flashcards with ${difficulty} difficulty level in ${format} format.
-
-Format: 
-- Return a JSON array with flashcards
-- Each flashcard must have: "question", "answer", and "category"
-- Make questions clear and answers concise
-
-Text:
-${textToUse}
-
-Return ONLY valid JSON array, no extra text:`;
-
-        console.log('[Flashcard API] Calling ChatGPT API...');
-
-        // Call OpenAI API
-        const openaiResponse = await axios.post(
-            'https://api.openai.com/v1/chat/completions',
-            {
-                model: 'gpt-4o-mini',
-                messages: [
-                    {
-                        role: 'system',
-                        content: 'You are a helpful study assistant that creates flashcards from educational materials. Always return valid JSON.'
-                    },
-                    {
-                        role: 'user',
-                        content: prompt
-                    }
-                ],
-                temperature: 0.7,
-                max_tokens: 2000
-            },
-            {
-                headers: {
-                    Authorization: `Bearer ${OPENAI_API_KEY}`,
-                    'Content-Type': 'application/json'
-                }
-            }
-        );
-
-        // Extract the response
-        const responseText = openaiResponse.data.choices?.[0]?.message?.content ?? '';
-        console.log('[Flashcard API] ChatGPT response received');
-
-        // Parse JSON from response
-        let flashcards = [];
-        try {
-            const jsonMatch = responseText.match(/\[[\s\S]*\]/);
-            if (jsonMatch) {
-                flashcards = JSON.parse(jsonMatch[0]);
-            } else {
-                flashcards = JSON.parse(responseText);
-            }
-        } catch (parseError) {
-            console.error('[Flashcard API] Failed to parse JSON response:', responseText);
-            return res.status(500).json({
-                error: 'Failed to parse ChatGPT response. Please try again.',
-                details: responseText.substring(0, 200)
-            });
-        }
-
-        // Validate flashcards structure
-        if (!Array.isArray(flashcards)) {
-            flashcards = [];
-        }
-
-        flashcards = flashcards.filter(
-            card => card.question && card.answer
-        ).slice(0, parseInt(cardCount) || 5);
-
-        // Add default category if missing
-        flashcards = flashcards.map(card => ({
-            question: card.question || '',
-            answer: card.answer || '',
-            category: card.category || 'Study Material'
-        }));
-
-        console.log(`[Flashcard API] Successfully generated ${flashcards.length} flashcards`);
-
-        res.json({
-            success: true,
-            flashcards: flashcards,
-            count: flashcards.length
-        });
-
-    } catch (error) {
-        console.error('[Flashcard API] Error:', error.message);
-        res.status(500).json({
-            error: error.message || 'Failed to generate flashcards',
-            type: error.constructor.name
-        });
-    }
-});
 
 // ================= CHAT =================
 app.post("/api/chat", requireAuth, async (req, res) => {
@@ -210,7 +41,7 @@ app.post("/api/chat", requireAuth, async (req, res) => {
 
     const SYSTEM = "You are StudyMaxx AI.\n" +
         "Help users understand concepts clearly, step-by-step, using simple explanations and examples. " +
-        "Only answer educational related questions and questions based on user uploaded materials. If user ask anything not related to them kindly deny "+
+        "Only answer educational related questions and questions based on user uploaded materials. If user ask anything not related to them kindly deny" +
         "Be patient, encouraging, and supportive. Focus on learning, not just giving answers. " +
         "Support both English and Sinhala when requested, and always promote ethical, stress-free studying." +
         "Always format answers with clear spacing, headings, bullet points, and step-by-step structure. Never present information as a dense block of text.\n";
@@ -268,14 +99,134 @@ app.post("/api/tts", requireAuth, async (req, res) => {
 
         res.setHeader("Content-Type", "audio/mpeg");
         res.send(Buffer.from(tts.data));
-
     } catch (err) {
         console.error("TTS Error:", err.response ? err.response.data : err.message);
         res.status(500).json({ error: "TTS failed" });
     }
 });
 
-// ================= START SERVER =================
+// ================= FLASHCARDS (NEW) =================
+
+// Store uploads in memory (simplest)
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 15 * 1024 * 1024 } // 15MB per file
+});
+
+// NOTE: simplest = no auth for this endpoint.
+// If you want it protected later, add `requireAuth` as middleware.
+app.post("/api/flashcards", upload.array("files", 5), async (req, res) => {
+    try {
+        if (!OPENAI_API_KEY) return res.status(500).json({ error: "Server API key not configured." });
+
+        const files = req.files || [];
+        if (files.length === 0) return res.status(400).json({ error: "No files uploaded" });
+
+        const cardCount = Number(req.body.cardCount || 10);
+        const difficulty = String(req.body.difficulty || "intermediate");
+        const format = String(req.body.format || "q-a");
+
+        // Extract text from each file
+        const extractedParts = [];
+        for (const f of files) {
+            const name = f.originalname || "file";
+            const lower = name.toLowerCase();
+
+            let text = "";
+
+            if (lower.endsWith(".pdf")) {
+                const pdf = await pdfParse(f.buffer);
+                text = pdf.text || "";
+            } else if (lower.endsWith(".doc") || lower.endsWith(".docx")) {
+                const docx = await mammoth.extractRawText({ buffer: f.buffer });
+                text = docx.value || "";
+            } else if (lower.endsWith(".txt")) {
+                text = f.buffer.toString("utf-8");
+            } else {
+                // Keep it simple: skip ppt/pptx for now (you can add later)
+                continue;
+            }
+
+            text = (text || "").replace(/\s+/g, " ").trim();
+            if (text) extractedParts.push(`SOURCE: ${name}\n${text}`);
+        }
+
+        if (extractedParts.length === 0) {
+            return res.status(400).json({ error: "No readable text found. Try PDF/DOCX/TXT." });
+        }
+
+        // Limit text so requests don't explode
+        const combined = extractedParts.join("\n\n---\n\n").slice(0, 25000);
+
+        const system = `
+You generate study flashcards from provided notes.
+Return ONLY valid JSON (no markdown).
+Output must be an array of objects like:
+[
+  { "question": "...", "answer": "...", "category": "..." }
+]
+Rules:
+- Make exactly ${cardCount} cards (or fewer if not enough info).
+- Difficulty: ${difficulty}
+- Format: ${format} (q-a | fill-blank | multiple-choice)
+- Keep answers short and clear.
+`;
+
+        const user = `Create flashcards from this content:\n\n${combined}`;
+
+        const openaiResponse = await axios.post(
+            "https://api.openai.com/v1/chat/completions",
+            {
+                model: "gpt-4o-mini",
+                messages: [
+                    { role: "system", content: system },
+                    { role: "user", content: user }
+                ],
+                temperature: 0.5
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${OPENAI_API_KEY}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const raw = openaiResponse.data.choices?.[0]?.message?.content ?? "[]";
+
+        // Parse JSON safely
+        let cards = [];
+        try {
+            cards = JSON.parse(raw);
+        } catch {
+            // If model returns extra text, try to salvage JSON array
+            const start = raw.indexOf("[");
+            const end = raw.lastIndexOf("]");
+            if (start !== -1 && end !== -1 && end > start) {
+                cards = JSON.parse(raw.slice(start, end + 1));
+            } else {
+                throw new Error("Model did not return valid JSON");
+            }
+        }
+
+        // Basic validation
+        if (!Array.isArray(cards)) cards = [];
+        cards = cards
+            .filter(c => c && typeof c === "object")
+            .map(c => ({
+                question: String(c.question || "").trim(),
+                answer: String(c.answer || "").trim(),
+                category: String(c.category || "General").trim()
+            }))
+            .filter(c => c.question && c.answer);
+
+        res.json({ flashcards: cards });
+    } catch (err) {
+        console.error("Flashcards Error:", err.response?.data || err.message);
+        res.status(500).json({ error: "Flashcards generation failed" });
+    }
+});
+
 async function startServer() {
     try {
         await mongoose.connect(process.env.MONGO_URI);
