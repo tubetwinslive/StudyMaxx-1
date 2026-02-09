@@ -1,5 +1,8 @@
 // Flashcards Page Functionality
 
+
+const BACKEND_URL = "https://studymaxx-backend-production.up.railway.app";
+
 // State Management
 const state = {
     uploadedFiles: [],
@@ -60,9 +63,14 @@ uploadBox.addEventListener('drop', (e) => {
 function handleFiles(files) {
     for (let file of files) {
         // Validate file type
-        const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain', 'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'];
+        const validTypes = [
+            'application/pdf',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'text/plain'
+            // NOTE: ppt/pptx skipped in backend "simple" mode
+        ];
 
-        if (validTypes.includes(file.type) || file.name.match(/\.(pdf|docx?|txt|ppt|pptx)$/i)) {
+        if (validTypes.includes(file.type) || file.name.match(/\.(pdf|docx?|txt)$/i)) {
             state.uploadedFiles.push(file);
         }
     }
@@ -83,8 +91,7 @@ function updateFilesList() {
     filesList.innerHTML = '';
 
     state.uploadedFiles.forEach((file, index) => {
-        const fileSize = (file.size / 1024).toFixed(2); // Convert to KB
-        const fileType = file.name.split('.').pop().toUpperCase();
+        const fileSize = (file.size / 1024).toFixed(2); // KB
 
         const fileItem = document.createElement('div');
         fileItem.className = 'file-item';
@@ -132,8 +139,12 @@ async function generateFlashcards() {
     const format = cardFormatSelect.value;
 
     try {
-        // Simulate API call to ChatGPT (will be replaced with actual API call)
-        state.flashcards = await simulateFlashcardGeneration(cardCount, difficulty, format);
+        state.flashcards = await generateFlashcardsFromAPI(cardCount, difficulty, format);
+
+        if (!state.flashcards || state.flashcards.length === 0) {
+            alert("No flashcards returned. Try a different file or upload PDF/DOCX/TXT.");
+            return;
+        }
 
         displayFlashcards();
 
@@ -153,67 +164,29 @@ async function generateFlashcards() {
     }
 }
 
-// Simulate Flashcard Generation (Will be replaced with ChatGPT API call)
-async function simulateFlashcardGeneration(cardCount, difficulty, format) {
-    return new Promise((resolve) => {
-        setTimeout(() => {
-            const sampleFlashcards = [
-                {
-                    question: 'What is photosynthesis?',
-                    answer: 'Photosynthesis is the process by which plants use sunlight to synthesize foods from carbon dioxide and water.',
-                    category: 'Biology'
-                },
-                {
-                    question: 'What is the capital of France?',
-                    answer: 'Paris',
-                    category: 'Geography'
-                },
-                {
-                    question: 'Who wrote "Romeo and Juliet"?',
-                    answer: 'William Shakespeare',
-                    category: 'Literature'
-                },
-                {
-                    question: 'What is the chemical formula for water?',
-                    answer: 'H2O',
-                    category: 'Chemistry'
-                },
-                {
-                    question: 'What is 15 × 8?',
-                    answer: '120',
-                    category: 'Mathematics'
-                },
-                {
-                    question: 'Define photosynthesis in simple terms.',
-                    answer: 'The process where plants convert light energy into chemical energy to fuel growth.',
-                    category: 'Biology'
-                },
-                {
-                    question: 'What are the three states of matter?',
-                    answer: 'Solid, Liquid, and Gas',
-                    category: 'Physics'
-                },
-                {
-                    question: 'Who was the first President of the United States?',
-                    answer: 'George Washington',
-                    category: 'History'
-                },
-                {
-                    question: 'What does DNA stand for?',
-                    answer: 'Deoxyribonucleic Acid',
-                    category: 'Biology'
-                },
-                {
-                    question: 'What is the largest planet in our solar system?',
-                    answer: 'Jupiter',
-                    category: 'Astronomy'
-                }
-            ];
+// ✅ NEW: real API call
+async function generateFlashcardsFromAPI(cardCount, difficulty, format) {
+    const formData = new FormData();
+    formData.append("cardCount", String(cardCount));
+    formData.append("difficulty", String(difficulty));
+    formData.append("format", String(format));
 
-            const numCards = Math.min(parseInt(cardCount), sampleFlashcards.length);
-            resolve(sampleFlashcards.slice(0, numCards));
-        }, 1500);
+    for (const f of state.uploadedFiles) {
+        formData.append("files", f);
+    }
+
+    const res = await fetch(`${BACKEND_URL}/api/flashcards`, {
+        method: "POST",
+        body: formData
     });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+        throw new Error(data.error || "Flashcards API failed");
+    }
+
+    return data.flashcards || [];
 }
 
 function displayFlashcards() {
@@ -229,10 +202,10 @@ function displayFlashcards() {
                     <div class="flashcard-content">
                         <span class="flashcard-label">Card ${index + 1} - Question</span>
                         <div class="flashcard-text">
-                            <strong>${card.question}</strong>
+                            <strong>${escapeHtml(card.question)}</strong>
                         </div>
                         <div class="flashcard-footer">
-                            <span>${card.category}</span>
+                            <span>${escapeHtml(card.category || "General")}</span>
                             <span style="font-size: 0.8rem; color: var(--text-secondary);">Click to reveal answer</span>
                         </div>
                     </div>
@@ -241,10 +214,10 @@ function displayFlashcards() {
                     <div class="flashcard-content">
                         <span class="flashcard-label">Card ${index + 1} - Answer</span>
                         <div class="flashcard-text">
-                            <strong>${card.answer}</strong>
+                            <strong>${escapeHtml(card.answer)}</strong>
                         </div>
                         <div class="flashcard-footer">
-                            <span>${card.category}</span>
+                            <span>${escapeHtml(card.category || "General")}</span>
                             <div class="flashcard-actions">
                                 <button class="icon-btn" title="Edit">✎</button>
                                 <button class="icon-btn" title="Delete">✕</button>
@@ -286,15 +259,13 @@ function downloadFlashcards() {
         return;
     }
 
-    // Create CSV content
     let csvContent = 'data:text/csv;charset=utf-8,';
     csvContent += 'Card Number,Question,Answer,Category\n';
 
     state.flashcards.forEach((card, index) => {
-        csvContent += `${index + 1},"${card.question}","${card.answer}","${card.category}"\n`;
+        csvContent += `${index + 1},"${(card.question || "").replaceAll('"', '""')}","${(card.answer || "").replaceAll('"', '""')}","${(card.category || "General").replaceAll('"', '""')}"\n`;
     });
 
-    // Download CSV
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
@@ -310,7 +281,6 @@ function printFlashcards() {
         return;
     }
 
-    // Create a new window for printing
     const printWindow = window.open('', '', 'height=600,width=800');
 
     let printContent = `
@@ -318,30 +288,11 @@ function printFlashcards() {
             <head>
                 <title>StudyMaxx Flashcards</title>
                 <style>
-                    body {
-                        font-family: Arial, sans-serif;
-                        margin: 20px;
-                        background: #fff;
-                    }
-                    h1 {
-                        text-align: center;
-                        color: #9333ea;
-                    }
-                    .flashcard {
-                        page-break-inside: avoid;
-                        border: 1px solid #ddd;
-                        padding: 20px;
-                        margin-bottom: 20px;
-                        border-radius: 8px;
-                    }
-                    .flashcard strong {
-                        color: #9333ea;
-                    }
-                    .category {
-                        color: #666;
-                        font-size: 12px;
-                        margin-top: 10px;
-                    }
+                    body { font-family: Arial, sans-serif; margin: 20px; background: #fff; }
+                    h1 { text-align: center; color: #9333ea; }
+                    .flashcard { page-break-inside: avoid; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 8px; }
+                    .flashcard strong { color: #9333ea; }
+                    .category { color: #666; font-size: 12px; margin-top: 10px; }
                 </style>
             </head>
             <body>
@@ -352,9 +303,9 @@ function printFlashcards() {
         printContent += `
             <div class="flashcard">
                 <p><strong>Card ${index + 1}</strong></p>
-                <p><strong>Q: ${card.question}</strong></p>
-                <p><strong>A: ${card.answer}</strong></p>
-                <p class="category">${card.category}</p>
+                <p><strong>Q: ${escapeHtml(card.question)}</strong></p>
+                <p><strong>A: ${escapeHtml(card.answer)}</strong></p>
+                <p class="category">${escapeHtml(card.category || "General")}</p>
             </div>
         `;
     });
@@ -384,6 +335,16 @@ function resetFlashcards() {
 
     updateFilesList();
     generateBtn.disabled = true;
+}
+
+// Simple HTML escaping (prevents weird injection in cards)
+function escapeHtml(str) {
+    return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
 }
 
 // Initialize on page load
