@@ -533,6 +533,59 @@ body {
     box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
 }
 
+/* Toggle Button Styling */
+.theme-toggle {
+
+    position: fixed; /* Fixes it to the viewport */
+    top: 2rem;       /* Distance from top */
+    right: 2rem;     /* Distance from right */
+    z-index: 1000;
+
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    color: white;
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+
+
+.theme-toggle svg { width: 20px; height: 20px; }
+
+/* Light Mode Overrides */
+body.light-mode {
+    background: #f8fafc; /* Light grey/white background */
+    color: #1e293b;
+}
+
+body.light-mode .glass-card {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .month-title, 
+body.light-mode .label,
+body.light-mode .date-number {
+    color: #1e293b !important;
+}
+
+body.light-mode .theme-toggle {
+    background: white;
+    color: #a855f7;
+    border-color: #a855f7;
+}
+
+body.light-mode .smart-input {
+    color: #1e293b;
+}
+
 @keyframes fadeIn {
     from { opacity: 0; transform: scale(0.95); }
     to { opacity: 1; transform: scale(1); }
