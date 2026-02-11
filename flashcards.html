@@ -1,189 +1,207 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8" />
-    <title>StudyMaxx – AI Flashcards</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards Generator - StudyMaxx</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/flashcards.css">
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #0f172a;
-            color: #e5e7eb;
-            margin: 0;
-            padding: 0;
-        }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single:wght@100..900&family=Chelsea+Market&family=Zen+Dots&display=swap" rel="stylesheet">
 
-        .container {
-            max-width: 900px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-
-        h1 {
-            text-align: center;
-            color: #a78bfa;
-        }
-
-        /* Upload box */
-        .upload-box {
-            border: 2px dashed #6d28d9;
-            border-radius: 12px;
-            padding: 30px;
-            text-align: center;
-            background: #111827;
-            cursor: pointer;
-        }
-
-        .upload-box:hover {
-            background: #1f2933;
-        }
-
-        .upload-btn {
-            margin-top: 15px;
-            padding: 12px 24px;
-            background: #6d28d9;
-            color: white;
-            border-radius: 8px;
-            cursor: pointer;
-            display: inline-block;
-            font-weight: bold;
-        }
-
-        .upload-btn:hover {
-            background: #7c3aed;
-        }
-
-        /* Files list */
-        .files-section {
-            margin-top: 20px;
-            display: none;
-        }
-
-        .file-item {
-            background: #1f2937;
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        /* Controls */
-        .controls {
-            margin-top: 20px;
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        select, button {
-            padding: 10px;
-            border-radius: 6px;
-            border: none;
-            font-size: 14px;
-        }
-
-        button.primary {
-            background: #6d28d9;
-            color: white;
-            cursor: pointer;
-        }
-
-        button.primary:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        /* Flashcards */
-        .flashcards-display {
-            display: none;
-            margin-top: 30px;
-        }
-
-        .flashcard {
-            background: #1f2937;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            cursor: pointer;
-        }
-
-        .flashcard strong {
-            color: #a78bfa;
-        }
-    </style>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 
-<body>
-<div class="container">
+<body data-theme="dark">
+<div class="cursor-dot" id="cursor-dot"></div>
+<div class="cursor-outline" id="cursor-outline"></div>
 
-    <h1>📚 StudyMaxx AI Flashcards</h1>
+<!-- Header -->
+<header class="header">
+    <div class="container">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-text">StudyMaxx</span>
+                <div class="logo-glow"></div>
+            </div>
 
-    <!-- UPLOAD SECTION -->
-    <div id="upload-section">
+            <nav class="nav">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="flashcards.html" class="nav-link">Flashcards</a>
+                <a href="chat.html" class="nav-link">AI Tutor</a>
+            </nav>
 
-        <!-- Hidden file input -->
-        <input
-                type="file"
-                id="file-input"
-                multiple
-                accept=".pdf,.doc,.docx,.txt"
-                hidden
-        />
+            <div class="header-actions">
+                <button class="cta-btn" href="index.html#join-us">Get Started</button>
 
-        <!-- Clickable upload area -->
-        <label for="file-input" class="upload-box">
-            <p>Drag & drop files here</p>
-            <p>or</p>
-            <span class="upload-btn">Upload files</span>
-            <p style="font-size: 12px; color: #9ca3af;">
-                Supported: PDF, DOCX, TXT
-            </p>
-        </label>
-
-        <!-- Uploaded files list -->
-        <div class="files-section" id="files-section">
-            <h3>Uploaded Files</h3>
-            <div id="files-list"></div>
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark and light mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                </button>
+            </div>
         </div>
+    </div>
+</header>
 
-        <!-- Controls -->
-        <div class="controls">
-            <select id="flashcard-count">
-                <option value="5">5 cards</option>
-                <option value="10" selected>10 cards</option>
-                <option value="20">20 cards</option>
-            </select>
-
-            <select id="difficulty-level">
-                <option value="easy">Easy</option>
-                <option value="intermediate" selected>Intermediate</option>
-                <option value="hard">Hard</option>
-            </select>
-
-            <select id="card-format">
-                <option value="q-a" selected>Q & A</option>
-                <option value="fill-blank">Fill in the blank</option>
-            </select>
-
-            <button id="generate-btn" class="primary" disabled>
-                Generate Flashcards
-            </button>
+<!-- Main Content -->
+<main class="flashcards-container">
+    <!-- Hero Section -->
+    <section class="flashcards-hero">
+        <div class="hero-spinner"></div>
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span>Create</span>
+                    <span>Flashcards</span>
+                    <span>Instantly</span>
+                </h1>
+                <p class="hero-subtitle">Upload your notes, lecture slides, or documents and let AI generate flashcards automatically</p>
+            </div>
         </div>
+    </section>
 
+    <!-- Upload Section -->
+    <section class="upload-section" id="upload-section">
+        <div class="container">
+            <!-- Upload Box -->
+            <div class="upload-box" id="upload-box">
+                <div class="upload-content-wrapper">
+                    <div class="upload-icon-box">
+                        <div class="upload-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                    </div>
+                    <h2>Upload Your Study Material</h2>
+                    <p class="upload-subtitle">Drag and drop your files here or click to browse</p>
+                    <p class="upload-formats">Supported formats: PDF, DOCX, TXT, PPT</p>
+                    <button class="btn btn-primary btn-choose-files" id="choose-files-btn">Choose Files</button>
+                </div>
+                <input type="file" id="file-input" class="file-input" accept=".pdf,.docx,.txt,.ppt,.pptx" multiple hidden>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="settings-panel">
+                <h3>Generation Settings</h3>
+
+                <div class="setting-group">
+                    <label for="flashcard-count">Number of Flashcards</label>
+                    <select id="flashcard-count" class="select-input">
+                        <option value="5">5 Flashcards</option>
+                        <option value="10" selected>10 Flashcards</option>
+                        <option value="15">15 Flashcards</option>
+                        <option value="20">20 Flashcards</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label for="difficulty-level">Difficulty Level</label>
+                    <select id="difficulty-level" class="select-input">
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate" selected>Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label for="card-format">Card Format</label>
+                    <select id="card-format" class="select-input">
+                        <option value="q-a" selected>Question & Answer</option>
+                        <option value="fill-blank">Fill in the Blank</option>
+                        <option value="multiple-choice">Multiple Choice</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary btn-generate" id="generate-btn" disabled>
+                    <span class="btn-text">Generate Flashcards</span>
+                    <span class="btn-loader" style="display: none;">
+                            <svg class="spinner" viewBox="0 0 50 50">
+                                <circle cx="25" cy="25" r="20" fill="none" strokeWidth="5" stroke="currentColor" strokeDasharray="31.4 94.2" />
+                            </svg>
+                        </span>
+                </button>
+
+                <!-- Uploaded Files -->
+                <div class="files-section" id="files-section" style="display: none; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(147, 51, 234, 0.15);">
+                    <h4>Uploaded Files</h4>
+                    <div class="files-list" id="files-list"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Flashcards Display Section -->
+    <section class="flashcards-display" id="flashcards-display" style="display: none;">
+        <div class="container">
+            <div class="flashcards-header">
+                <h2>Your Flashcards</h2>
+                <div class="flashcards-actions">
+                    <button class="btn btn-outline btn-small" id="download-btn">Download</button>
+                    <button class="btn btn-outline btn-small" id="print-btn">Print</button>
+                    <button class="btn btn-outline btn-small" id="reset-btn">New</button>
+                </div>
+            </div>
+
+            <!-- Flashcards Grid -->
+            <div class="flashcards-grid" id="flashcards-grid"></div>
+
+            <!-- Progress -->
+            <div class="progress-info">
+                <p id="progress-text">0 of 0</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Empty State -->
+    <section class="empty-state" id="empty-state">
+        <div class="container">
+            <div class="empty-content">
+                <h3>No flashcards yet</h3>
+                <p>Upload your materials to get started</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>StudyMaxx</h3>
+                <p>Empowering students with AI-driven learning.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="index.html">Home</a>
+                <a href="#">Flashcards</a>
+                <a href="chat.html">AI Tutor</a>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p>Email: support@studymaxx.com</p>
+                <p>Address: Colombo, Sri Lanka</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 StudyMaxx. All rights reserved.</p>
+        </div>
     </div>
+</footer>
 
-    <!-- FLASHCARDS DISPLAY -->
-    <div class="flashcards-display" id="flashcards-display">
-        <h2>Your Flashcards</h2>
-        <div id="flashcards-grid"></div>
-    </div>
-
-</div>
-
-<!-- IMPORTANT: JS loaded LAST -->
-<script src="flashcards.js"></script>
+<script src="js/flashcards.js"></script>
+<script src="js/home.js"></script>
 </body>
+
 </html>
