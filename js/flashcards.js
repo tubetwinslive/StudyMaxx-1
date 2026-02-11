@@ -3,6 +3,23 @@
 
 const BACKEND_URL = "https://studymaxx-backend-production.up.railway.app";
 
+// Test function: call this in console to check if backend is healthy
+window.testBackend = async function() {
+    console.log("[v0] Testing backend health...");
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/health`);
+        const data = await res.json();
+        console.log("[v0] ✅ Backend response:", data);
+        if (!data.openaiKeyExists) {
+            console.error("[v0] ❌ OPENAI_API_KEY not set in Railway!");
+        }
+        return data;
+    } catch (err) {
+        console.error("[v0] ❌ Backend test failed:", err.message);
+        return null;
+    }
+};
+
 // State Management
 const state = {
     uploadedFiles: [],

@@ -110,6 +110,17 @@ app.post("/api/tts", requireAuth, async (req, res) => {
     }
 });
 
+// ================= HEALTH CHECK =================
+app.get("/api/health", (req, res) => {
+    console.log("[v0] Health check requested");
+    res.json({
+        status: "✅ Backend is running",
+        openaiKeyExists: !!OPENAI_API_KEY,
+        mongoUriExists: !!process.env.MONGO_URI,
+        timestamp: new Date().toISOString()
+    });
+});
+
 // ================= FLASHCARDS (NEW) =================
 
 // Store uploads in memory (simplest)
