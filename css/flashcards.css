@@ -108,9 +108,10 @@
 }
 
 .upload-content-wrapper {
-    pointer-events: none;
+    pointer-events: auto;
     width: 100%;
 }
+
 
 .upload-icon-box {
     width: 90px;
