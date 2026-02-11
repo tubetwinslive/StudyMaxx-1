@@ -13,6 +13,14 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
+// Debug: Check if key is loaded
+console.log("[v0] Starting server...");
+console.log("[v0] OPENAI_API_KEY exists:", !!OPENAI_API_KEY);
+console.log("[v0] MONGO_URI exists:", !!process.env.MONGO_URI);
+if (!OPENAI_API_KEY) {
+    console.warn("[v0] ⚠️ WARNING: OPENAI_API_KEY is not set! Flashcards will fail.");
+}
+
 app.use(cors({
     origin: [
         "http://localhost:5500",
@@ -116,11 +124,21 @@ const upload = multer({
 // NOTE: simplest = no auth for this endpoint.
 // If you want it protected later, add `requireAuth` as middleware.
 app.post("/api/flashcards", upload.array("files", 5), async (req, res) => {
+    console.log("[v0] Flashcard request received");
+    console.log("[v0] Files received:", req.files?.length || 0);
+    console.log("[v0] OPENAI_API_KEY is set:", !!OPENAI_API_KEY);
+    
     try {
-        if (!OPENAI_API_KEY) return res.status(500).json({ error: "Server API key not configured." });
+        if (!OPENAI_API_KEY) {
+            console.error("[v0] ❌ OPENAI_API_KEY is missing!");
+            return res.status(500).json({ error: "Server API key not configured. Please set OPENAI_API_KEY environment variable." });
+        }
 
         const files = req.files || [];
-        if (files.length === 0) return res.status(400).json({ error: "No files uploaded" });
+        if (files.length === 0) {
+            console.error("[v0] ❌ No files uploaded");
+            return res.status(400).json({ error: "No files uploaded" });
+        }
 
         const cardCount = Number(req.body.cardCount || 10);
         const difficulty = String(req.body.difficulty || "intermediate");
@@ -174,6 +192,10 @@ Rules:
 
         const user = `Create flashcards from this content:\n\n${combined}`;
 
+        console.log("[v0] Calling OpenAI API...");
+        console.log("[v0] Combined text length:", combined.length);
+        console.log("[v0] Card count requested:", cardCount);
+        
         const openaiResponse = await axios.post(
             "https://api.openai.com/v1/chat/completions",
             {
@@ -192,6 +214,7 @@ Rules:
             }
         );
 
+        console.log("[v0] ✅ OpenAI response received");
         const raw = openaiResponse.data.choices?.[0]?.message?.content ?? "[]";
 
         // Parse JSON safely
@@ -220,10 +243,21 @@ Rules:
             }))
             .filter(c => c.question && c.answer);
 
+        console.log("[v0] ✅ Flashcards generated successfully:", cards.length, "cards");
         res.json({ flashcards: cards });
     } catch (err) {
-        console.error("Flashcards Error:", err.response?.data || err.message);
-        res.status(500).json({ error: "Flashcards generation failed" });
+        console.error("[v0] ❌ Flashcards Error:", err.message);
+        
+        if (err.response?.status === 401 || err.response?.status === 403) {
+            console.error("[v0] API Key Error - Check OPENAI_API_KEY");
+            return res.status(500).json({ error: "Invalid OpenAI API key. Check server configuration." });
+        }
+        
+        if (err.response?.data) {
+            console.error("[v0] OpenAI Response Error:", err.response.data);
+        }
+        
+        res.status(500).json({ error: "Flashcards generation failed: " + err.message });
     }
 });
 

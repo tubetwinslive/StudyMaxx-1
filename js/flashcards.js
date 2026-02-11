@@ -166,6 +166,10 @@ async function generateFlashcards() {
 
 // ✅ NEW: real API call
 async function generateFlashcardsFromAPI(cardCount, difficulty, format) {
+    console.log("[v0] Starting flashcard generation...");
+    console.log("[v0] Backend URL:", BACKEND_URL);
+    console.log("[v0] Files to upload:", state.uploadedFiles.length);
+    
     const formData = new FormData();
     formData.append("cardCount", String(cardCount));
     formData.append("difficulty", String(difficulty));
@@ -173,20 +177,32 @@ async function generateFlashcardsFromAPI(cardCount, difficulty, format) {
 
     for (const f of state.uploadedFiles) {
         formData.append("files", f);
+        console.log("[v0] Added file:", f.name, "Size:", f.size, "bytes");
     }
 
+    console.log("[v0] Sending request to backend...");
     const res = await fetch(`${BACKEND_URL}/api/flashcards`, {
         method: "POST",
         body: formData
     });
 
-    const data = await res.json().catch(() => ({}));
+    console.log("[v0] Response status:", res.status);
+    const data = await res.json().catch(() => {
+        console.error("[v0] Failed to parse JSON response");
+        return {};
+    });
+
+    console.log("[v0] Response data:", data);
 
     if (!res.ok) {
-        throw new Error(data.error || "Flashcards API failed");
+        const errorMsg = data.error || `API Error: ${res.status}`;
+        console.error("[v0] ❌ API Error:", errorMsg);
+        throw new Error(errorMsg);
     }
 
-    return data.flashcards || [];
+    const cards = data.flashcards || [];
+    console.log("[v0] ✅ Received", cards.length, "flashcards");
+    return cards;
 }
 
 function displayFlashcards() {
