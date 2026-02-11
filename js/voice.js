@@ -173,9 +173,19 @@ function initRecognition() {
 
 // ----- Backend: chat -----
 async function sendToChat(userText) {
+    if (!window.Clerk?.session) {
+        setStatus("Please sign in first.");
+        throw new Error("Not signed in");
+    }
+
+    const token = await window.Clerk.session.getToken();
+
     const res = await fetch(`${API_BASE}/api/chat`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}` //
+        },
         body: JSON.stringify({ message: userText })
     });
 
@@ -193,11 +203,17 @@ async function sendToChat(userText) {
 
 // ----- Backend: TTS  -----
 async function speakViaOpenAITTS(text) {
+    const token = await window.Clerk.session.getToken();
+
     const res = await fetch(`${API_BASE}/api/tts`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
         body: JSON.stringify({ text })
     });
+
 
     if (!res.ok) {
         const t = await res.text().catch(() => "");
