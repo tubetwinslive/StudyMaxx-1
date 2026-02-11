@@ -347,7 +347,6 @@ function escapeHtml(str) {
         .replaceAll("'", "&#039;");
 }
 
-const BACKEND_URL = "https://studymaxx-backend-production.up.railway.app";
 
 // Initialize on page load
 window.addEventListener('DOMContentLoaded', () => {
