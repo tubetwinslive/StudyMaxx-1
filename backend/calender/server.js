@@ -271,15 +271,24 @@ Rules:
 
 async function startServer() {
     try {
-        await mongoose.connect(process.env.MONGO_URI);
-        console.log("✅ MongoDB connected");
+        // Try to connect to MongoDB, but don't crash if it fails
+        if (process.env.MONGO_URI) {
+            try {
+                await mongoose.connect(process.env.MONGO_URI);
+                console.log("[v0] ✅ MongoDB connected");
+            } catch (mongoErr) {
+                console.warn("[v0] ⚠️ MongoDB connection failed, but server will continue:", mongoErr.message);
+            }
+        } else {
+            console.warn("[v0] ⚠️ MONGO_URI not set, skipping MongoDB");
+        }
 
         app.listen(PORT, () => {
-            console.log("Server running on port", PORT);
+            console.log("[v0] ✅ Server running on port", PORT);
         });
 
     } catch (err) {
-        console.error("❌ MongoDB connection failed:", err.message);
+        console.error("[v0] ❌ Unexpected startup error:", err.message);
         process.exit(1);
     }
 }
