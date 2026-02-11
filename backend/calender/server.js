@@ -22,10 +22,7 @@ if (!OPENAI_API_KEY) {
 }
 
 app.use(cors({
-    origin: [
-        "http://localhost:5500",
-        "https://studymaxx.pages.dev"
-    ],
+    origin: "*",
     methods: ["GET", "POST", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
