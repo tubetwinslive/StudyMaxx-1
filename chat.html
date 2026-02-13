@@ -125,7 +125,9 @@
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(
+            window.innerWidth > 768
+    );
     const [chatHistory, setChatHistory] = useState([
       "Database Schema Help",
       "React Component Logic",
@@ -182,6 +184,15 @@
     const scrollToBottom = () => {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     };
+
+    useEffect(() => {
+      const onResize = () => setIsSidebarOpen(window.innerWidth > 768);
+      onResize(); //  sets correct state immediately
+      window.addEventListener("resize", onResize);
+      return () => window.removeEventListener("resize", onResize);
+    }, []);
+
+
 
     useEffect(() => {
       scrollToBottom();
