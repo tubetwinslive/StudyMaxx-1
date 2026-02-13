@@ -27,19 +27,50 @@
         const StudyReminderApp = () => {
             // --- 1. STATE MANAGEMENT ---
             const [currentDate, setCurrentDate] = useState(new Date());
-            const [reminders, setReminders] = useState(() => 
-                JSON.parse(localStorage.getItem('study_reminders') || '{}')
-            );
+            const [reminders, setReminders] = useState({});
+            // now stores objects from database
+
             const [isModalOpen, setIsModalOpen] = useState(false);
             const [activeDateKey, setActiveDateKey] = useState(null);
             const [formData, setFormData] = useState({ 
                 subject: '', hour: '', minute: '', period: 'AM', category: 'general', priority: 'low' 
             });
 
+
+            // Helper to get Auth Token (Assumes Clerk is loaded in window)
+            const getHeaders = async () => {
+                const token = await window.Clerk.session.getToken();
+                return {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                };
+            };
+
             // --- 2. PERSISTENCE ---
             useEffect(() => {
-                localStorage.setItem('study_reminders', JSON.stringify(reminders));
-            }, [reminders]);
+                const loadReminders = async () => {
+                    try {
+                        const token = await window.Clerk.session.getToken();
+                        const res = await fetch("http://localhost:3000/api/reminders", {
+                            headers: { "Authorization": `Bearer ${token}` }
+                        });
+                        const data = await res.json();
+                        
+                        // Transform array from DB back into your { "YYYY-MM-DD": [] } format
+                        const formatted = data.reduce((acc, curr) => {
+                            if (!acc[curr.dateKey]) acc[curr.dateKey] = [];
+                            acc[curr.dateKey].push(curr);
+                            return acc;
+                        }, {});
+                        
+                        setReminders(formatted);
+                    } catch (e) {
+                        console.log("Error loading from DB", e);
+                    }
+                };
+                
+                if (window.Clerk?.user) loadReminders();
+            }, []);
 
             // --- 3. CALENDAR MATH ---
             const year = currentDate.getFullYear();
@@ -48,25 +79,76 @@
             const firstDayOfMonth = new Date(year, month, 1).getDay();
 
             // --- 4. ACTIONS ---
-            const saveReminder = () => {
+
+
+            // --- SAVE TO MONGODB ---
+            const saveReminder = async () => {
                 if (!formData.subject.trim()) return alert("Please enter a topic!");
+
                 const timeStr = `${formData.hour || '12'}:${formData.minute || '00'} ${formData.period}`;
-                
-                const updated = { ...reminders };
-                if (!updated[activeDateKey]) updated[activeDateKey] = [];
-                updated[activeDateKey].push({ ...formData, time: timeStr });
-                
-                setReminders(updated);
-                setIsModalOpen(false);
-                setFormData({ subject: '', hour: '', minute: '', period: 'AM', category: 'general', priority: 'low' });
+                const dateKey = activeDateKey; // The date selected in the calendar
+
+                const newEntry = {
+                    subject: formData.subject,
+                    time: timeStr,
+                    priority: formData.priority,
+                    category: formData.category,
+                    dateKey: dateKey
+                };
+
+                try {
+                    // 1. Get the Auth Token from Clerk
+                    const token = await window.Clerk.session.getToken();
+
+                    // 2. Send data to your OTHER repo (the backend)
+                    const response = await fetch("http://localhost:3000/api/reminders", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        body: JSON.stringify(newEntry)
+                    });
+
+                    if (response.ok) {
+                        const savedData = await response.json();
+                        
+                        // 3. Update the UI state so it shows up immediately
+                        setReminders(prev => ({
+                            ...prev,
+                            [dateKey]: [...(prev[dateKey] || []), savedData]
+                        }));
+
+                        // 4. Close modal and reset
+                        setIsModalOpen(false);
+                        setFormData({ subject: '', hour: '', minute: '', period: 'AM', category: 'general', priority: 'low' });
+                        alert("Goal saved successfully!");
+                    } else {
+                        const errorData = await response.json();
+                        alert("Error: " + errorData.error);
+                    }
+                } catch (err) {
+                    console.error("Connection failed:", err);
+                    alert("Could not connect to the server. Is your backend running?");
+                }
             };
 
-            const deleteReminder = (dateKey, index, e) => {
+            const deleteReminder = async (dateKey, index, e) => {
                 e.stopPropagation();
-                const updated = { ...reminders };
-                updated[dateKey].splice(index, 1);
-                if (updated[dateKey].length === 0) delete updated[dateKey];
-                setReminders(updated);
+                const reminderToDelete = reminders[dateKey][index];
+                const headers = await getHeaders();
+
+                const res = await fetch(`/api/reminders/${reminderToDelete._id}`, {
+                    method: 'DELETE',
+                    headers
+                });
+
+                if (res.ok) {
+                    const updated = { ...reminders };
+                    updated[dateKey].splice(index, 1);
+                    if (updated[dateKey].length === 0) delete updated[dateKey];
+                    setReminders(updated);
+                }
             };
 
             const calculateStreak = () => {
