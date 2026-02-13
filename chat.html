@@ -133,6 +133,52 @@
     ]);
     const messagesEndRef = useRef(null);
 
+    const fileInputRef = useRef(null);
+
+    const handleAttachClick = () => {
+      fileInputRef.current?.click();
+    };
+
+    const handleFilesSelected = async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      if (!window.Clerk?.session) {
+        alert("Please sign in first");
+        return;
+      }
+
+      const token = await window.Clerk.session.getToken();
+      const form = new FormData();
+      files.slice(0, 5).forEach(f => form.append("files", f));
+
+      try {
+        const res = await fetch("https://studymaxx-backend-production.up.railway.app/api/materials/upload", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${token}` },
+          body: form
+        });
+
+        if (!res.ok) {
+          const t = await res.text().catch(() => "");
+          console.error("Upload failed:", res.status, t);
+          alert("Upload failed. Check console.");
+          return;
+        }
+
+        const data = await res.json();
+        const names = (data.uploaded || []).map(x => x.fileName).join(", ");
+        alert(`✅ Uploaded: ${names || "files"}. Now ask questions and AI will use them.`);
+      } catch (err) {
+        console.error("Upload error:", err);
+        alert("Upload error. Check console.");
+      } finally {
+        // reset so selecting same file again works
+        e.target.value = "";
+      }
+    };
+
+
     const scrollToBottom = () => {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     };
@@ -253,9 +299,23 @@
                           }}
                   >
                     <div className="minimal-input-area">
-                      <button type="button" className="input-action-btn plus-btn" title="Attach file">
+                      <button
+                              type="button"
+                              className="input-action-btn plus-btn"
+                              title="Attach file"
+                              onClick={handleAttachClick}
+                      >
                         +
                       </button>
+
+                      <input
+                              ref={fileInputRef}
+                              type="file"
+                              multiple
+                              accept=".pdf,.doc,.docx,.txt"
+                              style={{ display: "none" }}
+                              onChange={handleFilesSelected}
+                      />
 
                       <input
                               type="text"
