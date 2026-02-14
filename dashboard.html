@@ -3,54 +3,208 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard - StudyMaxx</title>
+  <title>StudyMaxx - Dashboard</title>
 
+  <link rel="stylesheet" href="css/global.css" />
+
+  <!-- Clerk (MUST NOT be async) -->
   <script
-          async
           crossorigin="anonymous"
           data-clerk-publishable-key="pk_test_YW1hemVkLWJhcm5hY2xlLTEzLmNsZXJrLmFjY291bnRzLmRldiQ"
-          src="https://clerk.com/npm/@clerk/clerk-js@latest/dist/clerk.browser.js">
-  </script>
+          src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
+  ></script>
+
+  <style>
+    body {
+      background: #0b0b0f;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 30px;
+      border-bottom: 1px solid #222;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: #a855f7;
+    }
+
+    .profile-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid #a855f7;
+      object-fit: cover;
+    }
+
+    .profile-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .profile-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .profile-email {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    .dropdown {
+      position: absolute;
+      top: 60px;
+      right: 0;
+      width: 260px;
+      background: #111827;
+      border: 1px solid #2b2b2b;
+      border-radius: 12px;
+      padding: 14px;
+      display: none;
+      z-index: 999;
+    }
+
+    .dropdown.show {
+      display: block;
+    }
+
+    .dropdown p {
+      margin: 0;
+      padding: 6px 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .logout-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #a855f7;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: #9333ea;
+    }
+
+    .content {
+      padding: 40px 30px;
+    }
+
+    .card {
+      background: #111827;
+      border: 1px solid #2b2b2b;
+      padding: 22px;
+      border-radius: 14px;
+      max-width: 700px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+    }
+  </style>
 </head>
 
 <body>
-<h1>Dashboard</h1>
-<p id="user-info">Loading...</p>
-<button id="logout-btn">Logout</button>
+<!-- Navbar -->
+<div class="navbar">
+  <div class="logo">StudyMaxx</div>
+
+  <div class="profile-area" id="profileArea">
+    <img id="userAvatar" class="avatar" src="" alt="User Avatar" />
+    <div class="profile-text">
+      <div class="profile-name" id="userName">Loading...</div>
+      <div class="profile-email" id="userEmail">Loading...</div>
+    </div>
+
+    <!-- Dropdown -->
+    <div class="dropdown" id="profileDropdown">
+      <p><b>User ID:</b> <span id="userId"></span></p>
+      <p><b>Signed In:</b> ✅</p>
+
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- Page Content -->
+<div class="content">
+  <div class="card">
+    <h2>Welcome to your Dashboard 🎉</h2>
+    <p>
+      This page is protected. If you are not logged in, it will send you back
+      to the home page.
+    </p>
+  </div>
+</div>
 
 <script>
   window.addEventListener("load", async () => {
-    await Clerk.load();
+    try {
+      await Clerk.load();
 
-    //  If not logged in → redirect
-    if (!Clerk.user) {
-      window.location.href = "/login.html";
-      return;
+      // ❌ Not logged in -> send to index
+      if (!Clerk.user) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      // ✅ Logged in -> show details
+      const user = Clerk.user;
+
+      const name =
+              user.fullName ||
+              user.firstName ||
+              user.username ||
+              "StudyMaxx User";
+
+      const email =
+              user.primaryEmailAddress?.emailAddress || "No email found";
+
+      const avatar = user.imageUrl || "";
+
+      document.getElementById("userName").innerText = name;
+      document.getElementById("userEmail").innerText = email;
+      document.getElementById("userAvatar").src = avatar;
+      document.getElementById("userId").innerText = user.id;
+
+      // Dropdown toggle
+      const profileArea = document.getElementById("profileArea");
+      const dropdown = document.getElementById("profileDropdown");
+
+      profileArea.addEventListener("click", () => {
+        dropdown.classList.toggle("show");
+      });
+
+      // Logout
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await Clerk.signOut();
+        window.location.href = "index.html";
+      });
+    } catch (err) {
+      console.error("❌ Clerk error:", err);
+      window.location.href = "index.html";
     }
-
-    //  Show user email
-    document.getElementById("user-info").innerText =
-            "Logged in as: " + Clerk.user.primaryEmailAddress.emailAddress;
-
-    //  Get token
-    const token = await Clerk.session.getToken();
-
-    //  Call backend protected route
-    const res = await fetch("https://studymaxx-backend-production.up.railway.app/api/protected", {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    const data = await res.json();
-    console.log("Backend Response:", data);
-
-    //  Logout button
-    document.getElementById("logout-btn").addEventListener("click", async () => {
-      await Clerk.signOut();
-      window.location.href = "/";
-    });
   });
 </script>
 </body>
