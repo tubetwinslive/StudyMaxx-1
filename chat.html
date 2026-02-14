@@ -221,7 +221,7 @@
                   method: 'POST',
                   headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}` // ✅ THIS LINE
+                    'Authorization': `Bearer ${token}` //  THIS LINE
                   },
                   body: JSON.stringify({ message: text }),
                 }
@@ -236,6 +236,7 @@
           ...prev,
           { sender: 'ai', text: "Sorry, I couldn't connect to the server." }
         ]);
+
       } finally {
         setIsLoading(false);
       }
