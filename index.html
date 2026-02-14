@@ -531,15 +531,15 @@
             // If NOT logged in -> open modals
             loginBtn.onclick = () => {
                 Clerk.openSignIn({
-                    afterSignInUrl: "index.html",
-                    afterSignUpUrl: "index.html",
+                    afterSignInUrl: "dashboard.html",
+                    afterSignUpUrl: "dashboard.html",
                 });
             };
 
             signupBtn.onclick = () => {
                 Clerk.openSignUp({
-                    afterSignInUrl: "index.html",
-                    afterSignUpUrl: "index.html",
+                    afterSignInUrl: "dashboard.html",
+                    afterSignUpUrl: "dashboard.html",
                 });
             };
         } catch (err) {
