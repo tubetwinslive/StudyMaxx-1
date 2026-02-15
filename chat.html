@@ -12,7 +12,7 @@
   <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <script src="https://unpkg.com/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
   <script src="https://unpkg.com/dompurify@3.0.8/dist/purify.min.js"></script>
 
 </head>
@@ -114,22 +114,27 @@
   const MessageBubble = ({ message }) => {
   const isUser = message.sender === "user";
 
-  // Render Markdown ONLY for AI messages (user stays plain text)
-  const renderAiMarkdown = (text) => {
-    const raw = String(text || "");
+  // Render Markdown ONLY for AI messages
+    const renderAiMarkdown = (text) => {
+      const raw = String(text || "");
 
-    // marked settings
-    marked.setOptions({
-      gfm: true,
-      breaks: true
-    });
+      // marked may be window.marked OR window.marked.marked (depending on build)
+      const markedLib = window.marked?.marked || window.marked;
 
-    // Convert markdown -> HTML then sanitize
-    const html = marked.parse(raw);
-    return DOMPurify.sanitize(html);
-  };
+      // If marked didn't load, DO NOT crash the page
+      if (!markedLib) {
+        console.warn("marked not loaded — falling back to plain text");
+        return DOMPurify.sanitize(raw);
+      }
 
-  return (
+      markedLib.setOptions({ gfm: true, breaks: true });
+
+      const html = markedLib.parse(raw);
+      return DOMPurify.sanitize(html);
+    };
+
+
+    return (
     <div className={`msg-row ${isUser ? "msg-row-user" : "msg-row-ai"}`}>
       <div className="msg-inner">
         {!isUser && (
