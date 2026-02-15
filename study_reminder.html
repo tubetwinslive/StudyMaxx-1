@@ -48,26 +48,13 @@
 
             // --- 2. PERSISTENCE ---
             useEffect(() => {
-                const loadReminders = async () => {
-                    try {
-                        const token = await window.Clerk.session.getToken();
-                        const res = await fetch("http://localhost:3000/api/reminders", {
-                            headers: { "Authorization": `Bearer ${token}` }
-                        });
-                        const data = await res.json();
-                        
-                        // Transform array from DB back into your { "YYYY-MM-DD": [] } format
-                        const formatted = data.reduce((acc, curr) => {
-                            if (!acc[curr.dateKey]) acc[curr.dateKey] = [];
-                            acc[curr.dateKey].push(curr);
-                            return acc;
-                        }, {});
-                        
-                        setReminders(formatted);
-                    } catch (e) {
-                        console.log("Error loading from DB", e);
-                    }
-                };
+                async function loadReminders() {
+                    const res = await fetch(`${BACKEND_URL}/api/reminders`, {
+                        headers: { 'Authorization': `Bearer ${sessionToken}` } // Get token from Clerk
+                    });
+                    const data = await res.json();
+                    renderCalendar(data); // Pass the DB data to your calendar renderer
+                }
                 
                 if (window.Clerk?.user) loadReminders();
             }, []);
@@ -82,56 +69,24 @@
 
 
             // --- SAVE TO MONGODB ---
-            const saveReminder = async () => {
-                if (!formData.subject.trim()) return alert("Please enter a topic!");
-
-                const timeStr = `${formData.hour || '12'}:${formData.minute || '00'} ${formData.period}`;
-                const dateKey = activeDateKey; // The date selected in the calendar
-
-                const newEntry = {
-                    subject: formData.subject,
-                    time: timeStr,
-                    priority: formData.priority,
-                    category: formData.category,
-                    dateKey: dateKey
-                };
-
+            async function saveReminderToDB(reminderData) {
                 try {
-                    // 1. Get the Auth Token from Clerk
-                    const token = await window.Clerk.session.getToken();
-
-                    // 2. Send data to your OTHER repo (the backend)
-                    const response = await fetch("http://localhost:3000/api/reminders", {
-                        method: "POST",
+                    const res = await fetch(`${BACKEND_URL}/api/reminders`, {
+                        method: 'POST',
                         headers: {
-                            "Content-Type": "application/json",
-                            "Authorization": `Bearer ${token}`
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${sessionToken}`
                         },
-                        body: JSON.stringify(newEntry)
+                        body: JSON.stringify(reminderData)
                     });
-
-                    if (response.ok) {
-                        const savedData = await response.json();
-                        
-                        // 3. Update the UI state so it shows up immediately
-                        setReminders(prev => ({
-                            ...prev,
-                            [dateKey]: [...(prev[dateKey] || []), savedData]
-                        }));
-
-                        // 4. Close modal and reset
-                        setIsModalOpen(false);
-                        setFormData({ subject: '', hour: '', minute: '', period: 'AM', category: 'general', priority: 'low' });
-                        alert("Goal saved successfully!");
-                    } else {
-                        const errorData = await response.json();
-                        alert("Error: " + errorData.error);
+                    if (res.ok) {
+                        loadReminders(); // Refresh the UI
+                        closeModal();
                     }
                 } catch (err) {
-                    console.error("Connection failed:", err);
-                    alert("Could not connect to the server. Is your backend running?");
+                    console.error("Save failed", err);
                 }
-            };
+            }
 
             const deleteReminder = async (dateKey, index, e) => {
                 e.stopPropagation();
