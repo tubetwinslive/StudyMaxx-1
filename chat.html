@@ -328,17 +328,18 @@
                     {messages.map((m, i) => <MessageBubble key={i} message={m} />)}
 
                     {isLoading && (
-                        <div className="msg-row msg-row-ai">
-                          <div className="msg-inner">
-                            <div className="message-avatar">
-                              <img src="images/StudyMaxx%20Logo%20Short.png" alt="AI Avatar" />
+                            <div className="msg-row msg-row-ai">
+                              <div className="msg-inner">
+                                <div className="message-avatar">
+                                  <img src="images/StudyMaxx%20Logo.png" alt="AI Avatar" />
+                                </div>
+                                <div className="msg-body msg-bubble-ai">
+                                  <LoadingDots />
+                                </div>
+                              </div>
                             </div>
-                            <div className="msg-body msg-bubble-ai">
-                              <LoadingDots />
-                            </div>
-                          </div>
-                        </div>
-                      )}
+                    )}
+
 
 
                     <div ref={messagesEndRef} />
