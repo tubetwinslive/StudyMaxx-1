@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StudyMaxx AI Chat</title>
 
+
   <link rel="stylesheet" href="css/global.css" />
   <link rel="stylesheet" href="css/chat.css" />
 
@@ -41,7 +42,10 @@
 <script type="text/babel">
   const { useState, useEffect, useRef } = React;
 
-  // Function to toggle dark/light mode
+  // Single source of truth for backend URL
+  const API_BASE = "https://studymaxx-backend-production.up.railway.app";
+  console.log("API_BASE:", API_BASE);
+
   function toggleTheme() {
     const currentTheme = document.body.getAttribute("data-theme");
     const newTheme = currentTheme === "dark" ? "light" : "dark";
@@ -57,14 +61,7 @@
                   aria-label="Toggle dark and light mode"
                   title="Toggle theme"
           >
-            <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-            >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
               <line x1="12" y1="21" x2="12" y2="23" />
@@ -98,39 +95,29 @@
                       </div>
               ))}
 
-              <div className="history-label" style={{ marginTop: "20px" }}>
-                Previous 7 Days
-              </div>
-              <div className="history-item" title="Calculus II Exam Prep">
-                Calculus II Exam Prep
-              </div>
-              <div className="history-item" title="Physics Lab Report">
-                Physics Lab Report
-              </div>
+              <div className="history-label" style={{ marginTop: "20px" }}>Previous 7 Days</div>
+              <div className="history-item" title="Calculus II Exam Prep">Calculus II Exam Prep</div>
+              <div className="history-item" title="Physics Lab Report">Physics Lab Report</div>
             </div>
           </aside>
   );
 
   const LoadingDots = () => (
           <div className="loading-dots">
-            <span></span>
-            <span></span>
-            <span></span>
+            <span></span><span></span><span></span>
           </div>
   );
 
   const MessageBubble = ({ message }) => {
     const isUser = message.sender === "user";
-
     return (
             <div className={`msg-row ${isUser ? "msg-row-user" : "msg-row-ai"}`}>
               <div className="msg-inner">
                 {!isUser && (
                         <div className="message-avatar">
-                          <img src="images/StudyMaxx%20Logo.png" alt="AI Avatar" />
+                          <img src="images/StudyMaxx%20Logo%20Short.png" alt="AI Avatar" />
                         </div>
                 )}
-
                 <div className={`msg-body ${isUser ? "msg-bubble-user" : "msg-bubble-ai"}`}>
                   {message.text}
                 </div>
@@ -154,57 +141,6 @@
     const messagesEndRef = useRef(null);
     const fileInputRef = useRef(null);
 
-    const handleAttachClick = () => {
-      fileInputRef.current?.click();
-    };
-
-    const handleFilesSelected = async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (files.length === 0) return;
-
-      try {
-        // Ensure Clerk loaded
-        if (window.Clerk && !window.Clerk.loaded) {
-          await window.Clerk.load();
-        }
-
-        if (!window.Clerk?.session) {
-          alert("Please sign in first");
-          return;
-        }
-
-        const token = await window.Clerk.session.getToken();
-        const form = new FormData();
-        files.slice(0, 5).forEach((f) => form.append("files", f));
-
-        const res = await fetch(
-                "https://studymaxx-backend-production.up.railway.app/api/materials/upload",
-                {
-                  method: "POST",
-                  headers: { Authorization: `Bearer ${token}` },
-                  body: form,
-                }
-        );
-
-        const raw = await res.text().catch(() => "");
-        if (!res.ok) {
-          console.error("Upload failed:", res.status, raw);
-          alert("Upload failed. Check console.");
-          return;
-        }
-
-        const data = JSON.parse(raw || "{}");
-        const names = (data.uploaded || []).map((x) => x.fileName).join(", ");
-        alert(`Uploaded: ${names || "files"}. Now ask questions and AI will use them.`);
-      } catch (err) {
-        console.error("Upload error:", err);
-        alert("Upload error. Check console.");
-      } finally {
-        // reset so selecting same file again works
-        e.target.value = "";
-      }
-    };
-
     const scrollToBottom = () => {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     };
@@ -220,28 +156,60 @@
       scrollToBottom();
     }, [messages, isLoading]);
 
-    // timeout + detailed logging
+    const handleAttachClick = () => fileInputRef.current?.click();
+
+    const handleFilesSelected = async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      try {
+        if (window.Clerk && !window.Clerk.loaded) await window.Clerk.load();
+        if (!window.Clerk?.session) {
+          alert("Please sign in first");
+          return;
+        }
+
+        const token = await window.Clerk.session.getToken();
+        const form = new FormData();
+        files.slice(0, 5).forEach((f) => form.append("files", f));
+
+        const res = await fetch(`${API_BASE}/api/materials/upload`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: form,
+        });
+
+        const raw = await res.text().catch(() => "");
+        console.log("UPLOAD status:", res.status);
+        console.log("UPLOAD raw:", raw);
+
+        if (!res.ok) {
+          alert(`Upload failed (${res.status}). Check console.`);
+          return;
+        }
+
+        const data = JSON.parse(raw || "{}");
+        const names = (data.uploaded || []).map((x) => x.fileName).join(", ");
+        alert(`Uploaded: ${names || "files"}. Now ask questions and AI will use them.`);
+      } catch (err) {
+        console.error("Upload error:", err);
+        alert("Upload error. Check console.");
+      } finally {
+        e.target.value = "";
+      }
+    };
+
     const handleSendMessage = async (text) => {
       if (!text.trim() || isLoading) return;
 
-      // show user's message instantly
-      const newMessage = { sender: "user", text };
-      setMessages((prev) => [...prev, newMessage]);
-
+      setMessages((prev) => [...prev, { sender: "user", text }]);
       setInput("");
       setIsLoading(true);
 
       try {
-        // Ensure Clerk loaded
-        if (window.Clerk && !window.Clerk.loaded) {
-          await window.Clerk.load();
-        }
-
+        if (window.Clerk && !window.Clerk.loaded) await window.Clerk.load();
         if (!window.Clerk?.session) {
-          setMessages((prev) => [
-            ...prev,
-            { sender: "ai", text: "You are not signed in. Please sign in again." },
-          ]);
+          setMessages((prev) => [...prev, { sender: "ai", text: "You are not signed in. Please sign in again." }]);
           setIsLoading(false);
           return;
         }
@@ -249,45 +217,43 @@
         const token = await window.Clerk.session.getToken();
 
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 20000); // 20 seconds
+        const timeout = setTimeout(() => controller.abort(), 20000);
 
-        let response;
-        let raw;
-
+        let res, raw;
         try {
-          response = await fetch(
-                  "https://studymaxx-backend-production.up.railway.app/api/chat",
-                  {
-                    method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                      Authorization: `Bearer ${token}`,
-                    },
-                    body: JSON.stringify({ message: text }),
-                    signal: controller.signal,
-                  }
-          );
+          res = await fetch(`${API_BASE}/api/chat`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ message: text }),
+            signal: controller.signal,
+          });
 
-          raw = await response.text();
-
-          console.log("CHAT status:", response.status);
+          raw = await res.text().catch(() => "");
+          console.log("CHAT status:", res.status);
           console.log("CHAT raw:", raw);
 
-          if (!response.ok) {
-            throw new Error(`Backend error ${response.status}`);
+          // Try parse JSON if possible
+          let data = {};
+          try { data = JSON.parse(raw || "{}"); } catch {}
+
+          if (!res.ok) {
+            const msg = data.error || raw || `Backend error ${res.status}`;
+            setMessages((prev) => [...prev, { sender: "ai", text: `Error: ${msg}` }]);
+            return;
           }
 
-          const data = JSON.parse(raw || "{}");
-          setMessages((prev) => [...prev, { sender: "ai", text: data.response || "No response" }]);
+          // If backend returned health JSON or anything without "response", show raw
+          const reply = data.response || data.error || raw || "No response";
+          setMessages((prev) => [...prev, { sender: "ai", text: reply }]);
         } finally {
           clearTimeout(timeout);
         }
-      } catch (error) {
-        console.error("Chat send error:", error);
-        setMessages((prev) => [
-          ...prev,
-          { sender: "ai", text: `Error: ${error.message || "Request failed"}` },
-        ]);
+      } catch (err) {
+        console.error("Chat send error:", err);
+        setMessages((prev) => [...prev, { sender: "ai", text: `Error: ${err.message || "Request failed"}` }]);
       } finally {
         setIsLoading(false);
       }
@@ -309,25 +275,14 @@
                         aria-label="Toggle Sidebar"
                         title="Toggle sidebar"
                 >
-                  <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                  >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <line x1="3" y1="12" x2="21" y2="12" />
                     <line x1="3" y1="6" x2="21" y2="6" />
                     <line x1="3" y1="18" x2="21" y2="18" />
                   </svg>
                 </button>
 
-                <button
-                        className="chat-back-btn"
-                        title="Back"
-                        onClick={() => (window.location.href = "index.html")}
-                >
+                <button className="chat-back-btn" title="Back" onClick={() => (window.location.href = "index.html")}>
                   <img src="images/Back_button.png" alt="Back" />
                 </button>
 
@@ -342,17 +297,13 @@
 
                 <div className="messages-wrapper">
                   <div className="message-container">
-                    {messages.map((m, i) => (
-                            <MessageBubble key={i} message={m} />
-                    ))}
+                    {messages.map((m, i) => <MessageBubble key={i} message={m} />)}
 
                     {isLoading && (
                             <div className="message ai-message">
-                              <div className="message-content">
-                                <LoadingDots />
-                              </div>
+                              <div className="message-content"><LoadingDots /></div>
                               <div className="message-avatar">
-                                <img src="images/StudyMaxx%20Logo%20Short.png" alt="AI Avatar" />
+                                <img src="images/StudyMaxx%20Logo.png" alt="AI Avatar" />
                               </div>
                             </div>
                     )}
@@ -370,12 +321,7 @@
                           }}
                   >
                     <div className="minimal-input-area">
-                      <button
-                              type="button"
-                              className="input-action-btn plus-btn"
-                              title="Attach file"
-                              onClick={handleAttachClick}
-                      >
+                      <button type="button" className="input-action-btn plus-btn" title="Attach file" onClick={handleAttachClick}>
                         +
                       </button>
 
@@ -406,20 +352,13 @@
                         {isLoading ? "..." : "↑"}
                       </button>
 
-                      <a
-                              href="voice.html"
-                              className="input-action-btn"
-                              title="Go to Voice Mode"
-                              style={{ textDecoration: "none" }}
-                      >
+                      <a href="voice.html" className="input-action-btn" title="Go to Voice Mode" style={{ textDecoration: "none" }}>
                         <img src="images/icon_voice.png" alt="Voice Mode" className="voice-icon-img" />
                       </a>
                     </div>
                   </form>
 
-                  <p className="input-hint">
-                    StudyMaxx AI can make mistakes. So double check important info.
-                  </p>
+                  <p className="input-hint">StudyMaxx AI can make mistakes. So double check important info.</p>
                 </div>
               </main>
             </div>
