@@ -201,8 +201,7 @@
         const form = new FormData();
         files.slice(0, 5).forEach((f) => form.append("files", f));
 
-        //test
-        console.log("SENDING TEXT:", text);
+        console.log("Uploading files:", files.map(f => f.name));
 
 
         const res = await fetch(`${API_BASE}/api/materials/upload`, {
