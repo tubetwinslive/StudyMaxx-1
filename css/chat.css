@@ -659,5 +659,51 @@
     }
 }
 
+/* ---------- Markdown styling for AI messages ---------- */
+.msg-bubble-ai.markdown .markdown-content {
+  line-height: 1.6;
+  font-size: 15px;
+}
 
+.msg-bubble-ai.markdown .markdown-content h1,
+.msg-bubble-ai.markdown .markdown-content h2,
+.msg-bubble-ai.markdown .markdown-content h3 {
+  margin: 12px 0 8px;
+  font-weight: 700;
+}
 
+.msg-bubble-ai.markdown .markdown-content p {
+  margin: 8px 0;
+}
+
+.msg-bubble-ai.markdown .markdown-content ul,
+.msg-bubble-ai.markdown .markdown-content ol {
+  margin: 8px 0 8px 22px;
+}
+
+.msg-bubble-ai.markdown .markdown-content li {
+  margin: 6px 0;
+}
+
+.msg-bubble-ai.markdown .markdown-content strong {
+  font-weight: 700;
+}
+
+.msg-bubble-ai.markdown .markdown-content code {
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.msg-bubble-ai.markdown .markdown-content pre {
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 14px;
+  overflow: auto;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.msg-bubble-ai.markdown .markdown-content pre code {
+  padding: 0;
+  background: transparent;
+}
