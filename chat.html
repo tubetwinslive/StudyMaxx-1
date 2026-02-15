@@ -280,9 +280,16 @@
           clearTimeout(timeout);
         }
       } catch (err) {
-        console.error("Chat send error:", err);
-        setMessages((prev) => [...prev, { sender: "ai", text: `Error: ${err.message || "Request failed"}` }]);
-      } finally {
+      console.error("Chat send error:", err);
+
+      const msg =
+              err.name === "AbortError"
+                      ? "Request timed out. Please try again."
+                      : (err.message || "Request failed");
+
+      setMessages((prev) => [...prev, { sender: "ai", text: `Error: ${msg}` }]);
+    }
+  finally {
         setIsLoading(false);
       }
     };
