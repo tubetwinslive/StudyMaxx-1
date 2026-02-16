@@ -510,20 +510,7 @@
             // (THIS FIXES YOUR ERROR)
             if (Clerk.user) {
                 console.log("✅ User already signed in");
-
-                loginBtn.innerText = "Go to Dashboard";
-                signupBtn.innerText = "Logout";
-
-                // Go dashboard
-                loginBtn.onclick = () => {
-                    window.location.href = "dashboard.html";
-                };
-
-                // Logout
-                signupBtn.onclick = async () => {
-                    await Clerk.signOut();
-                    window.location.href = "index.html";
-                };
+                window.location.href = "dashboard.html";
 
                 return;
             }
