@@ -53,3 +53,29 @@
 .logout-btn:hover {
     background: #9333ea;
 }
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+
+/* Always show theme toggle */
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Hamburger hidden on desktop */
+.menu-toggle {
+    display: none;
+}
+
+/* Hamburger only shows on small screens */
+@media (max-width: 768px) {
+    .menu-toggle {
+        display: flex;
+    }
+}
