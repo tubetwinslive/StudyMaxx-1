@@ -23,7 +23,14 @@ fileInput.addEventListener("change", (e) => {
     filesList.innerHTML = "";
     uploadedFiles.forEach(file => {
         const div = document.createElement("div");
-        div.textContent = file.name;
+        div.className = "file-item";
+        div.innerHTML = `
+            <div class="file-icon">📄</div>
+            <div class="file-info">
+                <div class="file-name">${file.name}</div>
+                <div class="file-size">${(file.size / 1024).toFixed(1)} KB</div>
+            </div>
+        `;
         filesList.appendChild(div);
     });
 
@@ -61,28 +68,82 @@ generateBtn.addEventListener("click", async () => {
     }
 });
 
+/* --------------------------
+   Improved Flashcard Output
+---------------------------*/
+
+function escapeHtml(str) {
+    return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function updateProgress(current, total) {
+    const progressText = document.getElementById("progress-text");
+    const progressFill = document.getElementById("progress-fill");
+
+    if (!progressText || !progressFill) return;
+
+    progressText.textContent = `${current} of ${total}`;
+    const percent = total ? Math.round((current / total) * 100) : 0;
+    progressFill.style.width = percent + "%";
+}
+
 function renderFlashcards(cards) {
     flashcardsGrid.innerHTML = "";
 
-    cards.forEach(card => {
+    const total = cards.length;
+    updateProgress(total, total);
+
+    cards.forEach((card, index) => {
+        const question = escapeHtml(card.question);
+        const answer = escapeHtml(card.answer);
+        const category = escapeHtml(card.category || "General");
+
         const cardDiv = document.createElement("div");
         cardDiv.className = "flashcard-item";
+        cardDiv.setAttribute("tabindex", "0");
 
         cardDiv.innerHTML = `
-      <div class="flashcard-inner">
-        <div class="flashcard-front">
-          <h4>Question</h4>
-          <p>${card.question}</p>
-        </div>
-        <div class="flashcard-back">
-          <h4>Answer</h4>
-          <p>${card.answer}</p>
-        </div>
-      </div>
-    `;
+            <div class="flashcard-inner">
+                <!-- FRONT -->
+                <div class="flashcard-front">
+                    <div class="flashcard-content">
+                        <span class="flashcard-label">Question</span>
+                        <div class="flashcard-text">${question}</div>
+                        <div class="flashcard-footer">
+                            <span>${category}</span>
+                            <span>${index + 1} / ${total} • Click to flip</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BACK -->
+                <div class="flashcard-back">
+                    <div class="flashcard-content">
+                        <span class="flashcard-label">Answer</span>
+                        <div class="flashcard-text">${answer}</div>
+                        <div class="flashcard-footer">
+                            <span>${category}</span>
+                            <span>${index + 1} / ${total} • Click to flip</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
 
         cardDiv.addEventListener("click", () => {
             cardDiv.classList.toggle("flipped");
+        });
+
+        cardDiv.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                cardDiv.classList.toggle("flipped");
+            }
         });
 
         flashcardsGrid.appendChild(cardDiv);
@@ -90,4 +151,5 @@ function renderFlashcards(cards) {
 
     emptyState.style.display = "none";
     flashcardsDisplay.style.display = "block";
+    flashcardsDisplay.scrollIntoView({ behavior: "smooth" });
 }
