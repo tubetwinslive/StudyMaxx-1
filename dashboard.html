@@ -407,6 +407,88 @@
   <div id="react-root" style="margin-top: 40px; display: none"></div>
   <div id="back-to-top-root"></div>
 
+<script type="text/babel">
+  const { useState, useEffect } = React;
+
+  function HeaderGreeting() {
+    const [greeting, setGreeting] = useState("");
+
+    useEffect(() => {
+      const hour = new Date().getHours();
+      let newGreeting;
+
+      if (hour < 12) newGreeting = "Good Morning!";
+      else if (hour < 18) newGreeting = "Good Afternoon!";
+      else newGreeting = "Good Evening!";
+
+      setGreeting(newGreeting);
+    }, []);
+
+    return (
+            <p
+                    style={{
+                      fontSize: "1.2rem",
+                      fontWeight: "600",
+                      marginBottom: "1rem",
+                      textAlign: "center",
+                    }}
+            >
+              {greeting}
+            </p>
+    );
+  }
+
+  function BackToTop() {
+    const [isVisible, setIsVisible] = useState(false);
+
+    const toggleVisibility = () => {
+      if (window.pageYOffset > 300) setIsVisible(true);
+      else setIsVisible(false);
+    };
+
+    const scrollToTop = () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    useEffect(() => {
+      window.addEventListener("scroll", toggleVisibility);
+      return () => window.removeEventListener("scroll", toggleVisibility);
+    }, []);
+
+    return (
+            <button
+                    onClick={scrollToTop}
+                    style={{
+                      position: "fixed",
+                      bottom: "100px",
+                      right: "30px",
+                      width: "50px",
+                      height: "50px",
+                      borderRadius: "50%",
+                      background: "var(--primary-purple)",
+                      color: "white",
+                      border: "none",
+                      cursor: "pointer",
+                      zIndex: 90,
+                      opacity: isVisible ? 1 : 0,
+                      transform: isVisible ? "scale(1)" : "scale(0.8)",
+                      transition: "opacity 0.3s, transform 0.3s",
+                    }}
+                    aria-label="Back to top"
+            >
+              ▲
+            </button>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("greeting-root-hero")).render(
+          <HeaderGreeting />
+  );
+  ReactDOM.createRoot(document.getElementById("back-to-top-root")).render(
+          <BackToTop />
+  );
+</script>
+
 <script>
   window.addEventListener("load", async () => {
     try {
