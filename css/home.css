@@ -967,7 +967,7 @@
 }
 
 .logo-image {
-  height: 50px;
+  height: 40px;
   width: auto;  /* Maintains aspect ratio */
   display: block;
   position: relative;
