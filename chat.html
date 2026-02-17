@@ -107,7 +107,7 @@
 
               {(!chats || chats.length === 0) && (
                       <div className="history-item" style={{ opacity: 0.7 }}>
-                        No chats yet
+                        No chat history yet
                       </div>
               )}
 
@@ -145,16 +145,13 @@
                           <button
                                   onClick={() => onDeleteChat(c.chatId)}
                                   title="Delete chat"
-                                  style={{
-                                    border: "none",
-                                    background: "transparent",
-                                    cursor: "pointer",
-                                    opacity: 0.75,
-                                    fontSize: "16px",
-                                    lineHeight: "16px",
-                                  }}
+                                  className="delete-chat-btn"
                           >
-                            🗑️
+                            <img
+                                    src="images/icon_delete.png"
+                                    alt="Delete"
+                                    className="delete-icon-img"
+                            />
                           </button>
                         </div>
                 );
