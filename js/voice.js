@@ -1,4 +1,3 @@
-
 // StudyMaxx Voice Mode (Complete)
 
 // RAILWAY URL
@@ -71,7 +70,15 @@ function setOrbSpeaking(on) {
 }
 
 function setStatus(text) {
-    voiceStatus.textContent = text;
+    // Add smooth animation when status changes
+    voiceStatus.style.opacity = "0";
+    voiceStatus.style.transform = "scale(0.95)";
+
+    setTimeout(() => {
+        voiceStatus.textContent = text;
+        voiceStatus.style.opacity = "0.9";
+        voiceStatus.style.transform = "scale(1)";
+    }, 100);
 }
 
 // ----- Speech Recognition -----
@@ -93,7 +100,7 @@ function initRecognition() {
 
     r.onstart = () => {
         setOrbSpeaking(true);
-        setStatus("Listening…");
+        setStatus("🎤 Listening… speak now");
     };
 
     r.onerror = (e) => {
@@ -101,23 +108,23 @@ function initRecognition() {
 
         const code = e.error || "unknown";
         // show the error code in UI
-        setStatus(`Voice error: ${code}. Press Start and speak immediately.`);
+        setStatus(`❌ Voice error: ${code}. Press Start and speak immediately.`);
 
         if (code === "no-speech") {
-            setStatus("No speech detected. Press Start and speak immediately (louder).");
+            setStatus("🔇 No speech detected. Press Start and speak clearly (louder).");
         }
         if (code === "not-allowed" || code === "service-not-allowed") {
-            setStatus("Mic blocked. Click the lock icon → Microphone: Allow → reload.");
+            setStatus("🔒 Mic blocked. Click the lock icon → Microphone: Allow → reload.");
         }
         if (code === "network") {
-            setStatus("Speech service network error. Disable VPN/adblock and try again.");
+            setStatus("🌐 Speech service network error. Disable VPN/adblock and try again.");
         }
 
         setOrbSpeaking(false);
         isBusy = false;
+        startBtn.disabled = false;
+        startBtn.style.opacity = "1";
     };
-
-
 
     r.onend = () => {
         setOrbSpeaking(false);
@@ -128,20 +135,20 @@ function initRecognition() {
             const userText = event.results?.[0]?.[0]?.transcript?.trim();
             if (!userText) {
                 isBusy = false;
-                setStatus("Didn’t catch that. Press Start to try again.");
+                setStatus("❌ No speech detected. Press Start and speak clearly.");
                 return;
             }
 
-            setStatus(`You: "${userText}"`);
+            setStatus(`👤 You: "${userText}"`);
             setOrbSpeaking(true);
-            setStatus("Thinking…");
+            setStatus("🤔 Thinking…");
 
             const aiText = await sendToChat(userText);
 
             if (!aiText) {
                 isBusy = false;
                 setOrbSpeaking(false);
-                setStatus("No response. Press Start to try again.");
+                setStatus("❌ No response received. Press Start to try again.");
                 return;
             }
 
@@ -149,22 +156,24 @@ function initRecognition() {
                 // If muted, just show text and stop loop.
                 isBusy = false;
                 setOrbSpeaking(false);
-                setStatus(`AI (muted): ${aiText}`);
+                setStatus(`🔇 AI (text only): ${aiText}`);
                 return;
             }
 
-            setStatus("Speaking…");
+            setStatus("🔊 Speaking…");
             await speakWithBestAvailableTTS(aiText);
 
             // loop again
             isBusy = false;
-            setStatus("Tap Start to speak again");
+            startBtn.disabled = false;
+            startBtn.style.opacity = "1";
+            setStatus("✨ Ready! Tap Start to speak again");
             setOrbSpeaking(false);
         } catch (err) {
             console.error(err);
             isBusy = false;
             setOrbSpeaking(false);
-            setStatus("Something went wrong. Press Start to try again.");
+            setStatus("⚠️ Something went wrong. Press Start to try again.");
         }
     };
 
@@ -285,7 +294,9 @@ function stopEverything() {
 
     setOrbSpeaking(false);
     isBusy = false;
-    setStatus("Stopped. Tap Start to begin.");
+    startBtn.disabled = false;
+    startBtn.style.opacity = "1";
+    setStatus("⏹️ Stopped. Tap Start to begin.");
 }
 
 backBtn.addEventListener("click", () => {
@@ -300,14 +311,15 @@ stopBtn.addEventListener("click", () => {
 muteBtn.addEventListener("click", () => {
     isMuted = !isMuted;
     muteBtn.classList.toggle("muted", isMuted);
-    muteLabel.textContent = isMuted ? "Muted" : "Mute";
+    muteBtn.setAttribute("aria-pressed", isMuted.toString());
+    muteLabel.textContent = isMuted ? "Unmute" : "Mute";
 
     if (isMuted) {
         // stop audio immediately if muting
         stopEverything();
-        setStatus("Muted. Tap Start (text only) or unmute to hear AI.");
+        setStatus("🔇 Muted. AI responses text-only. Press Unmute to hear audio again.");
     } else {
-        setStatus("Unmuted. Tap Start to begin.");
+        setStatus("🔊 Unmuted. Tap Start to begin.");
     }
 });
 
@@ -329,7 +341,9 @@ startBtn.addEventListener("click", async () => {
     speechSynthesis.cancel();
 
     isBusy = true;
-    setStatus("Listening… speak now");
+    startBtn.disabled = true;
+    startBtn.style.opacity = "0.6";
+    setStatus("🎤 Listening… speak now");
 
     setTimeout(() => {
         try {
@@ -337,12 +351,12 @@ startBtn.addEventListener("click", async () => {
         } catch (err) {
             console.error("recognition.start failed:", err);
             isBusy = false;
-            setStatus("Couldn’t start mic. Check permissions, then press Start.");
+            startBtn.disabled = false;
+            startBtn.style.opacity = "1";
+            setStatus("❌ Couldn't start mic. Check permissions, then press Start.");
         }
     }, 300);
 });
-
-
 
 // Keyboard shortcuts
 document.addEventListener("keydown", (e) => {
