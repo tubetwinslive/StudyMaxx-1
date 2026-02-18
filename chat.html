@@ -266,14 +266,14 @@
         const chats = data.chats || [];
         setChatList(chats);
 
-        // auto-select most recent chat if have none loaded yet
-        if (selectIfNone && chats.length > 0) {
-          // if current activeChatId doesn't exist in list AND current chat has no messages -> select first
-          const exists = chats.some((c) => c.chatId === activeChatId);
-          if (!exists && messages.length === 0) {
-            await openChat(chats[0].chatId);
-          }
-        }
+        // // auto-select most recent chat if have none loaded yet
+        // if (selectIfNone && chats.length > 0) {
+        //   // if current activeChatId doesn't exist in list AND current chat has no messages -> select first
+        //   const exists = chats.some((c) => c.chatId === activeChatId);
+        //   if (!exists && messages.length === 0) {
+        //     await openChat(chats[0].chatId);
+        //   }
+        // }
       } catch (e) {
         console.error("loadChats failed:", e);
       }
@@ -346,9 +346,11 @@
 
     // load chat list on mount
     useEffect(() => {
-      loadChats(true);
+      loadChats(false);      // only load list, don’t open anything
+      handleNewChat();       // always start fresh when page opens
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
 
     const handleAttachClick = () => fileInputRef.current?.click();
 
