@@ -45,13 +45,16 @@ The platform includes secure authentication, AI chat, voice mode, and study mate
    git clone https://github.com/your-username/studymaxx.git
    
 2. Install dependencies:
+   ```bash
    npm install
    
-3. Create a .env file and add:
-OPENAI_API_KEY=your_openai_key
-MONGO_URI=your_mongo_uri
-CLERK_SECRET_KEY=your_clerk_secret_key
-CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
+4. Create a .env file and add:
+   ```bash
+   OPENAI_API_KEY=your_openai_key
+   MONGO_URI=your_mongo_uri
+   CLERK_SECRET_KEY=your_clerk_secret_key
+   CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 
-4. Start the server
+6. Start the server
+   ```bash
    npm start
