@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StudyMaxx - Dashboard</title>
-  <link rel="icon" type="image/png" href="images/favicon.png">
-
 
   <link rel="stylesheet" href="css/global.css" />
   <link rel="stylesheet" href="css/home.css" />
@@ -18,7 +16,7 @@
       cursor: pointer;
     }
 
-    .avatar {
+    .profile-avatar {
       width: 40px;
       height: 40px;
       border-radius: 50%;
@@ -30,12 +28,12 @@
       object-fit: cover;
     }
 
-    .avatar:hover {
+    .profile-avatar:hover {
       box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
       transform: scale(1.05);
     }
 
-    .dropdown {
+    .profile-dropdown {
       position: absolute;
       top: calc(100% + 12px);
       right: 0;
@@ -58,14 +56,14 @@
               inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
-    .dropdown.show {
+    .profile-dropdown.show {
       opacity: 1;
       visibility: visible;
       transform: translateY(0) scale(1);
       pointer-events: auto;
     }
 
-    .dropdown p {
+    .profile-dropdown p {
       font-size: 0.85rem;
       color: #8888a8;
       margin-bottom: 6px;
@@ -75,12 +73,18 @@
       white-space: nowrap;
     }
 
-    .dropdown p b {
+    .profile-dropdown p b {
       color: #e8e8f0;
       font-weight: 600;
     }
 
-    .dropdown p:last-of-type {
+    .profile-dropdown p:last-of-type {
+      margin-bottom: 16px;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(139,92,246,0.3), transparent);
       margin-bottom: 16px;
     }
 
@@ -197,8 +201,8 @@
       transform: translateX(0);
     }
 
-    /* ========== LOGOUT BUTTON ========== */
-    .logout-btn {
+    /* ========== STYLED LOGOUT BUTTON ========== */
+    .styled-logout-btn {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -216,15 +220,156 @@
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .logout-btn:hover {
+    .styled-logout-btn:hover {
       background: rgba(239, 68, 68, 0.15);
       border-color: rgba(239, 68, 68, 0.4);
       color: #fca5a5;
       box-shadow: 0 4px 16px rgba(239, 68, 68, 0.15);
     }
 
-    .logout-btn:active {
+    .styled-logout-btn:active {
       transform: scale(0.98);
+    }
+
+    /* ========== LOGIN LINK (shown when not logged in) ========== */
+    .header-login-link {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 22px;
+      border-radius: 10px;
+      font-family: 'Zalando Sans Expanded', 'Segoe UI', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #fff;
+      text-decoration: none;
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 0.3px;
+    }
+
+    .header-login-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(139, 92, 246, 0.45);
+      background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+    }
+
+    .header-login-link:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    /* ========== JOIN US / SIGN UP SECTION ========== */
+    .join-us-section {
+      position: relative;
+      padding: 100px 0;
+      text-align: center;
+      overflow: hidden;
+      background: linear-gradient(180deg, transparent 0%, rgba(139, 92, 246, 0.06) 30%, rgba(139, 92, 246, 0.12) 50%, rgba(139, 92, 246, 0.06) 70%, transparent 100%);
+    }
+
+    .join-us-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.3), transparent);
+    }
+
+    .join-us-section .join-us-content {
+      max-width: 700px;
+      margin: 0 auto;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .join-us-section .join-us-content.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .join-us-section h2 {
+      font-family: 'Zen Dots', cursive;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      color: #a855f7;
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+
+    .join-us-section .join-subtitle {
+      font-family: 'Zalando Sans Expanded', 'Segoe UI', sans-serif;
+      font-size: 1.05rem;
+      color: #9999b8;
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+
+    .join-us-section .join-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .join-us-section .btn-signup {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 38px;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Zalando Sans Expanded', 'Segoe UI', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(135deg, #a855f7 0%, #8b5cf6 50%, #7c3aed 100%);
+      box-shadow: 0 6px 24px rgba(139, 92, 246, 0.4);
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 0.4px;
+    }
+
+    .join-us-section .btn-signup:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 36px rgba(139, 92, 246, 0.55);
+      background: linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #8b5cf6 100%);
+    }
+
+    .join-us-section .btn-signup:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .join-us-section .btn-login {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 36px;
+      border: 2px solid #a855f7;
+      border-radius: 50px;
+      font-family: 'Zalando Sans Expanded', 'Segoe UI', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #a855f7;
+      cursor: pointer;
+      background: transparent;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 0.4px;
+    }
+
+    .join-us-section .btn-login:hover {
+      background: rgba(168, 85, 247, 0.1);
+      border-color: #c084fc;
+      color: #c084fc;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 24px rgba(139, 92, 246, 0.25);
+    }
+
+    .join-us-section .btn-login:active {
+      transform: translateY(0) scale(0.97);
     }
   </style>
 
@@ -243,6 +388,7 @@
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
+
   <!-- Clerk (MUST NOT be async) -->
   <script
           crossorigin="anonymous"
@@ -259,7 +405,11 @@
   <div class="container">
     <div class="header-content">
       <div class="logo">
-        <img src="images/StudyMaxx_Logo.png" alt="StudyMaxx Logo" class="logo-image" />
+        <img
+                src="images/StudyMaxx_Logo.png"
+                alt="StudyMaxx Logo"
+                class="logo-image"
+        />
         <div class="logo-glow"></div>
       </div>
 
@@ -268,7 +418,6 @@
         <a href="#reviews" class="nav-link">Reviews</a>
         <a href="#team" class="nav-link">Team</a>
       </nav>
-
       <div class="header-actions">
         <button
                 id="theme-toggle"
@@ -295,33 +444,44 @@
           </svg>
         </button>
 
-        <div class="profile-area" id="profileArea">
-          <img id="userAvatar" class="avatar" src="" alt="User Avatar" />
+        <!-- Login button (shown when NOT logged in) -->
+        <a href="login.html" class="header-login-link" id="loginLink">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+            <polyline points="10 17 15 12 10 7"/>
+            <line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          Login
+        </a>
+
+        <!-- Profile area (shown when logged in) -->
+        <div class="profile-area" id="profileArea" style="display: none;">
+          <img id="userAvatar" class="profile-avatar" src="" alt="User Avatar" />
 
           <!-- Dropdown -->
-          <div class="dropdown" id="profileDropdown">
+          <div class="profile-dropdown" id="profileDropdown">
             <p><b>Name:</b> <span id="userName"></span></p>
             <p><b>Email:</b> <span id="userEmail"></span></p>
 
-            <div style="height: 1px; background: linear-gradient(90deg, transparent, rgba(139,92,246,0.3), transparent); margin-bottom: 16px;"></div>
+            <div class="dropdown-divider"></div>
 
             <!-- View Profile Button -->
             <button class="view-profile-btn" id="viewProfileBtn">
-              <span class="btn-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-                  <circle cx="12" cy="7" r="4"/>
-                </svg>
-              </span>
+                <span class="btn-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </span>
               <span class="btn-text">View Profile</span>
               <span class="btn-arrow">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m9 18 6-6-6-6"/>
-                </svg>
-              </span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m9 18 6-6-6-6"/>
+                  </svg>
+                </span>
             </button>
 
-            <button class="logout-btn" id="logoutBtn">
+            <button class="styled-logout-btn" id="logoutBtn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                 <polyline points="16 17 21 12 16 7"/>
@@ -337,12 +497,12 @@
           <span></span>
           <span></span>
         </button>
+
       </div>
     </div>
   </div>
 </header>
 
-<!-- Hero Section -->
 <section class="hero">
   <div class="hero-background">
     <video autoplay muted loop playsinline class="hero-video">
@@ -375,32 +535,323 @@
   </div>
 </section>
 
+<section id="our-mission" class="our-mission">
+  <div class="container mission-container">
+    <div class="mission-text-content">
+      <h2 class="section-title left-align">
+        <span class="title-word">Our</span>
+        <span class="title-word">Mission</span>
+      </h2>
 
+      <p class="section-description-mission">
+        At StudyMaxx, our mission is to empower Sri Lankan university
+        students through a unified, intelligent study environment designed
+        to reduce academic stress and improve performance. We act as a smart
+        learning partner by combining AI-powered tutoring, personalized
+        organization tools, and focused study support into a single platform
+        that helps students manage lectures, assignments, and exam
+        preparation more effectively.
+      </p>
+
+      <br />
+
+      <p class="section-description-mission">
+        We are committed to making university education more accessible and
+        inclusive through bilingual support in English and Sinhala. By
+        removing language barriers and hidden learning gaps, StudyMaxx
+        allows students to understand complex concepts in the language they
+        are most comfortable with, enabling confident learning and helping
+        every student reach their full academic potential.
+      </p>
+    </div>
+
+    <div class="mission-tiles">
+      <div class="minimal-tile">
+            <span class="tile-icon"
+            ><img src="images/mission_growth.png" alt="Growth"
+            /></span>
+        <div class="tile-text">
+          <h4>Personalized Growth</h4>
+          <p>Tailoring every study session to your unique learning pace.</p>
+        </div>
+      </div>
+
+      <div class="minimal-tile">
+            <span class="tile-icon"
+            ><img src="images/mission_efficiency.png" alt="Efficiency"
+            /></span>
+        <div class="tile-text">
+          <h4>AI Efficiency</h4>
+          <p>Leveraging cutting-edge tech to save you hours of manual work.</p>
+        </div>
+      </div>
+
+      <div class="minimal-tile">
+            <span class="tile-icon"
+            ><img src="images/mission_support.png" alt="Support"
+            /></span>
+        <div class="tile-text">
+          <h4>Student Support</h4>
+          <p>Building a community where every student has the tools to succeed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="features">
+  <div class="container">
+    <h2 class="section-title">
+      <span class="title-word">Core</span>
+      <span class="title-word">Features</span>
+    </h2>
+
+    <div class="features-grid">
+      <div class="feature-card js-3d-card card-wide" data-index="0">
+        <a href="chat.html">
+          <div class="card-horizontal-content">
+            <div class="feature-image-wrapper">
+              <img
+                      src="images/feature_aitutor.jpg"
+                      alt="AI Tutor"
+                      class="feature-image"
+              />
+            </div>
+            <div class="feature-text">
+              <h3>AI Tutor</h3>
+              <p>Get instant answers to your questions with AI-powered explanations</p>
+            </div>
+          </div>
+          <div class="card-accent"></div>
+        </a>
+      </div>
+
+      <div class="feature-card js-3d-card" data-index="3">
+        <a href="flashcards.html">
+          <h3>Flashcards</h3>
+          <p>Create custom cards from notes automatically</p>
+          <div class="icon-box">
+                <span class="feature-icon"
+                ><img src="images/icon_flashcard.gif" alt="flashcards"
+                /></span>
+          </div>
+          <div class="card-accent"></div>
+        </a>
+      </div>
+
+      <div class="feature-card js-3d-card" data-index="4">
+        <a href="pomodoro.html">
+          <h3>Pomodoro</h3>
+          <p>Stay focused and boost your productivity with the Pomodoro Timer</p>
+          <div class="icon-box">
+                <span class="feature-icon"
+                ><img src="images/icon_timer.gif" alt="timer"
+                /></span>
+          </div>
+          <div class="card-accent"></div>
+        </a>
+      </div>
+
+      <div class="feature-card js-3d-card card-wide" data-index="5">
+        <a href="study_reminder.html">
+          <div class="card-horizontal-content">
+            <div class="feature-image-wrapper">
+              <img
+                      src="images/feature_planner.jpg"
+                      alt="planner"
+                      class="feature-image"
+              />
+            </div>
+            <div class="feature-text">
+              <h3>Study Planner</h3>
+              <p>AI-generated personalized schedules</p>
+            </div>
+          </div>
+          <div class="card-accent"></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="reviews" class="reviews">
+  <div class="container">
+    <h2 class="section-title">
+      <span class="title-word">Student</span>
+      <span class="title-word">Reviews</span>
+    </h2>
+
+    <div class="reviews-carousel-wrapper">
+      <div class="reviews-grid testimonial-carousel">
+        <div class="review-card testimonial-slide" data-index="0">
+          <div class="review-header">
+            <div class="avatar avatar-1">SC</div>
+            <div>
+              <h4>Siluna Pathirana</h4>
+              <p class="review-role">Engineering Student</p>
+            </div>
+          </div>
+          <p class="review-text">
+            "StudyMaxx completely transformed my study routine. The AI tutor explains
+            concepts way better than my textbooks!"
+          </p>
+          <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        </div>
+
+        <div class="review-card testimonial-slide" data-index="1">
+          <div class="review-header">
+            <div class="avatar avatar-2">MJ</div>
+            <div>
+              <h4>Marcus Johnson</h4>
+              <p class="review-role">Pre-med Student</p>
+            </div>
+          </div>
+          <p class="review-text">
+            "The quiz generator is a game-changer. I went from B average to A+ within
+            a semester using StudyMaxx."
+          </p>
+          <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        </div>
+
+        <div class="review-card testimonial-slide" data-index="2">
+          <div class="review-header">
+            <div class="avatar avatar-3">ER</div>
+            <div>
+              <h4>Emily Rodriguez</h4>
+              <p class="review-role">Business Major</p>
+            </div>
+          </div>
+          <p class="review-text">
+            "I love how StudyMaxx organizes my notes. The progress tracking keeps me
+            motivated and on track."
+          </p>
+          <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        </div>
+      </div>
+
+      <div class="carousel-indicators">
+        <button class="indicator active" data-slide="0"></button>
+        <button class="indicator" data-slide="1"></button>
+        <button class="indicator" data-slide="2"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="team" class="team">
+  <div class="container">
+    <h2 class="section-title">
+      <span class="title-word">Our</span>
+      <span class="title-word">Team</span>
+    </h2>
+
+    <div class="scrollable-team-area">
+      <div class="team-marquee-wrapper" id="team-marquee-wrapper">
+        <div class="team-grid team-marquee">
+          <div class="team-card js-team-member" data-member-id="yunila" style="--index: 0">
+            <div class="team-image-wrapper">
+              <img src="images/yunila.jpeg" alt="Yunila" class="team-image" />
+            </div>
+            <h3>Yunila Dissnayake</h3>
+            <p class="team-role">Backend Developer</p>
+          </div>
+
+          <div class="team-card js-team-member" data-member-id="ravishka" style="--index: 1">
+            <div class="team-image-wrapper">
+              <img src="images/michele.jpeg" alt="Ravishka" class="team-image" />
+            </div>
+            <h3>Ravishka Michele</h3>
+            <p class="team-role">Backend Developer</p>
+          </div>
+
+          <div class="team-card js-team-member" data-member-id="vikash" style="--index: 2">
+            <div class="team-image-wrapper">
+              <img src="images/vikash.jpeg" alt="Vikash" class="team-image" />
+            </div>
+            <h3>Vikash Fernando</h3>
+            <p class="team-role">Backend Developer</p>
+          </div>
+
+          <div class="team-card js-team-member" data-member-id="chirath" style="--index: 3">
+            <div class="team-image-wrapper">
+              <img src="images/chirath.jpeg" alt="Chirath" class="team-image" />
+            </div>
+            <h3>Chirath Senevirathne</h3>
+            <p class="team-role">Fullstack Developer</p>
+          </div>
+
+          <div class="team-card js-team-member" data-member-id="vidu" style="--index: 4">
+            <div class="team-image-wrapper">
+              <img src="images/vidu.jpeg" alt="Vidu" class="team-image" />
+            </div>
+            <h3>Vidu Tennakoon</h3>
+            <p class="team-role">Frontend Developer</p>
+          </div>
+
+          <div class="team-card js-team-member" data-member-id="senodh" style="--index: 5">
+            <div class="team-image-wrapper">
+              <img src="images/senodh.jpeg" alt="Senodh" class="team-image" />
+            </div>
+            <h3>Senodh Anavaratne</h3>
+            <p class="team-role">Frontend Developer</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="custom-scroll-track" id="custom-scroll-track">
+        <div class="custom-scroll-thumb" id="custom-scroll-thumb"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Join Us / Sign Up Section (only visible when NOT logged in) -->
+<section id="join-us" class="join-us-section" style="display: none;">
+  <div class="container">
+    <div class="join-us-content" id="joinUsContent">
+      <h2>Ready to Maximize Your Study Potential?</h2>
+      <p class="join-subtitle">
+        Join thousands of Sri Lankan university students who are studying smarter,
+        not harder.
+      </p>
+
+      <div class="join-buttons">
+        <button class="btn-signup" id="joinSignupBtn">Sign Up Now</button>
+        <button class="btn-login" id="joinLoginBtn">Login</button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <div id="react-root" style="margin-top: 40px; display: none"></div>
 <div id="back-to-top-root"></div>
 
-<!-- React Components -->
 <script type="text/babel">
   const { useState, useEffect } = React;
 
   function HeaderGreeting() {
     const [greeting, setGreeting] = useState("");
+
     useEffect(() => {
       const hour = new Date().getHours();
       let newGreeting;
+
       if (hour < 12) newGreeting = "Good Morning!";
       else if (hour < 18) newGreeting = "Good Afternoon!";
       else newGreeting = "Good Evening!";
+
       setGreeting(newGreeting);
     }, []);
+
     return (
-            <p style={{
-              fontSize: "1.2rem",
-              fontWeight: "600",
-              marginBottom: "1rem",
-              textAlign: "center",
-            }}>
+            <p
+                    style={{
+                      fontSize: "1.2rem",
+                      fontWeight: "600",
+                      marginBottom: "1rem",
+                      textAlign: "center",
+                    }}
+            >
               {greeting}
             </p>
     );
@@ -408,17 +859,21 @@
 
   function BackToTop() {
     const [isVisible, setIsVisible] = useState(false);
+
     const toggleVisibility = () => {
       if (window.pageYOffset > 300) setIsVisible(true);
       else setIsVisible(false);
     };
+
     const scrollToTop = () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
+
     useEffect(() => {
       window.addEventListener("scroll", toggleVisibility);
       return () => window.removeEventListener("scroll", toggleVisibility);
     }, []);
+
     return (
             <button
                     onClick={scrollToTop}
@@ -440,25 +895,96 @@
                     }}
                     aria-label="Back to top"
             >
-              ▲
+              &#9650;
             </button>
     );
   }
 
-  ReactDOM.createRoot(document.getElementById("greeting-root-hero")).render(<HeaderGreeting />);
-  ReactDOM.createRoot(document.getElementById("back-to-top-root")).render(<BackToTop />);
+  ReactDOM.createRoot(document.getElementById("greeting-root-hero")).render(
+          <HeaderGreeting />
+  );
+  ReactDOM.createRoot(document.getElementById("back-to-top-root")).render(
+          <BackToTop />
+  );
 </script>
 
-<!-- Clerk Integration -->
 <script>
   window.addEventListener("load", async () => {
+    const profileArea = document.getElementById("profileArea");
+    const loginLink = document.getElementById("loginLink");
+    const joinUsSection = document.getElementById("join-us");
+    const joinUsContent = document.getElementById("joinUsContent");
+    const startLearningBtn = document.querySelector(".hero-buttons .btn-primary");
+    let isLoggedIn = false;
+
+    // Intersection Observer for fade-in animation on the join-us section
+    const fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          fadeObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    function showLoggedOutUI() {
+      loginLink.style.display = "inline-flex";
+      profileArea.style.display = "none";
+      joinUsSection.style.display = "";
+      // Observe for scroll-in animation
+      if (joinUsContent) fadeObserver.observe(joinUsContent);
+    }
+
+    function showLoggedInUI() {
+      loginLink.style.display = "none";
+      profileArea.style.display = "block";
+      joinUsSection.style.display = "none";
+    }
+
     try {
       await Clerk.load();
 
-      // Redirect if not logged in
       if (!Clerk.user) {
-        window.location.href = "index.html";
+        // NOT logged in - show login link + join-us section
+        isLoggedIn = false;
+        showLoggedOutUI();
+
+        // "Start Learning" scrolls to join-us section when not logged in
+        if (startLearningBtn) {
+          startLearningBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            document.getElementById("join-us").scrollIntoView({ behavior: "smooth" });
+          });
+        }
+
+        // Wire up Sign Up Now and Login buttons in the join-us section
+        document.getElementById("joinSignupBtn").addEventListener("click", () => {
+          Clerk.openSignUp({
+            afterSignInUrl: "dashboard.html",
+            afterSignUpUrl: "dashboard.html",
+          });
+        });
+
+        document.getElementById("joinLoginBtn").addEventListener("click", () => {
+          Clerk.openSignIn({
+            afterSignInUrl: "dashboard.html",
+            afterSignUpUrl: "dashboard.html",
+          });
+        });
+
         return;
+      }
+
+      // User IS logged in
+      isLoggedIn = true;
+      showLoggedInUI();
+
+      // "Start Learning" scrolls to features when logged in
+      if (startLearningBtn) {
+        startLearningBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          document.getElementById("features").scrollIntoView({ behavior: "smooth" });
+        });
       }
 
       const user = Clerk.user;
@@ -471,35 +997,46 @@
       document.getElementById("userAvatar").src = avatar;
 
       // Dropdown toggle
-      const profileArea = document.getElementById("profileArea");
       const dropdown = document.getElementById("profileDropdown");
-      profileArea.addEventListener("click", () => {
+      profileArea.addEventListener("click", (e) => {
+        e.stopPropagation();
         dropdown.classList.toggle("show");
       });
 
-      // Logout
-      document.getElementById("logoutBtn").addEventListener("click", async () => {
-        await Clerk.signOut();
-        window.location.href = "index.html";
+      // Close dropdown when clicking outside
+      document.addEventListener("click", (e) => {
+        if (!profileArea.contains(e.target)) {
+          dropdown.classList.remove("show");
+        }
       });
 
-      // View Profile button
+      // Logout - stay on dashboard, just sign out
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await Clerk.signOut();
+        window.location.href = "dashboard.html";
+      });
+
+      // View Profile button -> navigate to profile page
       document.getElementById("viewProfileBtn").addEventListener("click", () => {
         window.location.href = "profile.html";
       });
 
-      const token = await Clerk.session.getToken();
-
-      await fetch("https://studymaxx-backend-production.up.railway.app/api/users/sync", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      // Sync user to backend
+      try {
+        const token = await Clerk.session.getToken();
+        await fetch("https://studymaxx-backend-production.up.railway.app/api/users/sync", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+      } catch (syncErr) {
+        console.warn("Backend sync failed:", syncErr);
+      }
     } catch (err) {
-      console.error("❌ Clerk error:", err);
-      window.location.href = "index.html";
+      console.error("Clerk error:", err);
+      showLoggedOutUI();
     }
   });
 </script>
