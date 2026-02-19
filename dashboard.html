@@ -391,6 +391,9 @@
         <a href="#team" class="nav-link">Team</a>
       </nav>
       <div class="header-actions">
+        <!-- Get Started button (shown when NOT logged in) -->
+        <button class="cta-btn" id="getStartedBtn" style="display: none;" onclick="document.getElementById('join-us').scrollIntoView({behavior:'smooth'})">Get Started</button>
+
         <button
                 id="theme-toggle"
                 class="theme-toggle"
@@ -873,6 +876,7 @@
 <script>
   window.addEventListener("load", async () => {
     const profileArea = document.getElementById("profileArea");
+    const getStartedBtn = document.getElementById("getStartedBtn");
     const joinUsSection = document.getElementById("join-us");
     const joinUsContent = document.getElementById("joinUsContent");
     const startLearningBtn = document.querySelector(".hero-buttons .btn-primary");
@@ -890,6 +894,7 @@
 
     function showLoggedOutUI() {
       profileArea.style.display = "none";
+      if (getStartedBtn) getStartedBtn.style.display = "";
       joinUsSection.style.display = "";
       // Observe for scroll-in animation
       if (joinUsContent) fadeObserver.observe(joinUsContent);
@@ -897,6 +902,7 @@
 
     function showLoggedInUI() {
       profileArea.style.display = "block";
+      if (getStartedBtn) getStartedBtn.style.display = "none";
       joinUsSection.style.display = "none";
     }
 
