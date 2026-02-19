@@ -39,14 +39,35 @@
                 subject: '', hour: '', minute: '', period: 'AM', category: 'general', priority: 'low' 
             });
 
+            const readLocal = () => {
+                try {
+                    const raw = localStorage.getItem('reminders');
+                    return raw ? JSON.parse(raw) : {};
+                } catch {
+                    return {};
+                }
+            };
+            const writeLocal = (obj) => {
+                try {
+                    localStorage.setItem('reminders', JSON.stringify(obj));
+                } catch {}
+            };
+            const genId = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
             // Helper to get Auth Token (Assumes Clerk is loaded in window)
             const getHeaders = async () => {
-                const token = await window.Clerk.session.getToken();
-                return {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                };
+                try {
+                    if (window.Clerk?.session) {
+                        const token = await window.Clerk.session.getToken();
+                        if (token) {
+                            return {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            };
+                        }
+                    }
+                } catch {}
+                return { 'Content-Type': 'application/json' };
             };
 
             // --- 2. PERSISTENCE ---
@@ -73,10 +94,11 @@
 
                     } catch (err) {
                     console.error("Failed loading reminders", err);
+                    setReminders(readLocal());
                     }
                 }
 
-                if (window.Clerk?.user) loadReminders();
+                loadReminders();
             }, []);
 
             // --- 3. CALENDAR MATH ---
@@ -92,7 +114,9 @@
             async function saveReminder() {
                 if (!formData.subject || !formData.hour || !formData.minute) return;
 
-                const formattedTime = `${formData.hour}:${formData.minute} ${formData.period}`;
+                const hh = String(formData.hour).padStart(2, '0');
+                const mm = String(formData.minute).padStart(2, '0');
+                const formattedTime = `${hh}:${mm} ${formData.period}`;
 
                 const reminderData = {
                     subject: formData.subject,
@@ -135,10 +159,39 @@
                     });
 
                     setReminders(grouped);
+                    } else {
+                    const local = { ...reminders };
+                    if (!local[activeDateKey]) local[activeDateKey] = [];
+                    local[activeDateKey].push({ ...reminderData, _id: genId() });
+                    writeLocal(local);
+                    setReminders(local);
+                    setIsModalOpen(false);
+                    setFormData({
+                        subject: '',
+                        hour: '',
+                        minute: '',
+                        period: 'AM',
+                        category: 'general',
+                        priority: 'low'
+                    });
                     }
 
                 } catch (err) {
                     console.error("Save failed", err);
+                    const local = { ...reminders };
+                    if (!local[activeDateKey]) local[activeDateKey] = [];
+                    local[activeDateKey].push({ ...reminderData, _id: genId() });
+                    writeLocal(local);
+                    setReminders(local);
+                    setIsModalOpen(false);
+                    setFormData({
+                        subject: '',
+                        hour: '',
+                        minute: '',
+                        period: 'AM',
+                        category: 'general',
+                        priority: 'low'
+                    });
                 }
             }
             
@@ -147,17 +200,25 @@
                 const reminderToDelete = reminders[dateKey][index];
                 const headers = await getHeaders();
 
-                const res = await fetch(`/api/reminders/${reminderToDelete._id}`, {
-                    method: 'DELETE',
-                    headers
-                });
-
-                if (res.ok) {
-                    const updated = { ...reminders };
-                    updated[dateKey].splice(index, 1);
-                    if (updated[dateKey].length === 0) delete updated[dateKey];
-                    setReminders(updated);
-                }
+                try {
+                    const res = await fetch(`${BACKEND_URL}/api/reminders/${reminderToDelete._id}`, {
+                        method: 'DELETE',
+                        headers
+                    });
+                    if (res.ok) {
+                        const updated = { ...reminders };
+                        updated[dateKey].splice(index, 1);
+                        if (updated[dateKey].length === 0) delete updated[dateKey];
+                        writeLocal(updated);
+                        setReminders(updated);
+                        return;
+                    }
+                } catch {}
+                const updated = { ...reminders };
+                updated[dateKey].splice(index, 1);
+                if (updated[dateKey].length === 0) delete updated[dateKey];
+                writeLocal(updated);
+                setReminders(updated);
             };
 
             const calculateStreak = () => {
@@ -165,7 +226,7 @@
                 let checkDate = new Date();
                 
                 while (true) {
-                    const key = `${checkDate.getFullYear()}-${checkDate.getMonth()}-${checkDate.getDate()}`;
+                    const key = `${checkDate.getFullYear()}-${checkDate.getMonth()+1}-${checkDate.getDate()}`;
                     if (reminders[key] && reminders[key].length > 0) {
                         streak++;
                         checkDate.setDate(checkDate.getDate() - 1);
@@ -190,7 +251,7 @@
                         if (period === 'PM' && hours < 12) hours += 12;
                         if (period === 'AM' && hours === 12) hours = 0;
 
-                        const reminderDateTime = new Date(y, m, d, hours, minutes);
+                        const reminderDateTime = new Date(y, m-1, d, hours, minutes);
 
                         // Only add if the reminder is in the future
                         if (reminderDateTime >= now) {
@@ -290,7 +351,7 @@
                         <div className="smart-input-wrapper">
                             <div className="sparkle-icon">✨</div>
                             <input 
-                                type="text" w
+                                type="text"
                                 className="smart-input" 
                                 placeholder='Try "Set a high priority goal for 7 days to get my ID"'
                             />
@@ -333,7 +394,7 @@
                             {/* Actual Days */}
                             {[...Array(daysInMonth)].map((_, i) => {
                                 const d = i + 1;
-                                const dateKey = `${year}-${month}-${d}`;
+                                const dateKey = `${year}-${month+1}-${d}`;
                                 const isToday = new Date().toDateString() === new Date(year, month, d).toDateString();
 
                                 return (
