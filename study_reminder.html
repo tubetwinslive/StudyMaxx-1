@@ -21,10 +21,11 @@
     </video>
     <div id="root"></div>
 
-    <!-- CALENDAR LOGIC -->
+    <!-- CALENDAR LOGIC saveReminder-->
     
     <script type="text/babel">
         const { useState, useEffect } = React;
+        const BACKEND_URL = "https://www.studymaxx.lk"; 
 
         const StudyReminderApp = () => {
             // --- 1. STATE MANAGEMENT ---
@@ -51,13 +52,30 @@
             // --- 2. PERSISTENCE ---
             useEffect(() => {
                 async function loadReminders() {
+                    try {
+                    const headers = await getHeaders();
+
                     const res = await fetch(`${BACKEND_URL}/api/reminders`, {
-                        headers: { 'Authorization': `Bearer ${sessionToken}` } // Get token from Clerk
+                        headers
                     });
+
                     const data = await res.json();
-                    renderCalendar(data); // Pass the DB data to your calendar renderer
+
+                    // Convert DB array → calendar object format
+                    const grouped = {};
+                    data.forEach(rem => {
+                        const key = rem.date; // make sure backend sends date as YYYY-M-D
+                        if (!grouped[key]) grouped[key] = [];
+                        grouped[key].push(rem);
+                    });
+
+                    setReminders(grouped);
+
+                    } catch (err) {
+                    console.error("Failed loading reminders", err);
+                    }
                 }
-                
+
                 if (window.Clerk?.user) loadReminders();
             }, []);
 
@@ -71,25 +89,59 @@
 
 
             // --- SAVE TO MONGODB ---
-            async function saveReminderToDB(reminderData) {
+            async function saveReminder() {
+                if (!formData.subject || !formData.hour || !formData.minute) return;
+
+                const formattedTime = `${formData.hour}:${formData.minute} ${formData.period}`;
+
+                const reminderData = {
+                    subject: formData.subject,
+                    date: activeDateKey,
+                    time: formattedTime,
+                    category: formData.category,
+                    priority: formData.priority
+                };
+
                 try {
+                    const headers = await getHeaders();
+
                     const res = await fetch(`${BACKEND_URL}/api/reminders`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${sessionToken}`
-                        },
-                        body: JSON.stringify(reminderData)
+                    method: "POST",
+                    headers,
+                    body: JSON.stringify(reminderData)
                     });
+
                     if (res.ok) {
-                        loadReminders(); // Refresh the UI
-                        closeModal();
+                    setIsModalOpen(false);
+                    setFormData({
+                        subject: '',
+                        hour: '',
+                        minute: '',
+                        period: 'AM',
+                        category: 'general',
+                        priority: 'low'
+                    });
+
+                    // reload reminders
+                    const headers2 = await getHeaders();
+                    const refreshed = await fetch(`${BACKEND_URL}/api/reminders`, { headers: headers2 });
+                    const data = await refreshed.json();
+
+                    const grouped = {};
+                    data.forEach(rem => {
+                        const key = rem.date;
+                        if (!grouped[key]) grouped[key] = [];
+                        grouped[key].push(rem);
+                    });
+
+                    setReminders(grouped);
                     }
+
                 } catch (err) {
                     console.error("Save failed", err);
                 }
             }
-
+            
             const deleteReminder = async (dateKey, index, e) => {
                 e.stopPropagation();
                 const reminderToDelete = reminders[dateKey][index];
