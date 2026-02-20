@@ -9,3 +9,18 @@ window.addEventListener("mousemove", (e) => {
     outline.style.left = `${posX}px`;
     outline.style.top = `${posY}px`;
 });
+
+window.addEventListener("load", function () {
+    const loading = document.getElementById("loadingScreen");
+    const content = document.getElementById("appContent");
+
+    // Small delay for smoother UX (optional)
+    setTimeout(() => {
+        loading.style.opacity = "0";
+
+        setTimeout(() => {
+            loading.style.display = "none";
+            content.style.display = "block";
+        }, 300);
+    }, 500);
+});

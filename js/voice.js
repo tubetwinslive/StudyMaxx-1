@@ -363,3 +363,18 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") backBtn.click();
     if (e.key.toLowerCase() === "s") stopBtn.click();
 });
+
+window.addEventListener("load", function () {
+    const loading = document.getElementById("loadingScreen");
+    const content = document.getElementById("appContent");
+
+    // Small delay for smoother UX (optional)
+    setTimeout(() => {
+        loading.style.opacity = "0";
+
+        setTimeout(() => {
+            loading.style.display = "none";
+            content.style.display = "block";
+        }, 300);
+    }, 500);
+});

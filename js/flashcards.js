@@ -153,3 +153,17 @@ function renderFlashcards(cards) {
     flashcardsDisplay.style.display = "block";
     flashcardsDisplay.scrollIntoView({ behavior: "smooth" });
 }
+window.addEventListener("load", function () {
+    const loading = document.getElementById("loadingScreen");
+    const content = document.getElementById("appContent");
+
+    // Small delay for smoother UX (optional)
+    setTimeout(() => {
+        loading.style.opacity = "0";
+
+        setTimeout(() => {
+            loading.style.display = "none";
+            content.style.display = "block";
+        }, 300);
+    }, 500);
+});

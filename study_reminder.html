@@ -12,9 +12,21 @@
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
     <link rel="stylesheet" href="css/home.css"> <link rel="stylesheet" href="css/study_reminder.css">
+    <link rel="stylesheet" href="css/global.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single:wght@100..900&family=Chelsea+Market&family=Zen+Dots&display=swap" rel="stylesheet"/>
+
 
 </head>
 <body class="selection:bg-purple-500/30">
+
+<!-- Loading Screen -->
+<div id="loadingScreen" class="loading-screen">
+    <h2>StudyMaxx</h2>
+    <div class="spinner"></div>
+</div>
 
     <video autoplay muted loop playsinline class="bg-video">
         <source src="images/hero.mp4" type="video/mp4">
@@ -494,6 +506,23 @@
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<StudyReminderApp />);
     </script>
+
+<script>
+    window.addEventListener("load", function () {
+        const loading = document.getElementById("loadingScreen");
+        const content = document.getElementById("appContent");
+
+        // Small delay for smoother UX (optional)
+        setTimeout(() => {
+            loading.style.opacity = "0";
+
+            setTimeout(() => {
+                loading.style.display = "none";
+                content.style.display = "block";
+            }, 300);
+        }, 500);
+    });
+</script>
 
 
 </body>
