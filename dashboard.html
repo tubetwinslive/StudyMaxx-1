@@ -1018,15 +1018,14 @@
 
   window.addEventListener("load", function () {
     const loading = document.getElementById("loadingScreen");
-    const content = document.getElementById("appContent");
 
-    // Small delay for smoother UX (optional)
+    if (!loading) return;
+
     setTimeout(() => {
       loading.style.opacity = "0";
 
       setTimeout(() => {
         loading.style.display = "none";
-        content.style.display = "block";
       }, 300);
     }, 500);
   });
