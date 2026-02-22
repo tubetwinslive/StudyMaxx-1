@@ -588,9 +588,16 @@
                         {isLoading ? "..." : "↑"}
                       </button>
 
-                      <a href="voice.html" className="input-action-btn" title="Go to Voice Mode" style={{ textDecoration: "none" }}>
+                      <button
+                              type="button"
+                              className="input-action-btn"
+                              title="Go to Voice Mode"
+                              onClick={() =>
+                                      window.location.href = `voice.html?chatId=${encodeURIComponent(activeChatId)}`
+                              }
+                      >
                         <img src="images/icon_voice.png" alt="Voice Mode" className="voice-icon-img" />
-                      </a>
+                      </button>
                     </div>
                   </form>
 
