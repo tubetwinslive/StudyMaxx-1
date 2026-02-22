@@ -280,17 +280,48 @@ async function speakViaOpenAITTS(text) {
     });
 }
 
+function textContainsSinhala(text = "") {
+    return /[\u0D80-\u0DFF]/.test(String(text || ""));
+}
+
+function pickBestVoiceForLang(targetLang) {
+    const voices = speechSynthesis.getVoices?.() || [];
+    if (!voices.length) return null;
+
+    // Exact match first
+    let v = voices.find(x =>
+        (x.lang || "").toLowerCase() === targetLang.toLowerCase()
+    );
+    if (v) return v;
+
+    // Prefix match (si-LK → si)
+    const prefix = targetLang.split("-")[0].toLowerCase();
+    v = voices.find(x =>
+        (x.lang || "").toLowerCase().startsWith(prefix)
+    );
+
+    return v || null;
+}
+
 // ----- Browser TTS fallback -----
 function speakViaBrowserTTS(text) {
     return new Promise((resolve) => {
         speechSynthesis.cancel();
+
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = "en-US"; // change to "si-LK" if you want
+
+        const wantSi = textContainsSinhala(text);
+        u.lang = wantSi ? "si-LK" : "en-US";
+
+        const chosenVoice = pickBestVoiceForLang(u.lang);
+        if (chosenVoice) u.voice = chosenVoice;
+
         u.rate = 1;
         u.pitch = 1;
 
         u.onend = () => resolve();
         u.onerror = () => resolve();
+
         speechSynthesis.speak(u);
     });
 }
