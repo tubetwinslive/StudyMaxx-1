@@ -1,5 +1,12 @@
 const urlParams = new URLSearchParams(window.location.search);
-const chatId = (urlParams.get("chatId") || "default").trim();
+
+// Prevent "default" chat confusion (voice must be opened from a chat)
+const chatIdRaw = urlParams.get("chatId");
+if (!chatIdRaw) {
+    alert("Open Voice Mode from a chat.");
+    window.location.href = "chat.html";
+}
+const chatId = chatIdRaw.trim();
 console.log("Voice Mode chatId:", chatId);
 
 // RAILWAY URL
@@ -54,11 +61,10 @@ async function unlockAudio() {
     }
 }
 
-
 async function ensureMicPermission() {
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach(t => t.stop());
+        stream.getTracks().forEach((t) => t.stop());
         return true;
     } catch (err) {
         console.error("getUserMedia blocked:", err);
@@ -67,14 +73,12 @@ async function ensureMicPermission() {
     }
 }
 
-
 // ----- Orb helpers -----
 function setOrbSpeaking(on) {
     voiceOrb.classList.toggle("speaking", !!on);
 }
 
 function setStatus(text) {
-    // Add smooth animation when status changes
     voiceStatus.style.opacity = "0";
     voiceStatus.style.transform = "scale(0.95)";
 
@@ -83,6 +87,11 @@ function setStatus(text) {
         voiceStatus.style.opacity = "0.9";
         voiceStatus.style.transform = "scale(1)";
     }, 100);
+}
+
+// ----- Sinhala detection for TTS routing -----
+function textContainsSinhala(text = "") {
+    return /[\u0D80-\u0DFF]/.test(String(text || ""));
 }
 
 // ----- Speech Recognition -----
@@ -108,9 +117,8 @@ function initRecognition() {
     const r = new SpeechRecognition();
     r.continuous = false;
     r.interimResults = false;
-
-
     r.lang = recogLang;
+
     r.onstart = () => {
         setOrbSpeaking(true);
         setStatus("🎤 Listening… speak now");
@@ -120,7 +128,6 @@ function initRecognition() {
         console.error("SpeechRecognition error:", e);
 
         const code = e.error || "unknown";
-        // show the error code in UI
         setStatus(`❌ Voice error: ${code}. Press Start and speak immediately.`);
 
         if (code === "no-speech") {
@@ -148,6 +155,8 @@ function initRecognition() {
             const userText = event.results?.[0]?.[0]?.transcript?.trim();
             if (!userText) {
                 isBusy = false;
+                startBtn.disabled = false;
+                startBtn.style.opacity = "1";
                 setStatus("❌ No speech detected. Press Start and speak clearly.");
                 return;
             }
@@ -157,7 +166,8 @@ function initRecognition() {
 
             setTimeout(async () => {
                 try {
-                    setStatus("Thinking…");
+                    setStatus("🤔 Thinking…");
+
                     const aiText = await sendToChat(userText);
 
                     if (!aiText) {
@@ -195,7 +205,6 @@ function initRecognition() {
                     setStatus("⚠️ Something went wrong. Press Start to try again.");
                 }
             }, 200);
-
         } catch (err) {
             console.error(err);
             isBusy = false;
@@ -222,15 +231,14 @@ async function sendToChat(userText) {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}` //
+            Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
             message: userText,
-            chatId // links voice to the same chat + uploaded materials
-        })
+            chatId, // links voice to same chat + uploaded materials
+        }),
     });
 
-    // Helpful debug if backend fails
     if (!res.ok) {
         const text = await res.text().catch(() => "");
         console.error("Chat failed:", res.status, text);
@@ -238,102 +246,104 @@ async function sendToChat(userText) {
     }
 
     const data = await res.json();
-
     return (data.response || "").trim();
 }
 
-// ----- Backend: TTS  -----
+// ----- Chunking (makes voice sound better) -----
+function splitIntoChunks(text, maxLen = 280) {
+    const s = String(text || "").replace(/\s+/g, " ").trim();
+    if (s.length <= maxLen) return [s];
+
+    const sentences = s.split(/(?<=[.!?])\s+/);
+    const chunks = [];
+    let cur = "";
+
+    for (const sent of sentences) {
+        const next = (cur ? cur + " " : "") + sent;
+        if (next.length <= maxLen) {
+            cur = next;
+        } else {
+            if (cur) chunks.push(cur);
+            cur = sent;
+        }
+    }
+    if (cur) chunks.push(cur);
+
+    return chunks;
+}
+
+// ----- Backend: OpenAI TTS -----
 async function speakViaOpenAITTS(text) {
     const token = await window.Clerk.session.getToken();
 
-    const res = await fetch(`${API_BASE}/api/tts`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
-        },
-        body: JSON.stringify({ text })
-    });
+    const chunks = splitIntoChunks(text, 280);
 
+    for (const chunk of chunks) {
+        const res = await fetch(`${API_BASE}/api/tts`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ text: chunk }),
+        });
 
-    if (!res.ok) {
-        const t = await res.text().catch(() => "");
-        console.error("TTS failed:", res.status, t);
-        throw new Error(`TTS failed: ${res.status}`);
+        if (!res.ok) {
+            const t = await res.text().catch(() => "");
+            console.error("TTS failed:", res.status, t);
+            throw new Error(`TTS failed: ${res.status}`);
+        }
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+        }
+
+        currentAudio = new Audio(url);
+
+        await new Promise((resolve, reject) => {
+            currentAudio.onended = resolve;
+            currentAudio.onerror = reject;
+            currentAudio.play().catch(reject);
+        });
     }
-
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-
-    // stop any previous audio
-    if (currentAudio) {
-        currentAudio.pause();
-        currentAudio = null;
-    }
-
-    currentAudio = new Audio(url);
-
-    return new Promise((resolve, reject) => {
-        currentAudio.onended = () => resolve();
-        currentAudio.onerror = (e) => reject(e);
-        currentAudio.play().catch(reject);
-    });
 }
 
-function textContainsSinhala(text = "") {
-    return /[\u0D80-\u0DFF]/.test(String(text || ""));
-}
-
-function pickBestVoiceForLang(targetLang) {
-    const voices = speechSynthesis.getVoices?.() || [];
-    if (!voices.length) return null;
-
-    // Exact match first
-    let v = voices.find(x =>
-        (x.lang || "").toLowerCase() === targetLang.toLowerCase()
-    );
-    if (v) return v;
-
-    // Prefix match (si-LK → si)
-    const prefix = targetLang.split("-")[0].toLowerCase();
-    v = voices.find(x =>
-        (x.lang || "").toLowerCase().startsWith(prefix)
-    );
-
-    return v || null;
-}
-
-// ----- Browser TTS fallback -----
+// ----- Browser TTS fallback (English only recommended) -----
 function speakViaBrowserTTS(text) {
     return new Promise((resolve) => {
         speechSynthesis.cancel();
-
         const u = new SpeechSynthesisUtterance(text);
-
-        const wantSi = textContainsSinhala(text);
-        u.lang = wantSi ? "si-LK" : "en-US";
-
-        const chosenVoice = pickBestVoiceForLang(u.lang);
-        if (chosenVoice) u.voice = chosenVoice;
-
+        u.lang = "en-US";
         u.rate = 1;
         u.pitch = 1;
-
-        u.onend = () => resolve();
-        u.onerror = () => resolve();
-
+        u.onend = resolve;
+        u.onerror = resolve;
         speechSynthesis.speak(u);
     });
 }
 
-// Try OpenAI TTS first; if endpoint not there or fails, fallback to browser TTS
+// Try OpenAI TTS first; if fails: English can fallback, Sinhala should NOT fallback
 async function speakWithBestAvailableTTS(text) {
     setOrbSpeaking(true);
+
+    const isSi = textContainsSinhala(text);
 
     try {
         await speakViaOpenAITTS(text);
     } catch (e) {
-        console.warn("OpenAI TTS not available, using browser TTS.", e);
+        console.warn("OpenAI TTS failed.", e);
+
+        if (isSi) {
+            // Sinhala browser voices are usually bad -> don't fallback
+            setStatus("❌ Sinhala voice failed (OpenAI TTS). Try again.");
+            throw e;
+        }
+
+        setStatus("⚠️ OpenAI TTS failed — using browser voice");
         await speakViaBrowserTTS(text);
     } finally {
         setOrbSpeaking(false);
@@ -364,7 +374,8 @@ function stopEverything() {
 
 backBtn.addEventListener("click", () => {
     stopEverything();
-    window.location.href = `chat.html?chatId=${encodeURIComponent(chatId)}`;});
+    window.location.href = `chat.html?chatId=${encodeURIComponent(chatId)}`;
+});
 
 stopBtn.addEventListener("click", () => {
     stopEverything();
@@ -377,10 +388,13 @@ muteBtn.addEventListener("click", () => {
     muteLabel.textContent = isMuted ? "Unmute" : "Mute";
 
     if (isMuted) {
-        // stop only TTS, don't stop recognition UI/state
-        try { speechSynthesis.cancel(); } catch (_) {}
-        if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-
+        try {
+            speechSynthesis.cancel();
+        } catch (_) {}
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+        }
         setOrbSpeaking(false);
         setStatus("🔇 Muted. AI responses will be text-only.");
     } else {
@@ -425,13 +439,11 @@ startBtn.addEventListener("click", async () => {
 });
 
 langBtn?.addEventListener("click", () => {
-    // Toggle between English and Sinhala
     recogLang = recogLang.toLowerCase().startsWith("si") ? "en-US" : "si-LK";
-
-    // Apply to recognition instance
     applyRecognitionLang();
-
-    setStatus(`🌐 Language: ${recogLang.toLowerCase().startsWith("si") ? "Sinhala" : "English"}`);
+    setStatus(
+        `🌐 Language: ${recogLang.toLowerCase().startsWith("si") ? "Sinhala" : "English"}`
+    );
 });
 
 // Keyboard shortcuts
@@ -440,11 +452,11 @@ document.addEventListener("keydown", (e) => {
     if (e.key.toLowerCase() === "s") stopBtn.click();
 });
 
+// Loading screen
 window.addEventListener("load", function () {
     const loading = document.getElementById("loadingScreen");
     const content = document.getElementById("appContent");
 
-    // Small delay for smoother UX (optional)
     setTimeout(() => {
         loading.style.opacity = "0";
 
