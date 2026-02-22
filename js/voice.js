@@ -1,4 +1,6 @@
-// StudyMaxx Voice Mode (Complete)
+const urlParams = new URLSearchParams(window.location.search);
+const chatId = (urlParams.get("chatId") || "default").trim();
+console.log("Voice Mode chatId:", chatId);
 
 // RAILWAY URL
 const API_BASE = "https://studymaxx-backend-production.up.railway.app";
@@ -141,37 +143,53 @@ function initRecognition() {
 
             setStatus(`👤 You: "${userText}"`);
             setOrbSpeaking(true);
-            setStatus("🤔 Thinking…");
 
-            const aiText = await sendToChat(userText);
+            setTimeout(async () => {
+                try {
+                    setStatus("Thinking…");
+                    const aiText = await sendToChat(userText);
 
-            if (!aiText) {
-                isBusy = false;
-                setOrbSpeaking(false);
-                setStatus("❌ No response received. Press Start to try again.");
-                return;
-            }
+                    if (!aiText) {
+                        isBusy = false;
+                        setOrbSpeaking(false);
+                        setStatus("❌ No response received. Press Start to try again.");
+                        startBtn.disabled = false;
+                        startBtn.style.opacity = "1";
+                        return;
+                    }
 
-            if (isMuted) {
-                // If muted, just show text and stop loop.
-                isBusy = false;
-                setOrbSpeaking(false);
-                setStatus(`🔇 AI (text only): ${aiText}`);
-                return;
-            }
+                    if (isMuted) {
+                        isBusy = false;
+                        setOrbSpeaking(false);
+                        setStatus(`🔇 AI (text only): ${aiText}`);
+                        startBtn.disabled = false;
+                        startBtn.style.opacity = "1";
+                        return;
+                    }
 
-            setStatus("🔊 Speaking…");
-            await speakWithBestAvailableTTS(aiText);
+                    setStatus("🔊 Speaking…");
+                    await speakWithBestAvailableTTS(aiText);
 
-            // loop again
-            isBusy = false;
-            startBtn.disabled = false;
-            startBtn.style.opacity = "1";
-            setStatus("✨ Ready! Tap Start to speak again");
-            setOrbSpeaking(false);
+                    isBusy = false;
+                    startBtn.disabled = false;
+                    startBtn.style.opacity = "1";
+                    setStatus("✨ Ready! Tap Start to speak again");
+                    setOrbSpeaking(false);
+                } catch (err) {
+                    console.error(err);
+                    isBusy = false;
+                    startBtn.disabled = false;
+                    startBtn.style.opacity = "1";
+                    setOrbSpeaking(false);
+                    setStatus("⚠️ Something went wrong. Press Start to try again.");
+                }
+            }, 200);
+
         } catch (err) {
             console.error(err);
             isBusy = false;
+            startBtn.disabled = false;
+            startBtn.style.opacity = "1";
             setOrbSpeaking(false);
             setStatus("⚠️ Something went wrong. Press Start to try again.");
         }
@@ -195,7 +213,10 @@ async function sendToChat(userText) {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${token}` //
         },
-        body: JSON.stringify({ message: userText })
+        body: JSON.stringify({
+            message: userText,
+            chatId // links voice to the same chat + uploaded materials
+        })
     });
 
     // Helpful debug if backend fails
@@ -301,8 +322,7 @@ function stopEverything() {
 
 backBtn.addEventListener("click", () => {
     stopEverything();
-    window.location.href = "chat.html";
-});
+    window.location.href = `chat.html?chatId=${encodeURIComponent(chatId)}`;});
 
 stopBtn.addEventListener("click", () => {
     stopEverything();
@@ -315,9 +335,12 @@ muteBtn.addEventListener("click", () => {
     muteLabel.textContent = isMuted ? "Unmute" : "Mute";
 
     if (isMuted) {
-        // stop audio immediately if muting
-        stopEverything();
-        setStatus("🔇 Muted. AI responses text-only. Press Unmute to hear audio again.");
+        // stop only TTS, don't stop recognition UI/state
+        try { speechSynthesis.cancel(); } catch (_) {}
+        if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+
+        setOrbSpeaking(false);
+        setStatus("🔇 Muted. AI responses will be text-only.");
     } else {
         setStatus("🔊 Unmuted. Tap Start to begin.");
     }
