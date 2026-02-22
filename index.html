@@ -491,18 +491,16 @@
     );
 </script>
 
-<!--  FIXED Clerk wiring -->
 <script>
     window.addEventListener("load", async () => {
         try {
             await Clerk.load();
             console.log("✅ Clerk loaded");
 
-            const loginBtn = document.getElementById("loginBtn");
-            const signupBtn = document.getElementById("signupBtn");
+            // const loginBtn = document.getElementById("loginBtn");
+            // const signupBtn = document.getElementById("signupBtn");
 
             // If user already logged in -> redirect them to dashboard
-            // (THIS FIXES YOUR ERROR)
             if (Clerk.user) {
                 console.log("✅ User already signed in");
                 window.location.href = "dashboard.html";
@@ -512,17 +510,11 @@
 
             // If NOT logged in -> open modals
             loginBtn.onclick = () => {
-                Clerk.openSignIn({
-                    afterSignInUrl: "dashboard.html",
-                    afterSignUpUrl: "dashboard.html",
-                });
+                window.location.href="login.html";
             };
 
             signupBtn.onclick = () => {
-                Clerk.openSignUp({
-                    afterSignInUrl: "dashboard.html",
-                    afterSignUpUrl: "dashboard.html",
-                });
+                window.location.href="login.html";
             };
         } catch (err) {
             console.error("❌ Clerk failed:", err);
