@@ -510,11 +510,11 @@
 
             // If NOT logged in -> open modals
             loginBtn.onclick = () => {
-                window.location.href="login.html";
+                window.location.href="login.html?mode=signin";
             };
 
             signupBtn.onclick = () => {
-                window.location.href="login.html";
+                window.location.href="login.html?mode=signup";
             };
         } catch (err) {
             console.error("❌ Clerk failed:", err);
