@@ -12,15 +12,14 @@ window.addEventListener("mousemove", (e) => {
 
 window.addEventListener("load", function () {
     const loading = document.getElementById("loadingScreen");
-    const content = document.getElementById("appContent");
+    const content = document.getElementById("appContent") || document.getElementById("ai-chat-root");
 
-    // Small delay for smoother UX (optional)
     setTimeout(() => {
-        loading.style.opacity = "0";
+        if (loading) loading.style.opacity = "0";
 
         setTimeout(() => {
-            loading.style.display = "none";
-            content.style.display = "block";
+            if (loading) loading.style.display = "none";
+            if (content) content.style.display = "block";
         }, 300);
     }, 500);
 });
