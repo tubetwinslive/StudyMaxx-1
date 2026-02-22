@@ -195,9 +195,11 @@
 <!-- Animated background glow -->
 <div class="bg-glow"></div>
 
+<div id="auth-container"></div>
+
 <!-- Header with back link -->
 <header class="login-header">
-    <a href="dashboard.html" class="back-link">
+    <a href="index.html" class="back-link">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="m15 18-6-6 6-6"/>
         </svg>
@@ -222,21 +224,30 @@
         try {
             await Clerk.load();
 
-            // If already signed in, go straight to dashboard
+            // If user already logged in -> redirect them to dashboard
             if (Clerk.user) {
+                console.log("✅ User already signed in");
                 window.location.href = "dashboard.html";
+
                 return;
             }
 
-            // Mount the sign-in form centered
-            Clerk.mountSignIn(document.getElementById("sign-in"), {
-                afterSignInUrl: "/dashboard.html",
-                afterSignUpUrl: "/dashboard.html",
-            });
+            // If NOT logged in -> open modals
+            loginBtn.onclick = () => {
+                Clerk.openSignIn({
+                    afterSignInUrl: "dashboard.html",
+                    afterSignUpUrl: "dashboard.html",
+                });
+            };
 
-
+            signupBtn.onclick = () => {
+                Clerk.openSignUp({
+                    afterSignInUrl: "dashboard.html",
+                    afterSignUpUrl: "dashboard.html",
+                });
+            };
         } catch (err) {
-            console.error("Clerk error:", err);
+            console.error("❌ Clerk failed:", err);
         }
     });
 </script>
