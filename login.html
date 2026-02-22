@@ -45,7 +45,6 @@
     <!-- Sign-in card -->
     <div class="signin-card">
         <h1>Welcome to StudyMaxx</h1>
-        <p class="subtitle">Sign in to your account to continue learning</p>
         <div id="sign-in"></div>
     </div>
 
@@ -65,14 +64,29 @@
                 return;
             }
 
-            // If NOT logged in -> open modals
-            Clerk.mountSignIn(
-                document.getElementById("sign-in"),
-                {
-                    afterSignInUrl: "dashboard.html",
-                    afterSignUpUrl: "dashboard.html"
-                }
-            );
+            const params = new URLSearchParams(window.location.search);
+            const mode = params.get("mode");
+
+            //if user press signup then signup form appears
+            if (mode === "signup") {
+                Clerk.mountSignUp(
+                    document.getElementById("sign-in"),
+                    {
+                        afterSignInUrl: "dashboard.html",
+                        afterSignUpUrl: "dashboard.html"
+                    }
+                );
+            }
+            //if the user press login signin form appears
+            else{
+                Clerk.mountSignIn(
+                    document.getElementById("sign-in"),
+                    {
+                        afterSignInUrl: "dashboard.html",
+                        afterSignUpUrl: "dashboard.html"
+                    });
+            }
+
         } catch (err) {
             console.error("❌ Clerk failed:", err);
         }
