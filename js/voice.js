@@ -25,6 +25,7 @@ const voiceStatus = document.getElementById("voiceStatus");
 const backBtn = document.getElementById("backBtn");
 const startBtn = document.getElementById("startBtn");
 const stopBtn = document.getElementById("stopBtn");
+const langBtn = document.getElementById("langBtn");
 
 const muteBtn = document.getElementById("muteBtn");
 const muteLabel = document.getElementById("muteLabel");
@@ -33,6 +34,7 @@ const muteLabel = document.getElementById("muteLabel");
 let isMuted = false;
 let isBusy = false; // prevents double loops
 let currentAudio = null;
+let recogLang = "en-US"; // default language for recognition
 
 // ----- Audio unlock -----
 let audioUnlocked = false;
@@ -87,6 +89,16 @@ function setStatus(text) {
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 
+function applyRecognitionLang() {
+    if (recognition) recognition.lang = recogLang;
+
+    if (langBtn) {
+        const isSi = recogLang.toLowerCase().startsWith("si");
+        langBtn.textContent = isSi ? "සිංහල" : "EN";
+        langBtn.setAttribute("aria-pressed", isSi ? "true" : "false");
+    }
+}
+
 function initRecognition() {
     if (!SpeechRecognition) {
         setStatus("Voice recognition is not supported in this browser. Try Chrome.");
@@ -98,8 +110,7 @@ function initRecognition() {
     r.interimResults = false;
 
 
-    r.lang = "en-US";
-
+    r.lang = recogLang;
     r.onstart = () => {
         setOrbSpeaking(true);
         setStatus("🎤 Listening… speak now");
@@ -350,6 +361,7 @@ startBtn.addEventListener("click", async () => {
     if (isBusy) return;
 
     if (!recognition) recognition = initRecognition();
+    applyRecognitionLang();
     if (!recognition) return;
 
     const ok = await ensureMicPermission();
@@ -379,6 +391,16 @@ startBtn.addEventListener("click", async () => {
             setStatus("❌ Couldn't start mic. Check permissions, then press Start.");
         }
     }, 300);
+});
+
+langBtn?.addEventListener("click", () => {
+    // Toggle between English and Sinhala
+    recogLang = recogLang.toLowerCase().startsWith("si") ? "en-US" : "si-LK";
+
+    // Apply to recognition instance
+    applyRecognitionLang();
+
+    setStatus(`🌐 Language: ${recogLang.toLowerCase().startsWith("si") ? "Sinhala" : "English"}`);
 });
 
 // Keyboard shortcuts
