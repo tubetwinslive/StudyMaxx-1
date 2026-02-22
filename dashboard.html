@@ -986,10 +986,9 @@
         }
       });
 
-      // Logout - stay on dashboard, just sign out
       document.getElementById("logoutBtn").addEventListener("click", async () => {
         await Clerk.signOut();
-        window.location.href = "dashboard.html";
+        window.location.href = "index.html";
       });
 
       // View Profile button -> navigate to profile page
