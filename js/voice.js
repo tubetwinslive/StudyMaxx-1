@@ -1,5 +1,13 @@
+const urlParams = new URLSearchParams(window.location.search);
 
-// StudyMaxx Voice Mode (Complete)
+// Prevent "default" chat confusion (voice must be opened from a chat)
+const chatIdRaw = urlParams.get("chatId");
+if (!chatIdRaw) {
+    alert("Open Voice Mode from a chat.");
+    window.location.href = "chat.html";
+}
+const chatId = chatIdRaw.trim();
+console.log("Voice Mode chatId:", chatId);
 
 // RAILWAY URL
 const API_BASE = "https://studymaxx-backend-production.up.railway.app";
@@ -24,6 +32,7 @@ const voiceStatus = document.getElementById("voiceStatus");
 const backBtn = document.getElementById("backBtn");
 const startBtn = document.getElementById("startBtn");
 const stopBtn = document.getElementById("stopBtn");
+const langBtn = document.getElementById("langBtn");
 
 const muteBtn = document.getElementById("muteBtn");
 const muteLabel = document.getElementById("muteLabel");
@@ -32,6 +41,7 @@ const muteLabel = document.getElementById("muteLabel");
 let isMuted = false;
 let isBusy = false; // prevents double loops
 let currentAudio = null;
+let recogLang = "en-US"; // default language for recognition
 
 // ----- Audio unlock -----
 let audioUnlocked = false;
@@ -51,11 +61,10 @@ async function unlockAudio() {
     }
 }
 
-
 async function ensureMicPermission() {
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach(t => t.stop());
+        stream.getTracks().forEach((t) => t.stop());
         return true;
     } catch (err) {
         console.error("getUserMedia blocked:", err);
@@ -64,19 +73,40 @@ async function ensureMicPermission() {
     }
 }
 
-
 // ----- Orb helpers -----
 function setOrbSpeaking(on) {
     voiceOrb.classList.toggle("speaking", !!on);
 }
 
 function setStatus(text) {
-    voiceStatus.textContent = text;
+    voiceStatus.style.opacity = "0";
+    voiceStatus.style.transform = "scale(0.95)";
+
+    setTimeout(() => {
+        voiceStatus.textContent = text;
+        voiceStatus.style.opacity = "0.9";
+        voiceStatus.style.transform = "scale(1)";
+    }, 100);
+}
+
+// ----- Sinhala detection for TTS routing -----
+function textContainsSinhala(text = "") {
+    return /[\u0D80-\u0DFF]/.test(String(text || ""));
 }
 
 // ----- Speech Recognition -----
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
+
+function applyRecognitionLang() {
+    if (recognition) recognition.lang = recogLang;
+
+    if (langBtn) {
+        const isSi = recogLang.toLowerCase().startsWith("si");
+        langBtn.textContent = isSi ? "සිංහල" : "EN";
+        langBtn.setAttribute("aria-pressed", isSi ? "true" : "false");
+    }
+}
 
 function initRecognition() {
     if (!SpeechRecognition) {
@@ -87,37 +117,34 @@ function initRecognition() {
     const r = new SpeechRecognition();
     r.continuous = false;
     r.interimResults = false;
-
-
-    r.lang = "en-US";
+    r.lang = recogLang;
 
     r.onstart = () => {
         setOrbSpeaking(true);
-        setStatus("Listening…");
+        setStatus("🎤 Listening… speak now");
     };
 
     r.onerror = (e) => {
         console.error("SpeechRecognition error:", e);
 
         const code = e.error || "unknown";
-        // show the error code in UI
-        setStatus(`Voice error: ${code}. Press Start and speak immediately.`);
+        setStatus(`❌ Voice error: ${code}. Press Start and speak immediately.`);
 
         if (code === "no-speech") {
-            setStatus("No speech detected. Press Start and speak immediately (louder).");
+            setStatus("🔇 No speech detected. Press Start and speak clearly (louder).");
         }
         if (code === "not-allowed" || code === "service-not-allowed") {
-            setStatus("Mic blocked. Click the lock icon → Microphone: Allow → reload.");
+            setStatus("🔒 Mic blocked. Click the lock icon → Microphone: Allow → reload.");
         }
         if (code === "network") {
-            setStatus("Speech service network error. Disable VPN/adblock and try again.");
+            setStatus("🌐 Speech service network error. Disable VPN/adblock and try again.");
         }
 
         setOrbSpeaking(false);
         isBusy = false;
+        startBtn.disabled = false;
+        startBtn.style.opacity = "1";
     };
-
-
 
     r.onend = () => {
         setOrbSpeaking(false);
@@ -128,43 +155,63 @@ function initRecognition() {
             const userText = event.results?.[0]?.[0]?.transcript?.trim();
             if (!userText) {
                 isBusy = false;
-                setStatus("Didn’t catch that. Press Start to try again.");
+                startBtn.disabled = false;
+                startBtn.style.opacity = "1";
+                setStatus("❌ No speech detected. Press Start and speak clearly.");
                 return;
             }
 
-            setStatus(`You: "${userText}"`);
+            setStatus(`👤 You: "${userText}"`);
             setOrbSpeaking(true);
-            setStatus("Thinking…");
 
-            const aiText = await sendToChat(userText);
+            setTimeout(async () => {
+                try {
+                    setStatus("🤔 Thinking…");
 
-            if (!aiText) {
-                isBusy = false;
-                setOrbSpeaking(false);
-                setStatus("No response. Press Start to try again.");
-                return;
-            }
+                    const aiText = await sendToChat(userText);
 
-            if (isMuted) {
-                // If muted, just show text and stop loop.
-                isBusy = false;
-                setOrbSpeaking(false);
-                setStatus(`AI (muted): ${aiText}`);
-                return;
-            }
+                    if (!aiText) {
+                        isBusy = false;
+                        setOrbSpeaking(false);
+                        setStatus("❌ No response received. Press Start to try again.");
+                        startBtn.disabled = false;
+                        startBtn.style.opacity = "1";
+                        return;
+                    }
 
-            setStatus("Speaking…");
-            await speakWithBestAvailableTTS(aiText);
+                    if (isMuted) {
+                        isBusy = false;
+                        setOrbSpeaking(false);
+                        setStatus(`🔇 AI (text only): ${aiText}`);
+                        startBtn.disabled = false;
+                        startBtn.style.opacity = "1";
+                        return;
+                    }
 
-            // loop again
-            isBusy = false;
-            setStatus("Tap Start to speak again");
-            setOrbSpeaking(false);
+                    setStatus("🔊 Speaking…");
+                    await speakWithBestAvailableTTS(aiText);
+
+                    isBusy = false;
+                    startBtn.disabled = false;
+                    startBtn.style.opacity = "1";
+                    setStatus("✨ Ready! Tap Start to speak again");
+                    setOrbSpeaking(false);
+                } catch (err) {
+                    console.error(err);
+                    isBusy = false;
+                    startBtn.disabled = false;
+                    startBtn.style.opacity = "1";
+                    setOrbSpeaking(false);
+                    setStatus("⚠️ Something went wrong. Press Start to try again.");
+                }
+            }, 200);
         } catch (err) {
             console.error(err);
             isBusy = false;
+            startBtn.disabled = false;
+            startBtn.style.opacity = "1";
             setOrbSpeaking(false);
-            setStatus("Something went wrong. Press Start to try again.");
+            setStatus("⚠️ Something went wrong. Press Start to try again.");
         }
     };
 
@@ -184,12 +231,14 @@ async function sendToChat(userText) {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}` //
+            Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ message: userText })
+        body: JSON.stringify({
+            message: userText,
+            chatId, // links voice to same chat + uploaded materials
+        }),
     });
 
-    // Helpful debug if backend fails
     if (!res.ok) {
         const text = await res.text().catch(() => "");
         console.error("Chat failed:", res.status, text);
@@ -197,71 +246,104 @@ async function sendToChat(userText) {
     }
 
     const data = await res.json();
-
     return (data.response || "").trim();
 }
 
-// ----- Backend: TTS  -----
+// ----- Chunking (makes voice sound better) -----
+function splitIntoChunks(text, maxLen = 280) {
+    const s = String(text || "").replace(/\s+/g, " ").trim();
+    if (s.length <= maxLen) return [s];
+
+    const sentences = s.split(/(?<=[.!?])\s+/);
+    const chunks = [];
+    let cur = "";
+
+    for (const sent of sentences) {
+        const next = (cur ? cur + " " : "") + sent;
+        if (next.length <= maxLen) {
+            cur = next;
+        } else {
+            if (cur) chunks.push(cur);
+            cur = sent;
+        }
+    }
+    if (cur) chunks.push(cur);
+
+    return chunks;
+}
+
+// ----- Backend: OpenAI TTS -----
 async function speakViaOpenAITTS(text) {
     const token = await window.Clerk.session.getToken();
 
-    const res = await fetch(`${API_BASE}/api/tts`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
-        },
-        body: JSON.stringify({ text })
-    });
+    const chunks = splitIntoChunks(text, 280);
 
+    for (const chunk of chunks) {
+        const res = await fetch(`${API_BASE}/api/tts`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ text: chunk }),
+        });
 
-    if (!res.ok) {
-        const t = await res.text().catch(() => "");
-        console.error("TTS failed:", res.status, t);
-        throw new Error(`TTS failed: ${res.status}`);
+        if (!res.ok) {
+            const t = await res.text().catch(() => "");
+            console.error("TTS failed:", res.status, t);
+            throw new Error(`TTS failed: ${res.status}`);
+        }
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+        }
+
+        currentAudio = new Audio(url);
+
+        await new Promise((resolve, reject) => {
+            currentAudio.onended = resolve;
+            currentAudio.onerror = reject;
+            currentAudio.play().catch(reject);
+        });
     }
-
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-
-    // stop any previous audio
-    if (currentAudio) {
-        currentAudio.pause();
-        currentAudio = null;
-    }
-
-    currentAudio = new Audio(url);
-
-    return new Promise((resolve, reject) => {
-        currentAudio.onended = () => resolve();
-        currentAudio.onerror = (e) => reject(e);
-        currentAudio.play().catch(reject);
-    });
 }
 
-// ----- Browser TTS fallback -----
+// ----- Browser TTS fallback (English only recommended) -----
 function speakViaBrowserTTS(text) {
     return new Promise((resolve) => {
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = "en-US"; // change to "si-LK" if you want
+        u.lang = "en-US";
         u.rate = 1;
         u.pitch = 1;
-
-        u.onend = () => resolve();
-        u.onerror = () => resolve();
+        u.onend = resolve;
+        u.onerror = resolve;
         speechSynthesis.speak(u);
     });
 }
 
-// Try OpenAI TTS first; if endpoint not there or fails, fallback to browser TTS
+// Try OpenAI TTS first; if fails: English can fallback, Sinhala should NOT fallback
 async function speakWithBestAvailableTTS(text) {
     setOrbSpeaking(true);
+
+    const isSi = textContainsSinhala(text);
 
     try {
         await speakViaOpenAITTS(text);
     } catch (e) {
-        console.warn("OpenAI TTS not available, using browser TTS.", e);
+        console.warn("OpenAI TTS failed.", e);
+
+        if (isSi) {
+            // Sinhala browser voices are usually bad -> don't fallback
+            setStatus("❌ Sinhala voice failed (OpenAI TTS). Try again.");
+            throw e;
+        }
+
+        setStatus("⚠️ OpenAI TTS failed — using browser voice");
         await speakViaBrowserTTS(text);
     } finally {
         setOrbSpeaking(false);
@@ -285,12 +367,14 @@ function stopEverything() {
 
     setOrbSpeaking(false);
     isBusy = false;
-    setStatus("Stopped. Tap Start to begin.");
+    startBtn.disabled = false;
+    startBtn.style.opacity = "1";
+    setStatus("⏹️ Stopped. Tap Start to begin.");
 }
 
 backBtn.addEventListener("click", () => {
     stopEverything();
-    window.location.href = "chat.html";
+    window.location.href = `chat.html?chatId=${encodeURIComponent(chatId)}`;
 });
 
 stopBtn.addEventListener("click", () => {
@@ -300,14 +384,21 @@ stopBtn.addEventListener("click", () => {
 muteBtn.addEventListener("click", () => {
     isMuted = !isMuted;
     muteBtn.classList.toggle("muted", isMuted);
-    muteLabel.textContent = isMuted ? "Muted" : "Mute";
+    muteBtn.setAttribute("aria-pressed", isMuted.toString());
+    muteLabel.textContent = isMuted ? "Unmute" : "Mute";
 
     if (isMuted) {
-        // stop audio immediately if muting
-        stopEverything();
-        setStatus("Muted. Tap Start (text only) or unmute to hear AI.");
+        try {
+            speechSynthesis.cancel();
+        } catch (_) {}
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+        }
+        setOrbSpeaking(false);
+        setStatus("🔇 Muted. AI responses will be text-only.");
     } else {
-        setStatus("Unmuted. Tap Start to begin.");
+        setStatus("🔊 Unmuted. Tap Start to begin.");
     }
 });
 
@@ -315,6 +406,7 @@ startBtn.addEventListener("click", async () => {
     if (isBusy) return;
 
     if (!recognition) recognition = initRecognition();
+    applyRecognitionLang();
     if (!recognition) return;
 
     const ok = await ensureMicPermission();
@@ -329,7 +421,9 @@ startBtn.addEventListener("click", async () => {
     speechSynthesis.cancel();
 
     isBusy = true;
-    setStatus("Listening… speak now");
+    startBtn.disabled = true;
+    startBtn.style.opacity = "0.6";
+    setStatus("🎤 Listening… speak now");
 
     setTimeout(() => {
         try {
@@ -337,15 +431,38 @@ startBtn.addEventListener("click", async () => {
         } catch (err) {
             console.error("recognition.start failed:", err);
             isBusy = false;
-            setStatus("Couldn’t start mic. Check permissions, then press Start.");
+            startBtn.disabled = false;
+            startBtn.style.opacity = "1";
+            setStatus("❌ Couldn't start mic. Check permissions, then press Start.");
         }
     }, 300);
 });
 
-
+langBtn?.addEventListener("click", () => {
+    recogLang = recogLang.toLowerCase().startsWith("si") ? "en-US" : "si-LK";
+    applyRecognitionLang();
+    setStatus(
+        `🌐 Language: ${recogLang.toLowerCase().startsWith("si") ? "Sinhala" : "English"}`
+    );
+});
 
 // Keyboard shortcuts
 document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") backBtn.click();
     if (e.key.toLowerCase() === "s") stopBtn.click();
+});
+
+// Loading screen
+window.addEventListener("load", function () {
+    const loading = document.getElementById("loadingScreen");
+    const content = document.getElementById("appContent");
+
+    setTimeout(() => {
+        loading.style.opacity = "0";
+
+        setTimeout(() => {
+            loading.style.display = "none";
+            content.style.display = "block";
+        }, 300);
+    }, 500);
 });

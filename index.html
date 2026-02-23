@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StudyMaxx - AI Study Companion</title>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+
 
     <link rel="stylesheet" href="css/global.css" />
     <link rel="stylesheet" href="css/home.css" />
@@ -47,7 +49,7 @@
             </nav>
 
             <div class="header-actions">
-                <button class="cta-btn" href="#join-us">Get Started</button>
+                <button class="cta-btn" id="getStartedBtn" onclick="document.getElementById('join-us').scrollIntoView({behavior:'smooth'})">Get Started</button>
 
                 <button
                         id="theme-toggle"
@@ -110,7 +112,7 @@
             </p>
 
             <div class="hero-buttons">
-                <button class="btn btn-primary">Start Learning</button>
+                <button class="btn btn-primary" href="#features">Start Learning</button>
             </div>
         </div>
     </div>
@@ -125,24 +127,17 @@
             </h2>
 
             <p class="section-description-mission">
-                At StudyMaxx, our mission is to empower Sri Lankan university
-                students through a unified, intelligent study environment designed
-                to reduce academic stress and improve performance. We act as a smart
-                learning partner by combining AI-powered tutoring, personalized
-                organization tools, and focused study support into a single platform
-                that helps students manage lectures, assignments, and exam
-                preparation more effectively.
+                At StudyMaxx, our mission is to empower Sri Lankan university students with an intelligent,
+                all-in-one study platform that reduces academic stress and improves performance.
+                By combining AI-powered tutoring, personalized organization tools, and focused study support,
+                we help students manage lectures, assignments, and exams more effectively.
             </p>
 
             <br />
 
             <p class="section-description-mission">
-                We are committed to making university education more accessible and
-                inclusive through bilingual support in English and Sinhala. By
-                removing language barriers and hidden learning gaps, StudyMaxx
-                allows students to understand complex concepts in the language they
-                are most comfortable with, enabling confident learning and helping
-                every student reach their full academic potential.
+                We are committed to making university education more accessible through bilingual support in English and Sinhala,
+                breaking language barriers and enabling every student to learn confidently and reach their full potential.
             </p>
         </div>
 
@@ -494,20 +489,35 @@
     ReactDOM.createRoot(document.getElementById("back-to-top-root")).render(
         <BackToTop />
     );
+
+    // Custom cursor logic
+    const dot = document.getElementById("cursor-dot");
+    const outline = document.getElementById("cursor-outline");
+
+    window.addEventListener("mousemove", (e) => {
+        const posX = e.clientX;
+        const posY = e.clientY;
+
+        // Move the solid dot instantly
+        dot.style.left = `${posX}px`;
+        dot.style.top = `${posY}px`;
+
+        // Move the outline (CSS transition handles the smooth follow)
+        outline.style.left = `${posX}px`;
+        outline.style.top = `${posY}px`;
+    });
 </script>
 
-<!--  FIXED Clerk wiring -->
 <script>
     window.addEventListener("load", async () => {
         try {
             await Clerk.load();
             console.log("✅ Clerk loaded");
 
-            const loginBtn = document.getElementById("loginBtn");
-            const signupBtn = document.getElementById("signupBtn");
+            // const loginBtn = document.getElementById("loginBtn");
+            // const signupBtn = document.getElementById("signupBtn");
 
             // If user already logged in -> redirect them to dashboard
-            // (THIS FIXES YOUR ERROR)
             if (Clerk.user) {
                 console.log("✅ User already signed in");
                 window.location.href = "dashboard.html";
@@ -517,17 +527,11 @@
 
             // If NOT logged in -> open modals
             loginBtn.onclick = () => {
-                Clerk.openSignIn({
-                    afterSignInUrl: "dashboard.html",
-                    afterSignUpUrl: "dashboard.html",
-                });
+                window.location.href="login.html?mode=signin";
             };
 
             signupBtn.onclick = () => {
-                Clerk.openSignUp({
-                    afterSignInUrl: "dashboard.html",
-                    afterSignUpUrl: "dashboard.html",
-                });
+                window.location.href="login.html?mode=signup";
             };
         } catch (err) {
             console.error("❌ Clerk failed:", err);
@@ -561,7 +565,7 @@
 
             <div class="footer-section">
                 <h4>Contact</h4>
-                <p>Email: support@studymaxx.com</p>
+                <p>Email: studymaxxxing@gmail.com</p>
                 <p>Address: Colombo, Sri Lanka</p>
             </div>
         </div>

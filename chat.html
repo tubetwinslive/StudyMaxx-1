@@ -4,20 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StudyMaxx AI Chat</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
 
 
   <link rel="stylesheet" href="css/global.css" />
   <link rel="stylesheet" href="css/chat.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single:wght@100..900&family=Chelsea+Market&family=Zen+Dots&display=swap" rel="stylesheet"/>
 
   <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
   <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
   <script src="https://unpkg.com/dompurify@3.0.8/dist/purify.min.js"></script>
-
 </head>
 
 <body data-theme="dark">
+
+<!-- Loading Screen -->
+<div id="loadingScreen" class="loading-screen">
+  <h2>StudyMaxx</h2>
+  <div class="spinner"></div>
+</div>
+
 <div class="cursor-dot" id="cursor-dot"></div>
 <div class="cursor-outline" id="cursor-outline"></div>
 
@@ -29,18 +40,6 @@
         data-clerk-publishable-key="pk_test_YW1hemVkLWJhcm5hY2xlLTEzLmNsZXJrLmFjY291bnRzLmRldiQ"
         src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
 ></script>
-
-<script>
-  window.addEventListener("load", async () => {
-    await Clerk.load();
-
-    // If not logged in, block this page
-    if (!Clerk.user) {
-      alert("Please sign in first");
-      window.location.href = "index.html";
-    }
-  });
-</script>
 
 <script type="text/babel">
   const { useState, useEffect, useRef } = React;
@@ -78,11 +77,24 @@
           </button>
   );
 
-  const Sidebar = ({ isOpen, historyItems, onNewChat }) => (
+  function makeChatId() {
+    // modern browsers
+    if (crypto && crypto.randomUUID) return crypto.randomUUID();
+    // fallback
+    return "chat_" + Math.random().toString(16).slice(2) + "_" + Date.now();
+  }
+
+  async function getClerkTokenOrThrow() {
+    if (window.Clerk && !window.Clerk.loaded) await window.Clerk.load();
+    if (!window.Clerk?.session) throw new Error("Not signed in");
+    return await window.Clerk.session.getToken();
+  }
+
+  const Sidebar = ({ isOpen, chats, activeChatId, onNewChat, onSelectChat, onDeleteChat }) => (
           <aside className={`sidebar ${isOpen ? "open" : "closed"}`}>
             <div className="sidebar-header">
-              <a href="index.html" className="sidebar-logo-img">
-                <img src="images/StudyMaxx%20Logo%20Black.png" alt="StudyMaxx Logo" />
+              <a href="dashboard.html" className="sidebar-logo-img">
+                <img src="images/StudyMaxx_Logo.png" alt="StudyMaxx Logo" />
               </a>
             </div>
 
@@ -91,16 +103,59 @@
             </button>
 
             <div className="history-list">
-              <div className="history-label">Recent</div>
-              {historyItems.map((item, index) => (
-                      <div key={index} className="history-item" title={item}>
-                        {item}
-                      </div>
-              ))}
+              <div className="history-label">Chats</div>
 
-              <div className="history-label" style={{ marginTop: "20px" }}>Previous 7 Days</div>
-              <div className="history-item" title="Calculus II Exam Prep">Calculus II Exam Prep</div>
-              <div className="history-item" title="Physics Lab Report">Physics Lab Report</div>
+              {(!chats || chats.length === 0) && (
+                      <div className="history-item" style={{ opacity: 0.7 }}>
+                        No chat history yet
+                      </div>
+              )}
+
+              {(chats || []).map((c) => {
+                const title = c.title || "New chat";
+                const preview = c.lastMessagePreview || "";
+                const isActive = c.chatId === activeChatId;
+
+                return (
+                        <div
+                                key={c.chatId}
+                                className={`history-item ${isActive ? "active" : ""}`}
+                                title={title}
+                                style={{
+                                  display: "flex",
+                                  gap: "10px",
+                                  alignItems: "center",
+                                  justifyContent: "space-between",
+                                }}
+                        >
+                          <div
+                                  onClick={() => onSelectChat(c.chatId)}
+                                  style={{ flex: 1, cursor: "pointer", overflow: "hidden" }}
+                          >
+                            <div style={{ fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                              {title}
+                            </div>
+                            {preview && (
+                                    <div style={{ opacity: 0.75, fontSize: "12px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                      {preview}
+                                    </div>
+                            )}
+                          </div>
+
+                          <button
+                                  onClick={() => onDeleteChat(c.chatId)}
+                                  title="Delete chat"
+                                  className="delete-chat-btn"
+                          >
+                            <img
+                                    src="images/icon_delete.png"
+                                    alt="Delete"
+                                    className="delete-icon-img"
+                            />
+                          </button>
+                        </div>
+                );
+              })}
             </div>
           </aside>
   );
@@ -112,17 +167,16 @@
   );
 
   const MessageBubble = ({ message }) => {
-  const isUser = message.sender === "user";
+    const isUser = message.sender === "user";
+    const isUpload = message?.meta?.type === "upload";
+    const uploadFiles = message?.meta?.files || [];
 
-  // Render Markdown ONLY for AI messages
+
+    // Render Markdown ONLY for AI messages
     const renderAiMarkdown = (text) => {
       const raw = String(text || "");
-
-      const markedLib = window.marked?.marked || window.marked; // supports both builds
-      if (!markedLib) {
-        // fallback: no crash
-        return DOMPurify.sanitize(raw);
-      }
+      const markedLib = window.marked?.marked || window.marked;
+      if (!markedLib) return DOMPurify.sanitize(raw);
 
       markedLib.setOptions({ gfm: true, breaks: true });
       const html = markedLib.parse(raw);
@@ -130,41 +184,60 @@
     };
 
     return (
-    <div className={`msg-row ${isUser ? "msg-row-user" : "msg-row-ai"}`}>
-      <div className="msg-inner">
-        {!isUser && (
-          <div className="message-avatar">
-            <img src="images/StudyMaxx%20Logo%20Short.png" alt="AI Avatar" />
-          </div>
-        )}
+            <div className={`msg-row ${isUser ? "msg-row-user" : "msg-row-ai"}`}>
+              <div className="msg-inner">
+                {!isUser && (
+                        <div className="message-avatar">
+                          <img src="images/studymaxx_icon.jpeg" alt="AI Avatar" />
+                        </div>
+                )}
 
-        <div className={`msg-body ${isUser ? "msg-bubble-user" : "msg-bubble-ai"} ${!isUser ? "markdown" : ""}`}>
-          {isUser ? (
-            message.text
-          ) : (
-            <div
-              className="markdown-content"
-              dangerouslySetInnerHTML={{ __html: renderAiMarkdown(message.text) }}
-            />
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
+                <div className={`msg-body ${isUser ? "msg-bubble-user" : "msg-bubble-ai"} ${!isUser ? "markdown" : ""}`}>
+                  {isUser ? (
+                          message.text
+                  ) : (
+                          <>
+                            <div
+                                    className="markdown-content"
+                                    dangerouslySetInnerHTML={{ __html: renderAiMarkdown(message.text) }}
+                            />
 
+                            {isUpload && uploadFiles.length > 0 && (
+                                    <div className="upload-chips">
+                                      {uploadFiles.map((name, idx) => (
+                                              <span key={idx} className="upload-chip" title={name}>
+          📄 {name}
+        </span>
+                                      ))}
+                                    </div>
+                            )}
+                          </>
+
+                  )}
+                </div>
+              </div>
+            </div>
+    );
+  };
 
   function MinimalChatApp({ userName }) {
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+
     const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 768);
 
-    const [chatHistory, setChatHistory] = useState([
-      "Database Schema Help",
-      "React Component Logic",
-      "Study Plan for Finals",
-    ]);
+    // DB chat list + current chatId
+    const [chatList, setChatList] = useState([]);
+    const [activeChatId, setActiveChatId] = useState(makeChatId());
+
+    //greeting logic
+    const greeting = (() => {
+      const hour = new Date().getHours(); // user's local time
+      if (hour < 12) return "Good Morning";
+      if (hour < 17) return "Good Afternoon";
+      return "Good Evening";
+    })();
 
     const messagesEndRef = useRef(null);
     const fileInputRef = useRef(null);
@@ -184,6 +257,109 @@
       scrollToBottom();
     }, [messages, isLoading]);
 
+    // ---------- LOAD CHATS ----------
+    async function loadChats(selectIfNone = true) {
+      try {
+        const token = await getClerkTokenOrThrow();
+        const r = await fetch(`${API_BASE}/api/chats`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data?.error || "Failed to load chats");
+
+        const chats = data.chats || [];
+        setChatList(chats);
+
+        // // auto-select most recent chat if have none loaded yet
+        // if (selectIfNone && chats.length > 0) {
+        //   // if current activeChatId doesn't exist in list AND current chat has no messages -> select first
+        //   const exists = chats.some((c) => c.chatId === activeChatId);
+        //   if (!exists && messages.length === 0) {
+        //     await openChat(chats[0].chatId);
+        //   }
+        // }
+      } catch (e) {
+        console.error("loadChats failed:", e);
+      }
+    }
+
+    // ---------- LOAD MESSAGES ----------
+    async function loadMessages(chatId) {
+      try {
+        const token = await getClerkTokenOrThrow();
+        const r = await fetch(`${API_BASE}/api/chats/${encodeURIComponent(chatId)}/messages`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data?.error || "Failed to load messages");
+
+        const msgs = (data.messages || []).map((m) => ({
+          sender: m.role === "assistant" ? "ai" : "user",
+          text: m.content || "",
+        }));
+
+        setMessages(msgs);
+      } catch (e) {
+        console.error("loadMessages failed:", e);
+        setMessages([{ sender: "ai", text: "Couldn’t load messages for this chat." }]);
+      }
+    }
+
+    async function openChat(chatId) {
+      setActiveChatId(chatId);
+      setMessages([]);
+      setInput("");
+      await loadMessages(chatId);
+    }
+
+    async function deleteChat(chatId) {
+      try {
+        const ok = confirm("Delete this chat? This can’t be undone.");
+        if (!ok) return;
+
+        const token = await getClerkTokenOrThrow();
+        const r = await fetch(`${API_BASE}/api/chats/${encodeURIComponent(chatId)}`, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data?.error || "Failed to delete chat");
+
+        // if deleted chat is active, start fresh
+        if (chatId === activeChatId) {
+          setActiveChatId(makeChatId());
+          setMessages([]);
+          setInput("");
+        }
+
+        await loadChats(false);
+      } catch (e) {
+        console.error("deleteChat failed:", e);
+        alert("Delete failed. Check console.");
+      }
+    }
+
+    // load chat list on mount
+    useEffect(() => {
+      loadChats(false);      // only load list, don’t open anything
+      handleNewChat();       // always start fresh when page opens
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+
     const handleAttachClick = () => fileInputRef.current?.click();
 
     const handleFilesSelected = async (e) => {
@@ -191,18 +367,15 @@
       if (files.length === 0) return;
 
       try {
-        if (window.Clerk && !window.Clerk.loaded) await window.Clerk.load();
-        if (!window.Clerk?.session) {
-          alert("Please sign in first");
-          return;
-        }
+        const token = await getClerkTokenOrThrow();
 
-        const token = await window.Clerk.session.getToken();
         const form = new FormData();
         files.slice(0, 5).forEach((f) => form.append("files", f));
 
-        console.log("Uploading files:", files.map(f => f.name));
+        // attach chatId so docs stay in this chat only
+        form.append("chatId", activeChatId);
 
+        console.log("Uploading files:", files.map((f) => f.name), "chatId:", activeChatId);
 
         const res = await fetch(`${API_BASE}/api/materials/upload`, {
           method: "POST",
@@ -215,16 +388,31 @@
         console.log("UPLOAD raw:", raw);
 
         if (!res.ok) {
-          alert(`Upload failed (${res.status}). Check console.`);
+          setMessages((prev) => [
+            ...prev,
+            { sender: "ai", text: `❌ Upload failed (${res.status}). Please try again.` }
+          ]);
           return;
         }
 
         const data = JSON.parse(raw || "{}");
-        const names = (data.uploaded || []).map((x) => x.fileName).join(", ");
-        alert(`Uploaded: ${names || "files"}. Now ask questions and AI will use them.`);
+        const filesUploaded = (data.uploaded || []).map((x) => x.fileName).filter(Boolean);
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            sender: "ai",
+            text: "Document uploaded...",
+            meta: { type: "upload", files: filesUploaded }
+          }
+        ]);
+
       } catch (err) {
         console.error("Upload error:", err);
-        alert("Upload error. Check console.");
+        setMessages((prev) => [
+          ...prev,
+          { sender: "ai", text: "❌ Upload error. Please try again." }
+        ]);
       } finally {
         e.target.value = "";
       }
@@ -238,14 +426,7 @@
       setIsLoading(true);
 
       try {
-        if (window.Clerk && !window.Clerk.loaded) await window.Clerk.load();
-        if (!window.Clerk?.session) {
-          setMessages((prev) => [...prev, { sender: "ai", text: "You are not signed in. Please sign in again." }]);
-          setIsLoading(false);
-          return;
-        }
-
-        const token = await window.Clerk.session.getToken();
+        const token = await getClerkTokenOrThrow();
 
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 60000);
@@ -258,7 +439,8 @@
               "Content-Type": "application/json",
               Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ message: text, clientTime: Date.now() }),
+            //send chatId so backend saves messages correctly + uses correct materials
+            body: JSON.stringify({ message: text, chatId: activeChatId, clientTime: Date.now() }),
             signal: controller.signal,
           });
 
@@ -266,7 +448,6 @@
           console.log("CHAT status:", res.status);
           console.log("CHAT raw:", raw);
 
-          // Try parse JSON if possible
           let data = {};
           try { data = JSON.parse(raw || "{}"); } catch {}
 
@@ -276,35 +457,44 @@
             return;
           }
 
-          // If backend returned health JSON or anything without "response", show raw
           const reply = data.response || data.error || raw || "No response";
           setMessages((prev) => [...prev, { sender: "ai", text: reply }]);
+
+          // refresh sidebar chats (title/preview)
+          loadChats(false);
         } finally {
           clearTimeout(timeout);
         }
       } catch (err) {
-      console.error("Chat send error:", err);
+        console.error("Chat send error:", err);
+        const msg =
+                err.name === "AbortError"
+                        ? "Request timed out. Please try again."
+                        : (err.message || "Request failed");
 
-      const msg =
-              err.name === "AbortError"
-                      ? "Request timed out. Please try again."
-                      : (err.message || "Request failed");
-
-      setMessages((prev) => [...prev, { sender: "ai", text: `Error: ${msg}` }]);
-    }
-  finally {
+        setMessages((prev) => [...prev, { sender: "ai", text: `Error: ${msg}` }]);
+      } finally {
         setIsLoading(false);
       }
     };
 
     const handleNewChat = () => {
+      setActiveChatId(makeChatId());
       setMessages([]);
       setInput("");
+      // Sidebar will show it after first message
     };
 
     return (
             <div className="app-shell">
-              <Sidebar isOpen={isSidebarOpen} historyItems={chatHistory} onNewChat={handleNewChat} />
+              <Sidebar
+                      isOpen={isSidebarOpen}
+                      chats={chatList}
+                      activeChatId={activeChatId}
+                      onNewChat={handleNewChat}
+                      onSelectChat={openChat}
+                      onDeleteChat={deleteChat}
+              />
 
               <main className="chat-page-wrapper">
                 <button
@@ -328,7 +518,7 @@
 
                 {messages.length === 0 && (
                         <div className="welcome-section">
-                          <h1 className="chat-greeting">Hello, {userName}!</h1>
+                          <h1 className="chat-greeting">{greeting}, {userName}!</h1>
                           <p className="welcome-subtitle">How can I help you study today?</p>
                         </div>
                 )}
@@ -341,7 +531,7 @@
                             <div className="msg-row msg-row-ai">
                               <div className="msg-inner">
                                 <div className="message-avatar">
-                                  <img src="images/StudyMaxx%20Logo.png" alt="AI Avatar" />
+                                  <img src="images/studymaxx_icon.jpeg" alt="AI Avatar" />
                                 </div>
                                 <div className="msg-body msg-bubble-ai">
                                   <LoadingDots />
@@ -349,8 +539,6 @@
                               </div>
                             </div>
                     )}
-
-
 
                     <div ref={messagesEndRef} />
                   </div>
@@ -396,9 +584,16 @@
                         {isLoading ? "..." : "↑"}
                       </button>
 
-                      <a href="voice.html" className="input-action-btn" title="Go to Voice Mode" style={{ textDecoration: "none" }}>
+                      <button
+                              type="button"
+                              className="input-action-btn"
+                              title="Go to Voice Mode"
+                              onClick={() =>
+                                      window.location.href = `voice.html?chatId=${encodeURIComponent(activeChatId)}`
+                              }
+                      >
                         <img src="images/icon_voice.png" alt="Voice Mode" className="voice-icon-img" />
-                      </a>
+                      </button>
                     </div>
                   </form>
 
@@ -406,17 +601,29 @@
                 </div>
               </main>
             </div>
+
     );
   }
 
-  ReactDOM.createRoot(document.getElementById("ai-chat-root")).render(
-          <MinimalChatApp userName="Friend" />
-  );
+  async function startApp() {
+    await Clerk.load();
+
+    if (!Clerk.user) {
+      alert("Please sign in first");
+      window.location.href = "index.html";
+      return;
+    }
+
+    const firstName = Clerk.user.firstName || "Friend";
+
+    ReactDOM.createRoot(document.getElementById("ai-chat-root")).render(
+            <MinimalChatApp userName={firstName} />
+    );
+  }
+
+  startApp();
 </script>
 
 <script src="js/chat.js"></script>
 </body>
 </html>
-
-
-
