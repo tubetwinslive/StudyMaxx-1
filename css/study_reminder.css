@@ -596,3 +596,138 @@ body.light-mode .smart-input {
         grid-template-columns: 1fr;
     }
 }
+
+@media (max-width: 1200px) {
+    .container {
+        padding: 4rem 1.5rem 1.5rem 1.5rem;
+    }
+    .month-title {
+        font-size: 3rem;
+    }
+    .calendar-grid {
+        gap: 10px;
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 900px) {
+    .cal-header {
+        padding: 2rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    .month-title {
+        font-size: 2.6rem;
+    }
+    .year-subtitle {
+        letter-spacing: 0.3em;
+    }
+    .nav-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        font-size: 1rem;
+    }
+    .calendar-day {
+        min-height: 90px;
+        padding: 8px;
+    }
+    .calendar-grid {
+        gap: 10px;
+        padding: 1.25rem;
+    }
+}
+
+@media (max-width: 700px) {
+    .calendar-grid {
+        gap: 8px;
+        padding: 1rem;
+        grid-auto-rows: 1fr;
+    }
+    .date-number {
+        font-size: 0.75rem;
+    }
+    .reminders-container {
+        max-height: 64px;
+        gap: 4px;
+    }
+    .reminder-chip {
+        padding: 6px 8px;
+        font-size: 0.7rem;
+    }
+    .smart-input-wrapper {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .smart-btn {
+        width: 100%;
+        text-align: center;
+    }
+    .stat-item {
+        padding: 1.25rem;
+    }
+    .stat-item .icon {
+        width: 48px;
+        height: 48px;
+        font-size: 2rem;
+    }
+    .back-btn,
+    .theme-toggle {
+        top: 1rem;
+        right: 1rem;
+        left: auto;
+    }
+    .back-btn {
+        left: 1rem;
+        right: auto;
+        padding: 0.6rem 1rem;
+        font-size: 0.75rem;
+    }
+    .theme-toggle {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 3.5rem 1rem 1rem 1rem;
+    }
+    .month-title {
+        font-size: 2rem;
+    }
+    .calendar-day {
+        min-height: 72px;
+        border-radius: 1rem;
+        padding: 6px;
+    }
+    .calendar-grid {
+        gap: 6px;
+        padding: 0.75rem;
+    }
+    .cal-header {
+        padding: 1.5rem;
+    }
+    .label {
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+    }
+    .nav-btn {
+        width: 38px;
+        height: 38px;
+    }
+    .time-row {
+        gap: 0.5rem;
+    }
+}
+
+@media (pointer: coarse) {
+    .calendar-day:hover {
+        transform: none;
+        box-shadow: none;
+    }
+    .glass-card:hover {
+        box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.4);
+    }
+}
