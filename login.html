@@ -7,11 +7,17 @@
     <link rel="icon" type="image/png" href="images/favicon.png" />
 
     <link rel="stylesheet" href="css/login.css" />
+    <link rel="stylesheet" href="css/global.css" />
+
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
             href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&display=swap"
+            rel="stylesheet"
+    />
+    <link
+            href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single:wght@100..900&family=Chelsea+Market&family=Zen+Dots&display=swap"
             rel="stylesheet"
     />
 
@@ -25,6 +31,8 @@
 </head>
 
 <body>
+<div class="cursor-dot" id="cursor-dot"></div>
+<div class="cursor-outline" id="cursor-outline"></div>
 <!-- Animated background glow -->
 <div class="bg-glow"></div>
 
@@ -90,6 +98,23 @@
         } catch (err) {
             console.error("❌ Clerk failed:", err);
         }
+    });
+
+    // Custom cursor logic
+    const dot = document.getElementById("cursor-dot");
+    const outline = document.getElementById("cursor-outline");
+
+    window.addEventListener("mousemove", (e) => {
+        const posX = e.clientX;
+        const posY = e.clientY;
+
+        // Move the solid dot instantly
+        dot.style.left = `${posX}px`;
+        dot.style.top = `${posY}px`;
+
+        // Move the outline (CSS transition handles the smooth follow)
+        outline.style.left = `${posX}px`;
+        outline.style.top = `${posY}px`;
     });
 </script>
 </body>
