@@ -16,23 +16,6 @@ const progressCircle = document.querySelector('.progress-ring-circle');
 const timerCircle = document.querySelector('.timer-circle');
 const sessionResetBtn = document.getElementById('session-reset');
 
-async function loadSessions() {
-    try {
-        const res = await fetch("http://studymaxx-backend-production.up.railway.app/api/sessions", {
-            method: "GET",
-            credentials: "include"
-        });
-
-        const data = await res.json();
-        sessions = data.sessions || 0;
-        sessionCount.textContent = sessions;
-
-    } catch (err) {
-        console.error("Failed to load sessions:", err);
-    }
-}
-
-loadSessions();
 
 // Timer State
 let totalSeconds = 25 * 60;
@@ -106,12 +89,11 @@ function startTimer() {
     pauseBtn.disabled = false;
 
     timerInterval = setInterval(() => {
-        remainingSeconds--;
+            remainingSeconds--;
+            updateDisplay();
+            updateProgress();
 
-        updateDisplay();
-        updateProgress();
-
-        if (remainingSeconds <= 0) {
+        if (remainingSeconds === 0) {
             clearInterval(timerInterval);
             completeTimer();
         }
@@ -145,9 +127,14 @@ async function completeTimer() {
 
     pauseTimer();
 
+    remainingSeconds = 0;
+    updateDisplay();
+    updateProgress();
+
     playNotificationSound(); // beep immediately
 
-    await incrementSessionInDB(); // increment after beep
+    sessions++; // increment after beep
+    sessionCount.textContent = sessions;
 
     if (Notification.permission === 'granted') {
         new Notification('Pomodoro Timer', {
@@ -204,138 +191,103 @@ startBtn.addEventListener('click', startTimer);
 pauseBtn.addEventListener('click', pauseTimer);
 resetBtn.addEventListener('click', resetTimer);
 sessionResetBtn.addEventListener('click', async () => {
-    try {
-        const res = await fetch("http://studymaxx-backend-production.up.railway.app/api/sessions/reset", {
-            method: "PUT",
-            credentials: "include"
-        });
-
-        const data = await res.json();
-        sessions = data.sessions;
-        sessionCount.textContent = sessions;
-
-    } catch (err) {
-        console.error("Failed to reset sessions:", err);
-    }
+    sessions = 0;
+    sessionCount.textContent = sessions;
 });
 
 // Preset Buttons
-presetBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-        // Remove active class from all buttons
-        presetBtns.forEach(b => b.classList.remove('active'));
-        // Add active class to clicked button
-        btn.classList.add('active');
-        
-        const minutes = parseInt(btn.dataset.minutes);
-        const label = btn.dataset.label;
-        setTimer(minutes, 0, label);
+    presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // Remove active class from all buttons
+            presetBtns.forEach(b => b.classList.remove('active'));
+            // Add active class to clicked button
+            btn.classList.add('active');
+
+            const minutes = parseInt(btn.dataset.minutes);
+            const label = btn.dataset.label;
+            setTimer(minutes, 0, label);
+        });
     });
-});
 
 // Custom Time Input
-setCustomBtn.addEventListener('click', () => {
-    const minutes = parseInt(customMinutesInput.value) || 0;
-    const seconds = parseInt(customSecondsInput.value) || 0;
-    
-    if (minutes === 0 && seconds === 0) {
-        alert('Please enter a valid time');
-        return;
-    }
-    
-    if (minutes > 120) {
-        alert('Maximum time is 120 minutes');
-        return;
-    }
-    
-    // Remove active class from preset buttons
-    presetBtns.forEach(b => b.classList.remove('active'));
-    
-    setTimer(minutes, seconds, 'Custom Timer');
-});
+    setCustomBtn.addEventListener('click', () => {
+        const minutes = parseInt(customMinutesInput.value) || 0;
+        const seconds = parseInt(customSecondsInput.value) || 0;
 
-// Allow Enter key to set custom time
-customMinutesInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') setCustomBtn.click();
-});
-
-customSecondsInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') setCustomBtn.click();
-});
-
-// Request notification permission
-if ('Notification' in window && Notification.permission === 'default') {
-    Notification.requestPermission();
-}
-
-// Keyboard shortcuts
-document.addEventListener('keydown', (e) => {
-    // Space to start/pause
-    if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
-        e.preventDefault();
-        if (isRunning) {
-            pauseTimer();
-        } else {
-            startTimer();
-        }
-    }
-    
-    // R to reset
-    if (e.code === 'KeyR' && e.target.tagName !== 'INPUT') {
-        e.preventDefault();
-        resetTimer();
-    }
-});
-
-// Theme toggle
-
-const body = document.body;
-const themeToggle = document.getElementById('theme-toggle');
-const savedTheme = localStorage.getItem('theme') || 'dark';
-body.setAttribute('data-theme', savedTheme);
-
-themeToggle.addEventListener('click', () => {
-    const currentTheme = body.getAttribute('data-theme');
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    body.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
-});
-
-window.addEventListener("load", function () {
-    const loading = document.getElementById("loadingScreen");
-    const content = document.getElementById("appContent");
-
-    // Small delay for smoother UX (optional)
-    setTimeout(() => {
-        loading.style.opacity = "0";
-
-        setTimeout(() => {
-            loading.style.display = "none";
-            content.style.display = "block";
-        }, 300);
-    }, 500);
-});
-
-async function incrementSessionInDB() {
-    try {
-        const res = await fetch("http://studymaxx-backend-production.up.railway.app/api/sessions/increment", {
-            method: "POST",
-            credentials: "include"
-        });
-
-        if (!res.ok) {
-            const text = await res.text();
-            console.error("Server error:", text);
+        if (minutes === 0 && seconds === 0) {
+            alert('Please enter a valid time');
             return;
         }
 
-        const data = await res.json();
-        sessions = data.sessions;
-        sessionCount.textContent = sessions;
+        if (minutes > 120) {
+            alert('Maximum time is 120 minutes');
+            return;
+        }
 
-        console.log("Session incremented:", sessions);
+        // Remove active class from preset buttons
+        presetBtns.forEach(b => b.classList.remove('active'));
 
-    } catch (err) {
-        console.error("Failed to increment session:", err);
+        setTimer(minutes, seconds, 'Custom Timer');
+    });
+
+// Allow Enter key to set custom time
+    customMinutesInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') setCustomBtn.click();
+    });
+
+    customSecondsInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') setCustomBtn.click();
+    });
+
+// Request notification permission
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
     }
-}
+
+// Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+        // Space to start/pause
+        if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+            e.preventDefault();
+            if (isRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        // R to reset
+        if (e.code === 'KeyR' && e.target.tagName !== 'INPUT') {
+            e.preventDefault();
+            resetTimer();
+        }
+    });
+
+// Theme toggle
+
+    const body = document.body;
+    const themeToggle = document.getElementById('theme-toggle');
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    body.setAttribute('data-theme', savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+        const currentTheme = body.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        body.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+    });
+
+    window.addEventListener("load", function () {
+        const loading = document.getElementById("loadingScreen");
+        const content = document.getElementById("appContent");
+
+        // Small delay for smoother UX (optional)
+        setTimeout(() => {
+            loading.style.opacity = "0";
+
+            setTimeout(() => {
+                loading.style.display = "none";
+                content.style.display = "block";
+            }, 300);
+        }, 500);
+    });
