@@ -84,7 +84,7 @@ async function apiFetch(path, options = {}) {
 
 async function loadSessionCount() {
     try {
-        const data = await apiFetch("/api/pomodoro/sessions", { method: "GET" });
+        const data = await apiFetch("/api/sessions", { method: "GET" });
         sessions = Number(data.sessions || 0);
         sessionCount.textContent = sessions;
     } catch (e) {
@@ -171,7 +171,7 @@ async function completeTimer() {
     playNotificationSound(); // beep immediately
 
     try {
-        const data = await apiFetch("/api/pomodoro/increment", { method: "POST" });
+        const data = await apiFetch("/api/sessions/increment", { method: "POST" });
         sessions = Number(data.sessions || (sessions + 1));
         sessionCount.textContent = sessions;
     } catch (e) {
@@ -237,7 +237,7 @@ pauseBtn.addEventListener('click', pauseTimer);
 resetBtn.addEventListener('click', resetTimer);
 sessionResetBtn.addEventListener("click", async () => {
     try {
-        const data = await apiFetch("/api/pomodoro/reset", { method: "POST" });
+        const data = await apiFetch("/api/sessions/reset", { method: "PUT" });
         sessions = Number(data.sessions || 0);
         sessionCount.textContent = sessions;
     } catch (e) {
