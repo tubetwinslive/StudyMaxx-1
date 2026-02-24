@@ -29,18 +29,30 @@ let sessions = 0;
 const circumference = 2 * Math.PI * 90; // radius = 90
 progressCircle.style.strokeDasharray = circumference;
 
+async function ensureClerkReady() {
+    if (!window.Clerk) throw new Error("Clerk not loaded");
+    if (!window.Clerk.loaded) await window.Clerk.load();
+    if (!window.Clerk.session) throw new Error("No active Clerk session");
+}
+
+async function getClerkToken() {
+    await ensureClerkReady();
+    return await window.Clerk.session.getToken();
+}
+
+
 // Initialize
 updateDisplay();
 updateProgress();
 
-(async () => {
+window.addEventListener("load", async () => {
     try {
         await ensureClerkReady();
         await loadSessionCount();
     } catch (e) {
         console.warn("Pomodoro init failed:", e);
     }
-})();
+});
 
 // Custom Cursor
 const cursorDot = document.querySelector('.cursor-dot');
@@ -68,16 +80,6 @@ if (cursorDot && cursorOutline) {
 // ---- API ----
 const API_BASE = "https://studymaxx-backend-production.up.railway.app"; // change if needed
 
-async function ensureClerkReady() {
-    if (!window.Clerk) throw new Error("Clerk not loaded");
-    if (!window.Clerk.loaded) await window.Clerk.load();
-    if (!window.Clerk.session) throw new Error("No active Clerk session");
-}
-
-async function getClerkToken() {
-    await ensureClerkReady();
-    return await window.Clerk.session.getToken();
-}
 
 async function apiFetch(path, options = {}) {
     const token = await getClerkToken();
