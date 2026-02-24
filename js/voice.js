@@ -312,6 +312,54 @@ async function speakViaOpenAITTS(text) {
     }
 }
 
+
+// ----- Record audio once (for reliable Sinhala detection) -----
+async function recordOnce(ms = 6000) {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const rec = new MediaRecorder(stream);
+    const chunks = [];
+
+    rec.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+
+    const done = new Promise((resolve) => {
+        rec.onstop = () => {
+            stream.getTracks().forEach((t) => t.stop());
+            resolve(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
+        };
+    });
+
+    rec.start();
+    await new Promise((r) => setTimeout(r, ms));
+    rec.stop();
+
+    return done;
+}
+
+async function transcribeViaBackend(audioBlob) {
+    if (!window.Clerk?.session) throw new Error("Not signed in");
+    const token = await window.Clerk.session.getToken();
+
+    const fd = new FormData();
+    fd.append("audio", audioBlob, "speech.webm");
+
+    const res = await fetch(`${API_BASE}/api/transcribe`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+    });
+
+    if (!res.ok) {
+        const t = await res.text().catch(() => "");
+        console.error("Transcribe failed:", res.status, t);
+        throw new Error(`Transcribe failed: ${res.status}`);
+    }
+
+    const data = await res.json();
+    return (data.text || "").trim();
+}
+
 // ----- Browser TTS fallback (English only recommended) -----
 function speakViaBrowserTTS(text) {
     return new Promise((resolve) => {
@@ -405,37 +453,57 @@ muteBtn.addEventListener("click", () => {
 startBtn.addEventListener("click", async () => {
     if (isBusy) return;
 
-    if (!recognition) recognition = initRecognition();
-    applyRecognitionLang();
-    if (!recognition) return;
-
     const ok = await ensureMicPermission();
     if (!ok) return;
 
     await unlockAudio();
 
+    // Stop any existing audio
     if (currentAudio) {
         currentAudio.pause();
         currentAudio = null;
     }
-    speechSynthesis.cancel();
+    try { speechSynthesis.cancel(); } catch (_) {}
 
     isBusy = true;
     startBtn.disabled = true;
     startBtn.style.opacity = "0.6";
+    setOrbSpeaking(true);
     setStatus("🎤 Listening… speak now");
 
-    setTimeout(() => {
-        try {
-            recognition.start();
-        } catch (err) {
-            console.error("recognition.start failed:", err);
-            isBusy = false;
-            startBtn.disabled = false;
-            startBtn.style.opacity = "1";
-            setStatus("❌ Couldn't start mic. Check permissions, then press Start.");
+    try {
+        // RECORD AUDIO (6 seconds)
+        const audioBlob = await recordOnce(6000);
+
+        setStatus("📝 Detecting language…");
+        const userText = await transcribeViaBackend(audioBlob);
+
+        if (!userText) {
+            throw new Error("No speech detected");
         }
-    }, 300);
+
+        setStatus(`👤 You: "${userText}"`);
+        setStatus("🤔 Thinking…");
+
+        const aiText = await sendToChat(userText);
+        if (!aiText) throw new Error("Empty AI response");
+
+        if (isMuted) {
+            setStatus(`🔇 AI (text only): ${aiText}`);
+        } else {
+            setStatus("🔊 Speaking…");
+            await speakWithBestAvailableTTS(aiText);
+            setStatus("✨ Ready! Tap Start to speak again");
+        }
+    } catch (err) {
+        console.error(err);
+        setStatus("❌ Couldn't detect speech clearly. Speak closer and try again.");
+    } finally {
+        isBusy = false;
+        startBtn.disabled = false;
+        startBtn.style.opacity = "1";
+        setOrbSpeaking(false);
+    }
 });
 
 langBtn?.addEventListener("click", () => {
