@@ -252,6 +252,16 @@
     color: var(--primary-purple);
 }
 
+#session-reset{
+    padding-top:-30px;
+    background: linear-gradient(135deg, var(--primary-purple), var(--purple-light));
+}
+
+#session-reset:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(147, 51, 234, 0.4);
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
     .timer-circle {
