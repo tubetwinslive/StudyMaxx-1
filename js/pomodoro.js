@@ -14,6 +14,7 @@ const setCustomBtn = document.getElementById('setCustomBtn');
 const sessionCount = document.getElementById('sessionCount');
 const progressCircle = document.querySelector('.progress-ring-circle');
 const timerCircle = document.querySelector('.timer-circle');
+const sessionResetBtn = document.getElementById('session-reset');
 
 // Timer State
 let totalSeconds = 25 * 60;
@@ -183,6 +184,10 @@ function setTimer(minutes, seconds = 0, label = 'Focus Time') {
 startBtn.addEventListener('click', startTimer);
 pauseBtn.addEventListener('click', pauseTimer);
 resetBtn.addEventListener('click', resetTimer);
+sessionResetBtn.addEventListener('click', ()=> {
+    sessions=0;
+    sessionCount.textContent = sessions;
+});
 
 // Preset Buttons
 presetBtns.forEach(btn => {
