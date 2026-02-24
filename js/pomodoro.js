@@ -16,6 +16,24 @@ const progressCircle = document.querySelector('.progress-ring-circle');
 const timerCircle = document.querySelector('.timer-circle');
 const sessionResetBtn = document.getElementById('session-reset');
 
+async function loadSessions() {
+    try {
+        const res = await fetch("http://studymaxx-backend-production.up.railway.app/api/sessions", {
+            method: "GET",
+            credentials: "include"
+        });
+
+        const data = await res.json();
+        sessions = data.sessions || 0;
+        sessionCount.textContent = sessions;
+
+    } catch (err) {
+        console.error("Failed to load sessions:", err);
+    }
+}
+
+loadSessions();
+
 // Timer State
 let totalSeconds = 25 * 60;
 let initialSeconds = 25 * 60;
@@ -81,18 +99,20 @@ function updateProgress() {
 // Start Timer
 function startTimer() {
     if (isRunning) return;
-    
+
     isRunning = true;
     timerCircle.classList.add('running');
     startBtn.disabled = true;
     pauseBtn.disabled = false;
-    
+
     timerInterval = setInterval(() => {
         remainingSeconds--;
+
         updateDisplay();
         updateProgress();
-        
+
         if (remainingSeconds <= 0) {
+            clearInterval(timerInterval);
             completeTimer();
         }
     }, 1000);
@@ -120,23 +140,22 @@ function resetTimer() {
 }
 
 // Complete Timer
-function completeTimer() {
+async function completeTimer() {
+    console.log("Timer completed");
+
     pauseTimer();
-    sessions++;
-    sessionCount.textContent = sessions;
-    
-    // Play notification sound
-    playNotificationSound();
-    
-    // Show notification
+
+    playNotificationSound(); // beep immediately
+
+    await incrementSessionInDB(); // increment after beep
+
     if (Notification.permission === 'granted') {
         new Notification('Pomodoro Timer', {
-            body: 'Time is up! Take a break.',
+            body: 'Time is up!',
             icon: '🍅'
         });
     }
-    
-    // Reset for next session
+
     remainingSeconds = initialSeconds;
     updateDisplay();
     updateProgress();
@@ -184,9 +203,20 @@ function setTimer(minutes, seconds = 0, label = 'Focus Time') {
 startBtn.addEventListener('click', startTimer);
 pauseBtn.addEventListener('click', pauseTimer);
 resetBtn.addEventListener('click', resetTimer);
-sessionResetBtn.addEventListener('click', ()=> {
-    sessions=0;
-    sessionCount.textContent = sessions;
+sessionResetBtn.addEventListener('click', async () => {
+    try {
+        const res = await fetch("http://studymaxx-backend-production.up.railway.app/api/sessions/reset", {
+            method: "PUT",
+            credentials: "include"
+        });
+
+        const data = await res.json();
+        sessions = data.sessions;
+        sessionCount.textContent = sessions;
+
+    } catch (err) {
+        console.error("Failed to reset sessions:", err);
+    }
 });
 
 // Preset Buttons
@@ -285,3 +315,27 @@ window.addEventListener("load", function () {
         }, 300);
     }, 500);
 });
+
+async function incrementSessionInDB() {
+    try {
+        const res = await fetch("http://studymaxx-backend-production.up.railway.app/api/sessions/increment", {
+            method: "POST",
+            credentials: "include"
+        });
+
+        if (!res.ok) {
+            const text = await res.text();
+            console.error("Server error:", text);
+            return;
+        }
+
+        const data = await res.json();
+        sessions = data.sessions;
+        sessionCount.textContent = sessions;
+
+        console.log("Session incremented:", sessions);
+
+    } catch (err) {
+        console.error("Failed to increment session:", err);
+    }
+}
