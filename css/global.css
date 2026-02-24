@@ -77,7 +77,7 @@ body {
     transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease;
 }
 
-[data-theme="light"] .cursor-dot {
+/*[data-theme="light"] .cursor-dot {
     width: 8px;
     height: 8px;
     background-color: var(--hero-purple-color);
@@ -88,6 +88,18 @@ body {
     height: 40px;
     border: 2px solid var(--hero-purple-color);
     transition: left 0.1s ease-out, top 0.1s ease-out, width 0.2s, height 0.2s;
+}*/
+
+/* Disable custom cursor on touch devices */
+@media (hover: none) and (pointer: coarse) {
+    .cursor-dot,
+    .cursor-outline {
+        display: none !important;
+    }
+
+    * {
+        cursor: auto !important;
+    }
 }
 
 /* ===== Loading Screen ===== */
