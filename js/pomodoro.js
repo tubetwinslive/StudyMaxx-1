@@ -32,6 +32,7 @@ progressCircle.style.strokeDasharray = circumference;
 // Initialize
 updateDisplay();
 updateProgress();
+loadSessionCount();
 
 // Custom Cursor
 const cursorDot = document.querySelector('.cursor-dot');
@@ -54,6 +55,42 @@ if (cursorDot && cursorOutline) {
         cursorDot.style.opacity = '0';
         cursorOutline.style.opacity = '0';
     });
+}
+
+// ---- API ----
+const API_BASE = "https://studymaxx-backend-production.up.railway.app"; // change if needed
+
+async function getClerkToken() {
+    if (!window.Clerk || !window.Clerk.session) throw new Error("Clerk not loaded");
+    return await window.Clerk.session.getToken();
+}
+
+async function apiFetch(path, options = {}) {
+    const token = await getClerkToken();
+    const res = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {}),
+            "Authorization": `Bearer ${token}`,
+        },
+    });
+    if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(`API ${res.status}: ${txt}`);
+    }
+    return res.json();
+}
+
+async function loadSessionCount() {
+    try {
+        const data = await apiFetch("/api/pomodoro/sessions", { method: "GET" });
+        sessions = Number(data.sessions || 0);
+        sessionCount.textContent = sessions;
+    } catch (e) {
+        console.warn("Failed to load pomodoro sessions:", e);
+        // keep local sessions=0, UI stays 0
+    }
 }
 
 // Format time with leading zeros
@@ -133,8 +170,16 @@ async function completeTimer() {
 
     playNotificationSound(); // beep immediately
 
-    sessions++; // increment after beep
-    sessionCount.textContent = sessions;
+    try {
+        const data = await apiFetch("/api/pomodoro/increment", { method: "POST" });
+        sessions = Number(data.sessions || (sessions + 1));
+        sessionCount.textContent = sessions;
+    } catch (e) {
+        // fallback if API fails
+        sessions++;
+        sessionCount.textContent = sessions;
+        console.warn("Failed to increment session in DB, used local fallback:", e);
+    }
 
     if (Notification.permission === 'granted') {
         new Notification('Pomodoro Timer', {
@@ -190,9 +235,16 @@ function setTimer(minutes, seconds = 0, label = 'Focus Time') {
 startBtn.addEventListener('click', startTimer);
 pauseBtn.addEventListener('click', pauseTimer);
 resetBtn.addEventListener('click', resetTimer);
-sessionResetBtn.addEventListener('click', async () => {
-    sessions = 0;
-    sessionCount.textContent = sessions;
+sessionResetBtn.addEventListener("click", async () => {
+    try {
+        const data = await apiFetch("/api/pomodoro/reset", { method: "POST" });
+        sessions = Number(data.sessions || 0);
+        sessionCount.textContent = sessions;
+    } catch (e) {
+        sessions = 0;
+        sessionCount.textContent = sessions;
+        console.warn("Failed to reset DB sessions, used local fallback:", e);
+    }
 });
 
 // Preset Buttons
