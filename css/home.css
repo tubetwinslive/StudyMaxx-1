@@ -677,30 +677,41 @@
   align-items: center;
 }
 
-.avatar {
-  width: 55px;
-  height: 55px;
+/* --- Review Avatar (Image + Fallback) --- */
+.avatar{
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1rem;
-  color: white;
-  border: 2px solid var(--primary-purple);
+  overflow: hidden;
   flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255,255,255,0.06);
+  border: 2px solid rgba(147, 51, 234, 0.35);
+  box-shadow: 0 0 14px rgba(147, 51, 234, 0.15);
 }
 
-.avatar-1 {
-  background: linear-gradient(135deg, #9333ea, #a855f7);
+.avatar img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.avatar-2 {
-  background: linear-gradient(135deg, #a855f7, #c084fc);
+/* fallback initials (if image fails) */
+.avatar.avatar-fallback::after{
+  content: attr(data-initials);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: rgba(255,255,255,0.92);
 }
 
-.avatar-3 {
-  background: linear-gradient(135deg, #c084fc, #9333ea);
+/* mobile sizing */
+@media (max-width: 600px){
+  .avatar{
+    width: 46px;
+    height: 46px;
+  }
 }
 
 .review-header h4 {
