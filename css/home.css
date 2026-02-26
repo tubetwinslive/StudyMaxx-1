@@ -753,146 +753,57 @@
   transform: scale(1.2);
 }
 
-/* Team Section */
-.team {
-  padding: 100px 0;
-  background-color: var(--dark-bg);
-  opacity: 0;
-  transform: translateY(50px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+/* --- Reviews carousel--- */
+.testimonial-carousel {
+  touch-action: pan-y; /* allow vertical scroll, JS handles horizontal drag */
+  will-change: transform;
+  user-select: none;
 }
 
-.team.animated {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Marquee Wrapper - New Scroll Container */
-.team-marquee-wrapper {
-  overflow-x: scroll;
-  white-space: nowrap;
-  padding-bottom: 20px;
-
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-
-  scroll-snap-type: x mandatory;
-
-  position: relative;
-}
-
-/* Hides the default scrollbar visually */
-.team-marquee-wrapper::-webkit-scrollbar {
-  display: none;
-}
-
-
-/* NEW: Custom Scroll Indicator TRACK */
-.custom-scroll-track {
-  width: 200px;
-  height: 4px;
-  background: rgba(160, 160, 160, 0.2);
-  border-radius: 2px;
-  margin: 20px auto 0 auto;
-  position: relative;
-}
-
-/* NEW: Custom Scroll Indicator THUMB (Animated by JS) */
-.custom-scroll-thumb {
-  width: 30px;
-  height: 4px;
-  background: var(--primary-purple);
-  border-radius: 2px;
-  position: absolute;
-  top: 0;
-  left: 0;
-  transition: transform 0.1s linear;
-}
-
-
-.team-grid.team-marquee {
+.carousel-indicators {
   display: flex;
-  width: max-content;
-  gap: 2.5rem;
-  padding: 0;
-  margin: 0;
-  animation: none;
-}
-
-/* Team Card styling for horizontal layout */
-.team-card {
-  width: 260px;
-  flex-shrink: 0;
-  scroll-snap-align: start;
-
-  background: transparent;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  overflow: hidden;
-  text-align: center;
-  transition: all 0.4s ease;
-  backdrop-filter: blur(8px);
-  opacity: 1;
-  animation: none;
-}
-
-[data-theme="light"] .team-card {
-  background: var(--card-bg);
-  border-color: var(--border-color);
-}
-[data-theme="light"] .team-card:hover {
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-}
-[data-theme="dark"] .team-card:hover {
-  box-shadow: 0 6px 15px rgba(147, 51, 234, 0.1);
-}
-
-.team-card:hover {
-  border-color: var(--primary-purple);
-  transform: translateY(-5px);
-}
-
-/* Updated team image styling */
-.team-image-wrapper {
-  width: 100%;
-  height: 270px;
-  background: linear-gradient(135deg, rgba(147, 51, 234, 0.05), rgba(168, 85, 247, 0.05));
-  display: flex;
-  align-items: center;
   justify-content: center;
-  transition: all 0.4s ease;
+  gap: 10px;
+  margin-top: 1.5rem;
+}
+
+.indicator {
+  width: 10px;
+  height: 10px;
+}
+
+/* Bigger tap targets on mobile */
+@media (max-width: 600px) {
+  .carousel-indicators {
+    gap: 12px;
+    margin-top: 1.25rem;
+  }
+
+  .indicator {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* invisible bigger hit area */
+  .indicator::before {
+    content: "";
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    transform: translate(-11px, -11px);
+  }
+}
+
+.indicator {
   position: relative;
-  overflow: hidden;
+  outline: none;
 }
 
-.team-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s ease;
+.indicator:focus-visible {
+  box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.35);
 }
 
-.team-card:hover .team-image-wrapper {
-  background: linear-gradient(135deg, rgba(147, 51, 234, 0.1), rgba(192, 132, 252, 0.1));
-}
 
-.team-card:hover .team-image {
-  transform: scale(1.05);
-}
-
-.team-card h3 {
-  font-size: 1.2rem;
-  margin: 1.8rem 1.5rem 0.5rem;
-  color: var(--text-primary);
-  font-weight: 700;
-}
-
-.team-role {
-  color: var(--primary-purple);
-  font-size: 0.95rem;
-  margin: 0 1.5rem 1.8rem;
-  font-weight: 500;
-}
 
 /* NEW JOIN US SECTION STYLES */
 .join-us {

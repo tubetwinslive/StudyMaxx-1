@@ -133,91 +133,162 @@ document.addEventListener("DOMContentLoaded", () => {
   //   updateThumb();
   // }
 
-  // --- 4. Testimonial carousel
+  // --- 4. Testimonial carousel (responsive pages + perfect dots)
 
-  const carousel = document.querySelector('.testimonial-carousel');
-  const indicators = document.querySelectorAll('.indicator');
-  const slides = document.querySelectorAll('.testimonial-slide');
-  const totalSlides = 3; // Number of unique slides
-  let currentIndex = 0;
+  const carousel = document.querySelector(".testimonial-carousel");
+  const indicatorWrap = document.querySelector(".carousel-indicators");
+  const slides = Array.from(document.querySelectorAll(".testimonial-slide"));
 
-  // Swipe State
-  let isDragging = false;
-  let startPos = 0;
-  let currentTranslate = 0;
-  let prevTranslate = 0;
-  let animationID = 0;
+  if (carousel && indicatorWrap && slides.length) {
+    const wrapper = carousel.parentElement; // .reviews-carousel-wrapper
 
-  function updateCarousel() {
-    const cardWidth = slides[0].offsetWidth;
-    const gap = parseFloat(getComputedStyle(carousel).gap) || 0;
-    const scrollAmount = currentIndex * (cardWidth + gap);
-    
-    carousel.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
-    carousel.style.transform = `translateX(-${scrollAmount}px)`;
-    
-    indicators.forEach((dot, i) => {
-      dot.classList.toggle('active', i === currentIndex);
-    });
-    prevTranslate = -scrollAmount;
-  }
+    let currentIndex = 0;      // page index (not slide index)
+    let pageCount = 1;
+    let visibleCount = 1;
 
-  // Dot Navigation
-  indicators.forEach((indicator, i) => {
-    indicator.addEventListener('click', () => {
-      currentIndex = i;
-      updateCarousel();
-    });
-  });
+    // Drag state (Pointer Events)
+    let isDragging = false;
+    let startX = 0;
+    let currentTranslate = 0;
+    let prevTranslate = 0;
+    let rafId = 0;
 
-  // Touch & Mouse Events for Swiping
-  function getPositionX(event) {
-    return event.type.includes('mouse') ? event.pageX : event.touches[0].clientX;
-  }
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
-  function touchStart(event) {
-    isDragging = true;
-    startPos = getPositionX(event);
-    carousel.style.transition = 'none';
-    animationID = requestAnimationFrame(animation);
-  }
-
-  function touchMove(event) {
-    if (isDragging) {
-      const currentPosition = getPositionX(event);
-      currentTranslate = prevTranslate + currentPosition - startPos;
+    function getGapPx() {
+      const gap = parseFloat(getComputedStyle(carousel).gap);
+      return Number.isFinite(gap) ? gap : 0;
     }
-  }
 
-  function touchEnd() {
-    isDragging = false;
-    cancelAnimationFrame(animationID);
-    const movedBy = currentTranslate - prevTranslate;
+    function measure() {
+      const cardW = slides[0].offsetWidth;
+      const gap = getGapPx();
+      const step = cardW + gap;
 
-    // Threshold of 100px to trigger slide change
-    if (movedBy < -100 && currentIndex < totalSlides - 1) currentIndex += 1;
-    if (movedBy > 100 && currentIndex > 0) currentIndex -= 1;
+      const wrapW = wrapper ? wrapper.clientWidth : window.innerWidth;
 
-    updateCarousel();
-  }
+      // how many cards fit fully in the viewport (1/2/3 depending on breakpoints)
+      visibleCount = Math.max(1, Math.floor((wrapW + gap) / step));
 
-  function animation() {
-    if (isDragging) {
+      // pages = slides - visible + 1 (minimum 1)
+      pageCount = Math.max(1, slides.length - visibleCount + 1);
+
+      // clamp current page
+      currentIndex = clamp(currentIndex, 0, pageCount - 1);
+    }
+
+    function buildDots() {
+      indicatorWrap.innerHTML = "";
+
+      for (let i = 0; i < pageCount; i++) {
+        const b = document.createElement("button");
+        b.className = "indicator";
+        b.type = "button";
+        b.setAttribute("aria-label", `Review page ${i + 1} of ${pageCount}`);
+        b.addEventListener("click", () => {
+          currentIndex = i;
+          updateCarousel(true);
+        });
+        indicatorWrap.appendChild(b);
+      }
+    }
+
+    function setActiveDot() {
+      const dots = Array.from(indicatorWrap.querySelectorAll(".indicator"));
+      dots.forEach((dot, i) => dot.classList.toggle("active", i === currentIndex));
+    }
+
+    function updateCarousel(withTransition = true) {
+      measure();
+
+      const cardW = slides[0].offsetWidth;
+      const gap = getGapPx();
+      const step = cardW + gap;
+
+      const scrollAmount = currentIndex * step;
+
+      carousel.style.transition = withTransition
+          ? "transform 0.45s cubic-bezier(0.4, 0, 0.2, 1)"
+          : "none";
+
+      carousel.style.transform = `translateX(-${scrollAmount}px)`;
+
+      prevTranslate = -scrollAmount;
+      currentTranslate = prevTranslate;
+
+      setActiveDot();
+    }
+
+    function rebuild() {
+      const oldPageCount = pageCount;
+
+      measure();
+
+      // rebuild dots only if needed (responsive changes)
+      if (indicatorWrap.children.length !== pageCount || oldPageCount !== pageCount) {
+        buildDots();
+      }
+      updateCarousel(true);
+    }
+
+    // --- Drag / swipe (pointer events)
+    function onPointerDown(e) {
+      // only left click for mouse
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+
+      isDragging = true;
+      startX = e.clientX;
+      carousel.style.transition = "none";
+
+      // capture pointer so we keep receiving move/up
+      carousel.setPointerCapture?.(e.pointerId);
+
+      rafId = requestAnimationFrame(onAnimFrame);
+    }
+
+    function onPointerMove(e) {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      currentTranslate = prevTranslate + dx;
+    }
+
+    function onPointerUp() {
+      if (!isDragging) return;
+
+      isDragging = false;
+      cancelAnimationFrame(rafId);
+
+      const movedBy = currentTranslate - prevTranslate;
+
+      // threshold scales a bit by screen size
+      const threshold = Math.max(55, Math.min(110, (wrapper?.clientWidth || 360) * 0.18));
+
+      if (movedBy < -threshold) currentIndex += 1;
+      if (movedBy > threshold) currentIndex -= 1;
+
+      currentIndex = clamp(currentIndex, 0, pageCount - 1);
+      updateCarousel(true);
+    }
+
+    function onAnimFrame() {
+      if (!isDragging) return;
       carousel.style.transform = `translateX(${currentTranslate}px)`;
-      requestAnimationFrame(animation);
+      rafId = requestAnimationFrame(onAnimFrame);
     }
+
+    // Prevent images/text selecting while dragging
+    carousel.addEventListener("dragstart", (e) => e.preventDefault());
+
+    carousel.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+
+    // Rebuild on resize (layout changes = pages change)
+    window.addEventListener("resize", rebuild);
+
+    // Initial
+    rebuild();
   }
-
-  carousel.addEventListener('touchstart', touchStart);
-  carousel.addEventListener('touchmove', touchMove);
-  carousel.addEventListener('touchend', touchEnd);
-  carousel.addEventListener('mousedown', touchStart);
-  carousel.addEventListener('mousemove', touchMove);
-  carousel.addEventListener('mouseup', touchEnd);
-  carousel.addEventListener('mouseleave', touchEnd);
-
-  window.addEventListener('resize', updateCarousel);
-  updateCarousel();
 
   // 3D HOVER CARDS (TILT EFFECT)
 
