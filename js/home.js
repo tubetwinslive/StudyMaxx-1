@@ -1,6 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // --- 1. CORE NAVIGATION & UTILITIES ---
-
   // Smooth scroll with offset for sticky header
   document.querySelectorAll('a[href^="#"], button[href^="#"]').forEach((anchor) => {
     anchor.addEventListener("click", function (e) {
@@ -95,45 +93,45 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
 
-  // Theme toggle
-
-  const body = document.body;
-  const themeToggle = document.getElementById('theme-toggle');
-  const savedTheme = localStorage.getItem('theme') || 'dark';
-  body.setAttribute('data-theme', savedTheme);
-
-  themeToggle.addEventListener('click', () => {
-    const currentTheme = body.getAttribute('data-theme');
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    body.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
-  });
+  // // Theme toggle
+  //
+  // const body = document.body;
+  // const themeToggle = document.getElementById('theme-toggle');
+  // const savedTheme = localStorage.getItem('theme') || 'dark';
+  // body.setAttribute('data-theme', savedTheme);
+  //
+  // themeToggle.addEventListener('click', () => {
+  //   const currentTheme = body.getAttribute('data-theme');
+  //   const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  //   body.setAttribute('data-theme', newTheme);
+  //   localStorage.setItem('theme', newTheme);
+  // });
 
   // Team section scroll bar
 
-  const teamWrapper = document.getElementById('team-marquee-wrapper');
-  const thumb = document.getElementById('custom-scroll-thumb');
-  const track = document.getElementById('custom-scroll-track');
-
-  if (teamWrapper && thumb && track) {
-    const updateThumb = () => {
-      const scrollWidth = teamWrapper.scrollWidth - teamWrapper.clientWidth;
-      if (scrollWidth <= 0) {
-        track.style.opacity = 0;
-        return;
-      }
-      track.style.opacity = 1;
-      const scrollPositionRatio = teamWrapper.scrollLeft / scrollWidth;
-      const trackWidth = track.clientWidth;
-      const thumbWidth = (teamWrapper.clientWidth / teamWrapper.scrollWidth) * trackWidth;
-      const maxThumbTravel = trackWidth - thumbWidth;
-      thumb.style.width = `${thumbWidth}px`;
-      thumb.style.transform = `translateX(${scrollPositionRatio * maxThumbTravel}px)`;
-    };
-    new ResizeObserver(updateThumb).observe(teamWrapper);
-    teamWrapper.addEventListener('scroll', updateThumb);
-    updateThumb();
-  }
+  // const teamWrapper = document.getElementById('team-marquee-wrapper');
+  // const thumb = document.getElementById('custom-scroll-thumb');
+  // const track = document.getElementById('custom-scroll-track');
+  //
+  // if (teamWrapper && thumb && track) {
+  //   const updateThumb = () => {
+  //     const scrollWidth = teamWrapper.scrollWidth - teamWrapper.clientWidth;
+  //     if (scrollWidth <= 0) {
+  //       track.style.opacity = 0;
+  //       return;
+  //     }
+  //     track.style.opacity = 1;
+  //     const scrollPositionRatio = teamWrapper.scrollLeft / scrollWidth;
+  //     const trackWidth = track.clientWidth;
+  //     const thumbWidth = (teamWrapper.clientWidth / teamWrapper.scrollWidth) * trackWidth;
+  //     const maxThumbTravel = trackWidth - thumbWidth;
+  //     thumb.style.width = `${thumbWidth}px`;
+  //     thumb.style.transform = `translateX(${scrollPositionRatio * maxThumbTravel}px)`;
+  //   };
+  //   new ResizeObserver(updateThumb).observe(teamWrapper);
+  //   teamWrapper.addEventListener('scroll', updateThumb);
+  //   updateThumb();
+  // }
 
   // --- 4. Testimonial carousel
 
@@ -223,31 +221,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 3D HOVER CARDS (TILT EFFECT)
 
-  const tiltCards = document.querySelectorAll('.js-3d-card');
-  tiltCards.forEach(card => {
-    card.style.transition = 'transform 0.4s ease';
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const rotateY = ((x - centerX) / centerX) * -5;
-      const rotateX = ((y - centerY) / centerY) * 5;
-      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
-      
-      const accent = card.querySelector(".card-accent");
-      if (accent) {
-        accent.style.left = `${x}px`;
-        accent.style.top = `${y}px`;
-      }
-    });
-
-    card.addEventListener('mouseleave', () => {
-      card.style.transition = 'transform 0.8s cubic-bezier(0.23, 1, 0.32, 1)';
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
-    });
-  });
+  // const tiltCards = document.querySelectorAll('.js-3d-card');
+  // tiltCards.forEach(card => {
+  //   card.style.transition = 'transform 0.4s ease';
+  //   card.addEventListener('mousemove', (e) => {
+  //     const rect = card.getBoundingClientRect();
+  //     const x = e.clientX - rect.left;
+  //     const y = e.clientY - rect.top;
+  //     const centerX = rect.width / 2;
+  //     const centerY = rect.height / 2;
+  //     const rotateY = ((x - centerX) / centerX) * -5;
+  //     const rotateX = ((y - centerY) / centerY) * 5;
+  //     card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+  //
+  //     const accent = card.querySelector(".card-accent");
+  //     if (accent) {
+  //       accent.style.left = `${x}px`;
+  //       accent.style.top = `${y}px`;
+  //     }
+  //   });
+  //
+  //   card.addEventListener('mouseleave', () => {
+  //     card.style.transition = 'transform 0.8s cubic-bezier(0.23, 1, 0.32, 1)';
+  //     card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
+  //   });
+  // });
 });
 
 // Animation Styles
