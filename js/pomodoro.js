@@ -314,14 +314,14 @@ if (body) {
     body.setAttribute('data-theme', savedTheme);
 }
 
-if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-        const currentTheme = body.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        body.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-    });
-}
+// if (themeToggle) {
+//     themeToggle.addEventListener('click', () => {
+//         const currentTheme = body.getAttribute('data-theme');
+//         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+//         body.setAttribute('data-theme', newTheme);
+//         localStorage.setItem('theme', newTheme);
+//     });
+// }
 
 updateDisplay();
 updateProgress();
