@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMaxx - Dashboard</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+
+  <!-- Your existing styles -->
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Zalando+Sans+Expanded:wght@200..900&display=swap" rel="stylesheet"/>
+
+  <!-- Clerk (MUST NOT be async) -->
+  <script
+          crossorigin="anonymous"
+          data-clerk-publishable-key="pk_test_YW1hemVkLWJhcm5hY2xlLTEzLmNsZXJrLmFjY291bnRzLmRldiQ"
+          src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
+  ></script>
+</head>
+
+<body data-theme="dark">
+<!-- Loading Screen -->
+<div id="loadingScreen" class="loading-screen">
+  <h2>StudyMaxx</h2>
+  <div class="spinner"></div>
+</div>
+
+<!-- Custom Cursor -->
+<div class="cursor-dot" id="cursor-dot"></div>
+<div class="cursor-outline" id="cursor-outline"></div>
+
+<!-- Header (keeps your current feel) -->
+<header class="header dash-header">
+  <div class="container">
+    <div class="header-content">
+      <a class="logo" href="index.html" aria-label="StudyMaxx Home">
+        <img src="images/StudyMaxx_Logo.png" alt="StudyMaxx Logo" class="logo-image" />
+        <div class="logo-glow"></div>
+      </a>
+
+      <nav class="nav dash-nav">
+        <a href="dashboard.html" class="nav-link active">Dashboard</a>
+        <a href="chat.html" class="nav-link">AI Tutor</a>
+        <a href="voice.html" class="nav-link">Voice</a>
+        <a href="flashcards.html" class="nav-link">Flashcards</a>
+        <a href="pomodoro.html" class="nav-link">Pomodoro</a>
+        <a href="study_reminder.html" class="nav-link">Planner</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark and light mode" title="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+        </button>
+
+        <!-- Profile area -->
+        <div class="profile-area" id="profileArea" style="display:none;">
+          <img id="userAvatar" class="profile-avatar" src="" alt="User Avatar" />
+          <div class="profile-dropdown" id="profileDropdown">
+            <p><b>Name:</b> <span id="userName"></span></p>
+            <p><b>Email:</b> <span id="userEmail"></span></p>
+
+            <div class="dropdown-divider"></div>
+
+            <button class="view-profile-btn" id="viewProfileBtn">
+                <span class="btn-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </span>
+              <span class="btn-text">View Profile</span>
+              <span class="btn-arrow">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m9 18 6-6-6-6"/>
+                  </svg>
+                </span>
+            </button>
+
+            <button class="styled-logout-btn" id="logoutBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              Logout
+            </button>
+          </div>
+        </div>
+
+        <button id="sidebarToggle" class="dash-burger" aria-label="Open dashboard menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Dashboard Layout -->
+<main class="dash-shell">
+  <!-- Sidebar -->
+  <aside class="dash-sidebar" id="dashSidebar">
+    <div class="side-card glass">
+      <div class="side-user">
+        <div class="side-avatar">
+          <img id="sideAvatar" src="" alt="User" />
+        </div>
+        <div class="side-user-meta">
+          <div class="side-user-name" id="sideName">Student</div>
+          <div class="side-user-sub" id="sideSub">Welcome back</div>
+        </div>
+      </div>
+
+      <div class="side-divider"></div>
+
+      <a class="side-link active" href="dashboard.html">
+        <span class="side-dot"></span> Overview
+      </a>
+      <a class="side-link" href="chat.html">
+        <span class="side-dot"></span> AI Tutor
+      </a>
+      <a class="side-link" href="voice.html">
+        <span class="side-dot"></span> Voice Tutor
+      </a>
+      <a class="side-link" href="flashcards.html">
+        <span class="side-dot"></span> Flashcards
+      </a>
+      <a class="side-link" href="pomodoro.html">
+        <span class="side-dot"></span> Pomodoro
+      </a>
+      <a class="side-link" href="study_reminder.html">
+        <span class="side-dot"></span> Study Planner
+      </a>
+
+      <div class="side-divider"></div>
+
+      <button class="side-ghost" id="resetLocalBtn" type="button">
+        Reset Dashboard Stats
+      </button>
+    </div>
+
+    <div class="side-card glass side-tip">
+      <div class="tip-title">Today’s Tip</div>
+      <div class="tip-text" id="tipText">Try 25 minutes focus + 5 minutes break.</div>
+    </div>
+  </aside>
+
+  <!-- Content -->
+  <section class="dash-main">
+    <!-- Top Welcome -->
+    <div class="dash-hero glass">
+      <div class="dash-hero-left">
+        <div class="dash-kicker" id="dashKicker">Good Evening</div>
+        <h1 class="dash-title">
+          Welcome back, <span class="dash-title-accent" id="dashUserFirst">Student</span>
+        </h1>
+        <p class="dash-sub">
+          Quick access to your tools, progress, and recent activity — all in one place.
+        </p>
+
+        <div class="dash-actions">
+          <a class="dash-btn primary" href="chat.html" id="quickTutorBtn">Start AI Tutor</a>
+          <a class="dash-btn" href="pomodoro.html" id="quickFocusBtn">Start Focus Session</a>
+          <a class="dash-btn ghost" href="study_reminder.html">Plan My Day</a>
+        </div>
+      </div>
+
+      <div class="dash-hero-right">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">Focus Minutes (Today)</div>
+            <div class="stat-value" id="statMinutes">0</div>
+            <div class="stat-hint">tracked locally</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pomodoro Sessions</div>
+            <div class="stat-value" id="statPomo">0</div>
+            <div class="stat-hint">tracked locally</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Flashcards Created</div>
+            <div class="stat-value" id="statCards">0</div>
+            <div class="stat-hint">tracked locally</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Streak</div>
+            <div class="stat-value" id="statStreak">1</div>
+            <div class="stat-hint">tracked locally</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-blur blobish b1"></div>
+      <div class="hero-blur blobish b2"></div>
+    </div>
+
+    <!-- Quick Tiles -->
+    <div class="dash-grid">
+      <div class="dash-card glass">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Quick Actions</div>
+            <div class="card-sub">Jump into your most used features</div>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="qa" data-action="tutor">
+            <div class="qa-icon">AI</div>
+            <div class="qa-meta">
+              <div class="qa-title">Ask AI Tutor</div>
+              <div class="qa-sub">Get an instant explanation</div>
+            </div>
+            <div class="qa-arrow">›</div>
+          </button>
+
+          <button class="qa" data-action="voice">
+            <div class="qa-icon">🎙</div>
+            <div class="qa-meta">
+              <div class="qa-title">Voice Mode</div>
+              <div class="qa-sub">Talk to your tutor</div>
+            </div>
+            <div class="qa-arrow">›</div>
+          </button>
+
+          <button class="qa" data-action="flashcards">
+            <div class="qa-icon">🃏</div>
+            <div class="qa-meta">
+              <div class="qa-title">Create Flashcards</div>
+              <div class="qa-sub">Turn notes into cards</div>
+            </div>
+            <div class="qa-arrow">›</div>
+          </button>
+
+          <button class="qa" data-action="pomodoro">
+            <div class="qa-icon">⏱</div>
+            <div class="qa-meta">
+              <div class="qa-title">Start Pomodoro</div>
+              <div class="qa-sub">Focus with timers</div>
+            </div>
+            <div class="qa-arrow">›</div>
+          </button>
+
+          <button class="qa" data-action="planner">
+            <div class="qa-icon">🗓</div>
+            <div class="qa-meta">
+              <div class="qa-title">Study Planner</div>
+              <div class="qa-sub">Generate a schedule</div>
+            </div>
+            <div class="qa-arrow">›</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="dash-card glass">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Recent Activity</div>
+            <div class="card-sub">What you did last</div>
+          </div>
+          <button class="mini-btn" id="clearActivityBtn" type="button">Clear</button>
+        </div>
+
+        <div class="activity-list" id="activityList">
+          <!-- JS renders items -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature Cards (dashboard style) -->
+    <div class="dash-card glass">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Your Tools</div>
+          <div class="card-sub">Everything you’ve built so far</div>
+        </div>
+      </div>
+
+      <div class="tool-grid">
+        <a class="tool-card" href="chat.html">
+          <div class="tool-top">
+            <div class="tool-badge">AI</div>
+            <div class="tool-title">AI Tutor</div>
+          </div>
+          <div class="tool-sub">Ask questions, upload materials, get clean answers.</div>
+        </a>
+
+        <a class="tool-card" href="voice.html">
+          <div class="tool-top">
+            <div class="tool-badge">🎙</div>
+            <div class="tool-title">Voice Tutor</div>
+          </div>
+          <div class="tool-sub">Hands-free learning and speaking practice.</div>
+        </a>
+
+        <a class="tool-card" href="flashcards.html">
+          <div class="tool-top">
+            <div class="tool-badge">🃏</div>
+            <div class="tool-title">Flashcards</div>
+          </div>
+          <div class="tool-sub">Auto-create flashcards from notes and revise fast.</div>
+        </a>
+
+        <a class="tool-card" href="pomodoro.html">
+          <div class="tool-top">
+            <div class="tool-badge">⏱</div>
+            <div class="tool-title">Pomodoro</div>
+          </div>
+          <div class="tool-sub">Focus sessions with a clean timer UI.</div>
+        </a>
+
+        <a class="tool-card" href="study_reminder.html">
+          <div class="tool-top">
+            <div class="tool-badge">🗓</div>
+            <div class="tool-title">Study Planner</div>
+          </div>
+          <div class="tool-sub">Build routines & reminders for your week.</div>
+        </a>
+
+        <a class="tool-card tool-card-accent" href="profile.html">
+          <div class="tool-top">
+            <div class="tool-badge">👤</div>
+            <div class="tool-title">Profile</div>
+          </div>
+          <div class="tool-sub">Account info, preferences, and settings.</div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Focus Card -->
+    <div class="dash-card glass focus-card">
+      <div class="focus-left">
+        <div class="card-title">Study Focus</div>
+        <div class="card-sub">Tiny plan for right now</div>
+        <ul class="focus-list">
+          <li><span class="tick"></span> Pick 1 topic to finish</li>
+          <li><span class="tick"></span> Do 1 pomodoro (25 min)</li>
+          <li><span class="tick"></span> Create 5 flashcards</li>
+        </ul>
+      </div>
+      <div class="focus-right">
+        <button class="dash-btn primary" id="addPomoBtn" type="button">+ Add Pomodoro</button>
+        <button class="dash-btn" id="addCardsBtn" type="button">+ Add 5 Flashcards</button>
+        <button class="dash-btn ghost" id="addMinutesBtn" type="button">+ Add 25 Minutes</button>
+      </div>
+    </div>
+
+    <footer class="dash-footer">
+      <span>StudyMaxx Dashboard</span>
+      <span class="dash-footer-dot">•</span>
+      <span id="footerDate">—</span>
+    </footer>
+  </section>
+</main>
+
+<script src="js/dashboard.js"></script>
+</body>
+</html>
