@@ -34,7 +34,8 @@ The platform includes secure authentication, AI chat, voice mode, and study mate
 - OpenAI API
 - Clerk Authentication
 - Multer (file uploads)
-- Railway (deployment)
+- Cloudflare (frontend deployment)
+- Railway (backend deployment)
 
 ---
 
