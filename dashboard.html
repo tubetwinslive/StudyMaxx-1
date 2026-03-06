@@ -64,38 +64,36 @@
 
       <nav class="nav">
         <a href="#our-mission" class="nav-link">Mission</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
         <a href="#features" class="nav-link">Features</a>
         <a href="#reviews" class="nav-link">Reviews</a>
         <a href="team.html" class="nav-link">Team</a>
       </nav>
       <div class="header-actions">
-        <!-- Get Started button (shown when NOT logged in) -->
-        <button class="cta-btn" id="getStartedBtn" style="display: none;" onclick="document.getElementById('join-us').scrollIntoView({behavior:'smooth'})">Get Started</button>
-
-<!--        <button-->
-<!--                id="theme-toggle"-->
-<!--                class="theme-toggle"-->
-<!--                aria-label="Toggle dark and light mode"-->
-<!--        >-->
-<!--          <svg-->
-<!--                  viewBox="0 0 24 24"-->
-<!--                  fill="none"-->
-<!--                  stroke="currentColor"-->
-<!--                  strokeWidth="2"-->
-<!--                  strokeLinecap="round"-->
-<!--                  strokeLinejoin="round"-->
-<!--          >-->
-<!--            <circle cx="12" cy="12" r="5" />-->
-<!--            <line x1="12" y1="1" x2="12" y2="3" />-->
-<!--            <line x1="12" y1="21" x2="12" y2="23" />-->
-<!--            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />-->
-<!--            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />-->
-<!--            <line x1="1" y1="12" x2="3" y2="12" />-->
-<!--            <line x1="21" y1="12" x2="23" y2="12" />-->
-<!--            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />-->
-<!--            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />-->
-<!--          </svg>-->
-<!--        </button>-->
+        <!--        <button-->
+        <!--                id="theme-toggle"-->
+        <!--                class="theme-toggle"-->
+        <!--                aria-label="Toggle dark and light mode"-->
+        <!--        >-->
+        <!--          <svg-->
+        <!--                  viewBox="0 0 24 24"-->
+        <!--                  fill="none"-->
+        <!--                  stroke="currentColor"-->
+        <!--                  strokeWidth="2"-->
+        <!--                  strokeLinecap="round"-->
+        <!--                  strokeLinejoin="round"-->
+        <!--          >-->
+        <!--            <circle cx="12" cy="12" r="5" />-->
+        <!--            <line x1="12" y1="1" x2="12" y2="3" />-->
+        <!--            <line x1="12" y1="21" x2="12" y2="23" />-->
+        <!--            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />-->
+        <!--            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />-->
+        <!--            <line x1="1" y1="12" x2="3" y2="12" />-->
+        <!--            <line x1="21" y1="12" x2="23" y2="12" />-->
+        <!--            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />-->
+        <!--            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />-->
+        <!--          </svg>-->
+        <!--        </button>-->
 
         <!-- Profile area (shown when logged in) -->
         <div class="profile-area" id="profileArea" style="display: none;">
@@ -152,12 +150,17 @@
       <source src="images/hero.mp4" type="video/mp4" />
       Your browser does not support the video tag.
     </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-noise"></div>
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
+    <div class="hero-spotlight"></div>
   </div>
 
   <div class="container">
     <div class="hero-content">
+      <div class="hero-eyebrow">AI-Powered Learning for Sri Lankan Students</div>
       <div id="greeting-root-hero"></div>
 
       <h1 class="hero-title">
@@ -168,11 +171,13 @@
       </h1>
 
       <p class="hero-subtitle">
-        Your intelligent study companion that adapts to your learning style
+        Your intelligent study companion that adapts to your learning style,
+        helps you stay organized, and turns pressure into progress.
       </p>
 
       <div class="hero-buttons">
         <button class="btn btn-primary" href="#features">Start Learning</button>
+        <button class="btn btn-secondary" href="#how-it-works">See How It Works</button>
       </div>
     </div>
   </div>
@@ -230,6 +235,41 @@
           <h4>Student Support</h4>
           <p>Building a community where every student has the tools to succeed.</p>
         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="how-it-works ai-grid">
+  <div class="container">
+    <h2 class="section-title">
+      <span class="title-word">How</span>
+      <span class="title-word">It</span>
+      <span class="title-word">Works</span>
+    </h2>
+
+    <p class="section-description">
+      From raw notes to focused revision, StudyMaxx transforms the way students prepare,
+      practice, and perform.
+    </p>
+
+    <div class="how-grid">
+      <div class="how-card js-3d-card">
+        <div class="how-step">01</div>
+        <h3>Upload Your Material</h3>
+        <p>Add lecture notes, topics, and study content you want to master.</p>
+      </div>
+
+      <div class="how-card js-3d-card">
+        <div class="how-step">02</div>
+        <h3>AI Understands It</h3>
+        <p>StudyMaxx analyzes your content and turns it into personalized learning support.</p>
+      </div>
+
+      <div class="how-card js-3d-card">
+        <div class="how-step">03</div>
+        <h3>Learn Smarter</h3>
+        <p>Get tutoring, flashcards, schedules, and focus tools tailored to your goals.</p>
       </div>
     </div>
   </div>
@@ -377,23 +417,6 @@
   </div>
 </section>
 
-<!-- Join Us / Sign Up Section (only visible when NOT logged in) -->
-<section id="join-us" class="join-us-section" style="display: none;">
-  <div class="container">
-    <div class="join-us-content" id="joinUsContent">
-      <h2>Ready to Maximize Your Study Potential?</h2>
-      <p class="join-subtitle">
-        Join thousands of Sri Lankan university students who are studying smarter,
-        not harder.
-      </p>
-
-      <div class="join-buttons">
-        <button class="btn-signup" id="joinSignupBtn">Sign Up Now</button>
-        <button class="btn-login" id="joinLoginBtn">Login</button>
-      </div>
-    </div>
-  </div>
-</section>
 
 <div id="react-root" style="margin-top: 40px; display: none"></div>
 <div id="back-to-top-root"></div>
@@ -453,21 +476,22 @@
                       position: "fixed",
                       bottom: "100px",
                       right: "30px",
-                      width: "50px",
-                      height: "50px",
+                      width: "52px",
+                      height: "52px",
                       borderRadius: "50%",
-                      background: "var(--primary-purple)",
+                      background: "linear-gradient(135deg, var(--primary-purple), var(--purple-lighter))",
                       color: "white",
-                      border: "none",
+                      border: "1px solid rgba(255,255,255,0.08)",
                       cursor: "pointer",
                       zIndex: 90,
                       opacity: isVisible ? 1 : 0,
                       transform: isVisible ? "scale(1)" : "scale(0.8)",
-                      transition: "opacity 0.3s, transform 0.3s",
+                      transition: "opacity 0.3s, transform 0.3s, box-shadow 0.3s",
+                      boxShadow: "0 10px 30px rgba(147, 51, 234, 0.35)",
                     }}
                     aria-label="Back to top"
             >
-              &#9650;
+              ▲
             </button>
     );
   }
