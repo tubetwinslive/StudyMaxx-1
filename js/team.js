@@ -105,44 +105,6 @@ if (cursorDot && cursorOutline) {
     });
 }
 
-const teamWrapper = document.getElementById('team-marquee-wrapper');
-const thumb = document.getElementById('custom-scroll-thumb');
-const track = document.getElementById('custom-scroll-track');
-
-if (teamWrapper && thumb && track) {
-    const updateThumb = () => {
-        const scrollWidth = teamWrapper.scrollWidth - teamWrapper.clientWidth;
-        if (scrollWidth <= 0) {
-            track.style.opacity = 0;
-            return;
-        }
-        track.style.opacity = 1;
-        const scrollPositionRatio = teamWrapper.scrollLeft / scrollWidth;
-        const trackWidth = track.clientWidth;
-        const thumbWidth = (teamWrapper.clientWidth / teamWrapper.scrollWidth) * trackWidth;
-        const maxThumbTravel = trackWidth - thumbWidth;
-        thumb.style.width = `${thumbWidth}px`;
-        thumb.style.transform = `translateX(${scrollPositionRatio * maxThumbTravel}px)`;
-    };
-    new ResizeObserver(updateThumb).observe(teamWrapper);
-    teamWrapper.addEventListener('scroll', updateThumb);
-    updateThumb();
-}
-
-// Theme toggle
-
-const body = document.body;
-const themeToggle = document.getElementById('theme-toggle');
-const savedTheme = localStorage.getItem('theme') || 'dark';
-body.setAttribute('data-theme', savedTheme);
-
-themeToggle.addEventListener('click', () => {
-    const currentTheme = body.getAttribute('data-theme');
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    body.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
-});
-
 // Mobile Menu Toggle
 document.addEventListener('DOMContentLoaded', function() {
     const menuToggle = document.getElementById('menu-toggle');
