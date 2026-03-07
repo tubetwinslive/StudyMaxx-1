@@ -14,6 +14,26 @@
     <link rel="stylesheet" href="css/study_reminder.css">
     <link rel="stylesheet" href="css/global.css">
 
+    <!-- Clerk (MUST NOT be async) -->
+    <script
+            crossorigin="anonymous"
+            data-clerk-publishable-key="pk_test_YW1hemVkLWJhcm5hY2xlLTEzLmNsZXJrLmFjY291bnRzLmRldiQ"
+            src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@4.73.3/dist/clerk.browser.js">
+    </script>
+    <script>
+        // Ensure the page is accessed by a signed-in user
+        window.addEventListener("load", async () => {
+            try {
+                await Clerk.load();
+                if (!Clerk.user) {
+                    window.location.href = "login.html?mode=signin";
+                }
+            } catch (e) {
+                console.error("Clerk failed to load:", e);
+            }
+        });
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single:wght@100..900&family=Chelsea+Market&family=Zen+Dots&display=swap" rel="stylesheet"/>
@@ -78,26 +98,44 @@
             const genId = () =>
                 Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-            // Helper to get Auth Token
+            // Auth helpers (Clerk)
+            const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+            async function ensureClerkReady() {
+                const start = Date.now();
+                while (!window.Clerk && Date.now() - start < 5000) {
+                    await sleep(50);
+                }
+                if (!window.Clerk) throw new Error("Clerk not loaded");
+                if (!window.Clerk.loaded) await window.Clerk.load();
+                if (!window.Clerk.session) throw new Error("No active Clerk session");
+            }
+
+            async function getClerkToken() {
+                await ensureClerkReady();
+                return await window.Clerk.session.getToken();
+            }
+
+            // Helper to get Auth Headers
             const getHeaders = async () => {
+                const base = { "Content-Type": "application/json" };
                 try {
-                    if (window.Clerk?.session) {
-                        const token = await window.Clerk.session.getToken();
-                        if (token) {
-                            return {
-                                "Content-Type": "application/json",
-                                "Authorization": `Bearer ${token}`
-                            };
-                        }
+                    const token = await getClerkToken();
+                    if (token) {
+                        return { ...base, "Authorization": `Bearer ${token}` };
                     }
-                } catch {}
-                return { "Content-Type": "application/json" };
+                } catch (e) {
+                    console.warn("Clerk token not available:", e?.message || e);
+                }
+                return base;
             };
 
             // --- 2. PERSISTENCE ---
             useEffect(() => {
                 async function loadReminders() {
                     try {
+                        // Ensure auth session before hitting protected endpoints
+                        await ensureClerkReady();
                         const headers = await getHeaders();
                         const res = await fetch(`${BACKEND_URL}/api/reminders`, { headers });
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
