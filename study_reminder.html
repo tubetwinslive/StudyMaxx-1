@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,46 +10,52 @@
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-    <link rel="stylesheet" href="css/home.css"> <link rel="stylesheet" href="css/study_reminder.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/study_reminder.css">
     <link rel="stylesheet" href="css/global.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single:wght@100..900&family=Chelsea+Market&family=Zen+Dots&display=swap" rel="stylesheet"/>
-
-
 </head>
 <body class="selection:bg-purple-500/30">
 
-<!-- Loading Screen -->
-<div id="loadingScreen" class="loading-screen">
-    <h2>StudyMaxx</h2>
-    <div class="spinner"></div>
-</div>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <h2>StudyMaxx</h2>
+        <div class="spinner"></div>
+    </div>
 
     <video autoplay muted loop playsinline class="bg-video">
         <source src="images/hero.mp4" type="video/mp4">
     </video>
+
     <div id="root"></div>
 
-    <!-- CALENDAR LOGIC saveReminder-->
-    
     <script type="text/babel">
         const { useState, useEffect } = React;
-        const BACKEND_URL = "https://www.studymaxx.lk"; 
+        const BACKEND_URL = "https://www.studymaxx.lk";
 
         const StudyReminderApp = () => {
             // --- 1. STATE MANAGEMENT ---
             const [currentDate, setCurrentDate] = useState(new Date());
             const [reminders, setReminders] = useState({});
-            // now stores objects from database
-
+            const [smartPrompt, setSmartPrompt] = useState("");
             const [isModalOpen, setIsModalOpen] = useState(false);
             const [activeDateKey, setActiveDateKey] = useState(null);
-            const [formData, setFormData] = useState({ 
-                subject: '', hour: '', minute: '', period: 'AM', category: 'general', priority: 'low'
+
+            const [formData, setFormData] = useState({
+                subject: '',
+                hour: '',
+                minute: '',
+                period: 'AM',
+                category: 'general',
+                priority: 'low'
             });
-            const [smartPrompt, setSmartPrompt] = useState("")
+
+            const [isLightMode, setIsLightMode] = useState(
+                localStorage.getItem('theme') === 'light'
+            );
 
             const readLocal = () => {
                 try {
@@ -60,59 +65,71 @@
                     return {};
                 }
             };
+
             const writeLocal = (obj) => {
                 try {
                     localStorage.setItem('reminders', JSON.stringify(obj));
                 } catch {}
             };
-            const genId = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-            // Helper to get Auth Token (Assumes Clerk is loaded in window)
+            const genId = () =>
+                Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+            // Helper to get Auth Token
             const getHeaders = async () => {
                 try {
                     if (window.Clerk?.session) {
                         const token = await window.Clerk.session.getToken();
                         if (token) {
                             return {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${token}`
+                                "Content-Type": "application/json",
+                                "Authorization": `Bearer ${token}`
                             };
                         }
                     }
                 } catch {}
-                return { 'Content-Type': 'application/json' };
+                return { "Content-Type": "application/json" };
             };
 
             // --- 2. PERSISTENCE ---
             useEffect(() => {
                 async function loadReminders() {
                     try {
-                    const headers = await getHeaders();
+                        const headers = await getHeaders();
+                        const res = await fetch(`${BACKEND_URL}/api/reminders`, {
+                            headers
+                        });
 
-                    const res = await fetch(`${BACKEND_URL}/api/reminders`, {
-                        headers
-                    });
+                        const data = await res.json();
 
-                    const data = await res.json();
+                        const grouped = {};
+                        data.forEach(rem => {
+                            const key = rem.date;
+                            if (!grouped[key]) grouped[key] = [];
+                            grouped[key].push(rem);
+                        });
 
-                    // Convert DB array → calendar object format
-                    const grouped = {};
-                    data.forEach(rem => {
-                        const key = rem.date; // make sure backend sends date as YYYY-M-D
-                        if (!grouped[key]) grouped[key] = [];
-                        grouped[key].push(rem);
-                    });
-
-                    setReminders(grouped);
-
+                        setReminders(grouped);
                     } catch (err) {
-                    console.error("Failed loading reminders", err);
-                    setReminders(readLocal());
+                        console.error("Failed loading reminders", err);
+                        setReminders(readLocal());
                     }
                 }
 
                 loadReminders();
             }, []);
+
+            useEffect(() => {
+                if (isLightMode) {
+                    document.body.classList.add('light-mode');
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    document.body.classList.remove('light-mode');
+                    localStorage.setItem('theme', 'dark');
+                }
+            }, [isLightMode]);
+
+            const toggleTheme = () => setIsLightMode(!isLightMode);
 
             // --- 3. CALENDAR MATH ---
             const year = currentDate.getFullYear();
@@ -121,9 +138,23 @@
             const firstDayOfMonth = new Date(year, month, 1).getDay();
 
             // --- 4. ACTIONS ---
+            async function reloadReminders() {
+                const headers = await getHeaders();
+                const refreshed = await fetch(`${BACKEND_URL}/api/reminders`, {
+                    headers
+                });
+                const data = await refreshed.json();
 
+                const grouped = {};
+                data.forEach(rem => {
+                    const key = rem.date;
+                    if (!grouped[key]) grouped[key] = [];
+                    grouped[key].push(rem);
+                });
 
-            // --- SAVE TO MONGODB ---
+                setReminders(grouped);
+            }
+
             async function saveReminder() {
                 if (!formData.subject || !formData.hour || !formData.minute) return;
 
@@ -143,52 +174,39 @@
                     const headers = await getHeaders();
 
                     const res = await fetch(`${BACKEND_URL}/api/reminders`, {
-                    method: "POST",
-                    headers,
-                    body: JSON.stringify(reminderData)
+                        method: "POST",
+                        headers,
+                        body: JSON.stringify(reminderData)
                     });
 
                     if (res.ok) {
-                    setIsModalOpen(false);
-                    setFormData({
-                        subject: '',
-                        hour: '',
-                        minute: '',
-                        period: 'AM',
-                        category: 'general',
-                        priority: 'low'
-                    });
+                        setIsModalOpen(false);
+                        setFormData({
+                            subject: '',
+                            hour: '',
+                            minute: '',
+                            period: 'AM',
+                            category: 'general',
+                            priority: 'low'
+                        });
 
-                    // reload reminders
-                    const headers2 = await getHeaders();
-                    const refreshed = await fetch(`${BACKEND_URL}/api/reminders`, { headers: headers2 });
-                    const data = await refreshed.json();
-
-                    const grouped = {};
-                    data.forEach(rem => {
-                        const key = rem.date;
-                        if (!grouped[key]) grouped[key] = [];
-                        grouped[key].push(rem);
-                    });
-
-                    setReminders(grouped);
+                        await reloadReminders();
                     } else {
-                    const local = { ...reminders };
-                    if (!local[activeDateKey]) local[activeDateKey] = [];
-                    local[activeDateKey].push({ ...reminderData, _id: genId() });
-                    writeLocal(local);
-                    setReminders(local);
-                    setIsModalOpen(false);
-                    setFormData({
-                        subject: '',
-                        hour: '',
-                        minute: '',
-                        period: 'AM',
-                        category: 'general',
-                        priority: 'low'
-                    });
+                        const local = { ...reminders };
+                        if (!local[activeDateKey]) local[activeDateKey] = [];
+                        local[activeDateKey].push({ ...reminderData, _id: genId() });
+                        writeLocal(local);
+                        setReminders(local);
+                        setIsModalOpen(false);
+                        setFormData({
+                            subject: '',
+                            hour: '',
+                            minute: '',
+                            period: 'AM',
+                            category: 'general',
+                            priority: 'low'
+                        });
                     }
-
                 } catch (err) {
                     console.error("Save failed", err);
                     const local = { ...reminders };
@@ -207,17 +225,49 @@
                     });
                 }
             }
-            
+
+            const handleSmartReminder = async () => {
+                if (!smartPrompt.trim()) return;
+
+                try {
+                    const headers = await getHeaders();
+
+                    const res = await fetch(`${BACKEND_URL}/api/reminders/ai`, {
+                        method: "POST",
+                        headers,
+                        body: JSON.stringify({ prompt: smartPrompt })
+                    });
+
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        alert(data.error || "Failed to create reminder");
+                        return;
+                    }
+
+                    await reloadReminders();
+                    setSmartPrompt("");
+                } catch (err) {
+                    console.error("AI reminder failed", err);
+                    alert("AI reminder failed");
+                }
+            };
+
             const deleteReminder = async (dateKey, index, e) => {
                 e.stopPropagation();
+
                 const reminderToDelete = reminders[dateKey][index];
                 const headers = await getHeaders();
 
                 try {
-                    const res = await fetch(`${BACKEND_URL}/api/reminders/${reminderToDelete._id}`, {
-                        method: 'DELETE',
-                        headers
-                    });
+                    const res = await fetch(
+                        `${BACKEND_URL}/api/reminders/${reminderToDelete._id}`,
+                        {
+                            method: 'DELETE',
+                            headers
+                        }
+                    );
+
                     if (res.ok) {
                         const updated = { ...reminders };
                         updated[dateKey].splice(index, 1);
@@ -227,6 +277,7 @@
                         return;
                     }
                 } catch {}
+
                 const updated = { ...reminders };
                 updated[dateKey].splice(index, 1);
                 if (updated[dateKey].length === 0) delete updated[dateKey];
@@ -237,7 +288,7 @@
             const calculateStreak = () => {
                 let streak = 0;
                 let checkDate = new Date();
-                
+
                 while (true) {
                     const key = `${checkDate.getFullYear()}-${checkDate.getMonth()+1}-${checkDate.getDate()}`;
                     if (reminders[key] && reminders[key].length > 0) {
@@ -256,17 +307,16 @@
 
                 Object.keys(reminders).forEach(dateKey => {
                     const [y, m, d] = dateKey.split('-').map(Number);
-                    
+
                     reminders[dateKey].forEach(rem => {
-                        // Convert 12h time (e.g. "02:30 PM") to 24h for comparison
                         let [time, period] = rem.time.split(' ');
                         let [hours, minutes] = time.split(':').map(Number);
+
                         if (period === 'PM' && hours < 12) hours += 12;
                         if (period === 'AM' && hours === 12) hours = 0;
 
-                        const reminderDateTime = new Date(y, m-1, d, hours, minutes);
+                        const reminderDateTime = new Date(y, m - 1, d, hours, minutes);
 
-                        // Only add if the reminder is in the future
                         if (reminderDateTime >= now) {
                             allReminders.push({ ...rem, fullDate: reminderDateTime });
                         }
@@ -275,29 +325,13 @@
 
                 if (allReminders.length === 0) return "None";
 
-                // Sort by actual date and time
                 allReminders.sort((a, b) => a.fullDate - b.fullDate);
-                
+
                 const next = allReminders[0];
                 const isToday = next.fullDate.toDateString() === now.toDateString();
-                
-                return `${isToday ? 'Today' : (next.fullDate.getMonth()+1)+'/'+next.fullDate.getDate()}: ${next.subject}`;
+
+                return `${isToday ? 'Today' : (next.fullDate.getMonth() + 1) + '/' + next.fullDate.getDate()}: ${next.subject}`;
             };
-
-            // Add this inside your StudyReminderApp component
-            const [isLightMode, setIsLightMode] = useState(localStorage.getItem('theme') === 'light');
-
-            useEffect(() => {
-                if (isLightMode) {
-                    document.body.classList.add('light-mode');
-                    localStorage.setItem('theme', 'light');
-                } else {
-                    document.body.classList.remove('light-mode');
-                    localStorage.setItem('theme', 'dark');
-                }
-            }, [isLightMode]);
-
-            const toggleTheme = () => setIsLightMode(!isLightMode);
 
             // --- 5. RENDER LOGIC ---
             return (
@@ -305,18 +339,16 @@
                     <a href="dashboard.html" className="back-btn">
                         <span>← BACK</span>
                     </a>
+
                     {/* Stats Section */}
                     <div className="stats-grid">
-                
-                        
-
-                        
-
                         <div className="glass-card stat-item">
                             <div className="icon">📚</div>
                             <div>
                                 <p className="label">Total Goals</p>
-                                <h3 style={{fontSize: '1.5rem', margin: 0}}>{Object.values(reminders).flat().length}</h3>
+                                <h3 style={{ fontSize: '1.5rem', margin: 0 }}>
+                                    {Object.values(reminders).flat().length}
+                                </h3>
                             </div>
                         </div>
 
@@ -324,7 +356,9 @@
                             <div className="icon">🔥</div>
                             <div>
                                 <p className="label">Study Streak</p>
-                                <h3 style={{fontSize: '1.5rem', margin: 0}}>{calculateStreak()} Days</h3>
+                                <h3 style={{ fontSize: '1.5rem', margin: 0 }}>
+                                    {calculateStreak()} Days
+                                </h3>
                             </div>
                         </div>
 
@@ -332,26 +366,30 @@
                             <div className="icon">⏰</div>
                             <div>
                                 <p className="label">Up Next</p>
-                                <h3 style={{fontSize: '1.5rem', margin: 0, color: 'var(--soft-purple)'}}>
+                                <h3 style={{ fontSize: '1.5rem', margin: 0, color: 'var(--soft-purple)' }}>
                                     {getNextReminder()}
                                 </h3>
                             </div>
                         </div>
-
-                        
-
                     </div>
-                    
+
                     {/* Smart Input Bar */}
                     <div className="glass-card smart-input-container">
                         <div className="smart-input-wrapper">
                             <div className="sparkle-icon">✨</div>
-                            <input 
+                            <input
                                 type="text"
-                                className="smart-input" 
-                                placeholder='Try "Set a high priority goal for 7 days to get my ID"'
+                                className="smart-input"
+                                placeholder='Try "Set a reminder in 3 days to study biology at 7 PM"'
+                                value={smartPrompt}
+                                onChange={(e) => setSmartPrompt(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter") handleSmartReminder();
+                                }}
                             />
-                            <button className="smart-btn">Set Goal</button>
+                            <button className="smart-btn" onClick={handleSmartReminder}>
+                                Set Goal
+                            </button>
                         </div>
                     </div>
 
@@ -359,64 +397,100 @@
                     <section className="glass-card">
                         <header className="cal-header">
                             <div>
-                                <h2 className="month-title">{currentDate.toLocaleString('default', { month: 'long' })}</h2>
+                                <h2 className="month-title">
+                                    {currentDate.toLocaleString('default', { month: 'long' })}
+                                </h2>
                                 <p className="year-subtitle">{year}</p>
                             </div>
 
-                            <div style={{display: 'flex', gap: '10px', alignItems: 'center'}}>
-                                {/* New Today Button */}
-                                <button 
-                                    onClick={() => setCurrentDate(new Date())} 
+                            <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                                <button
+                                    onClick={() => setCurrentDate(new Date())}
                                     className="today-btn"
                                 >
                                     Today
                                 </button>
-                                <button onClick={() => setCurrentDate(new Date(year, month - 1))} className="nav-btn">←</button>
-                                <button onClick={() => setCurrentDate(new Date(year, month + 1))} className="nav-btn">→</button>
+                                <button
+                                    onClick={() => setCurrentDate(new Date(year, month - 1))}
+                                    className="nav-btn"
+                                >
+                                    ←
+                                </button>
+                                <button
+                                    onClick={() => setCurrentDate(new Date(year, month + 1))}
+                                    className="nav-btn"
+                                >
+                                    →
+                                </button>
                             </div>
                         </header>
 
                         <div className="calendar-grid">
-                            {/* Day Names */}
                             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
-                                <div key={d} style={{textAlign: 'center', fontWeight: '900', color: '#6b7280', fontSize: '0.7rem'}}>{d}</div>
+                                <div
+                                    key={d}
+                                    style={{
+                                        textAlign: 'center',
+                                        fontWeight: '900',
+                                        color: '#6b7280',
+                                        fontSize: '0.7rem'
+                                    }}
+                                >
+                                    {d}
+                                </div>
                             ))}
 
-                            {/* Blank spaces for first week */}
                             {[...Array(firstDayOfMonth)].map((_, i) => (
-                                <div key={`spacer-${i}`} className="calendar-day" style={{opacity: 0}}></div>
+                                <div
+                                    key={`spacer-${i}`}
+                                    className="calendar-day"
+                                    style={{ opacity: 0 }}
+                                ></div>
                             ))}
 
-                            {/* Actual Days */}
                             {[...Array(daysInMonth)].map((_, i) => {
                                 const d = i + 1;
-                                const dateKey = `${year}-${month+1}-${d}`;
-                                const isToday = new Date().toDateString() === new Date(year, month, d).toDateString();
+                                const dateKey = `${year}-${month + 1}-${d}`;
+                                const isToday =
+                                    new Date().toDateString() ===
+                                    new Date(year, month, d).toDateString();
 
                                 return (
-                                    <div 
-                                        key={dateKey} 
+                                    <div
+                                        key={dateKey}
                                         className={`calendar-day ${isToday ? 'today' : ''}`}
-                                        onClick={() => { setActiveDateKey(dateKey); setIsModalOpen(true); }}
+                                        onClick={() => {
+                                            setActiveDateKey(dateKey);
+                                            setIsModalOpen(true);
+                                        }}
                                     >
-                                        <span className="date-number" style={{color: isToday ? '#a855f7' : 'white'}}>{d}</span>
+                                        <span
+                                            className="date-number"
+                                            style={{ color: isToday ? '#a855f7' : 'white' }}
+                                        >
+                                            {d}
+                                        </span>
+
                                         <div className="reminders-container">
                                             {reminders[dateKey]?.map((rem, idx) => (
                                                 <div key={idx} className={`reminder-chip ${rem.priority}`}>
-                                                    <div style={{display: 'flex', flexDirection: 'column', gap: '2px'}}>
-                                                        <small style={{
-                                                            fontSize: '0.65rem', 
-                                                            color: 'var(--soft-purple)', 
-                                                            fontWeight: '700'
-                                                        }}>
+                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                                        <small
+                                                            style={{
+                                                                fontSize: '0.65rem',
+                                                                color: 'var(--soft-purple)',
+                                                                fontWeight: '700'
+                                                            }}
+                                                        >
                                                             {rem.time} • {rem.category.toUpperCase()}
                                                         </small>
-                                                        <div style={{fontSize: '0.85rem', fontWeight: 'bold'}}>
+                                                        <div style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
                                                             {rem.subject}
                                                         </div>
                                                     </div>
-                                                    <button 
-                                                        onClick={(e) => deleteReminder(dateKey, idx, e)} 
+
+                                                    <button
+                                                        onClick={(e) => deleteReminder(dateKey, idx, e)}
                                                         className="del-btn"
                                                         title="Delete Goal"
                                                     >
@@ -431,28 +505,57 @@
                         </div>
                     </section>
 
-                    {/* Modal (The "Functional" Input) */}
+                    {/* Modal */}
                     {isModalOpen && (
                         <div className="modal-overlay">
                             <div className="modal-content">
-                                <h2 className="month-title" style={{fontSize: '2.2rem', marginBottom: '0.5rem'}}>New Study Goal</h2>
+                                <h2
+                                    className="month-title"
+                                    style={{ fontSize: '2.2rem', marginBottom: '0.5rem' }}
+                                >
+                                    New Study Goal
+                                </h2>
 
                                 <div className="input-group">
                                     <p className="modal-label">Topic</p>
-                                    <input 
-                                        className="form-input" 
-                                        placeholder="e.g. Quantum Physics" 
+                                    <input
+                                        className="form-input"
+                                        placeholder="e.g. Quantum Physics"
                                         value={formData.subject}
-                                        onChange={e => setFormData({...formData, subject: e.target.value})}
+                                        onChange={e =>
+                                            setFormData({ ...formData, subject: e.target.value })
+                                        }
                                     />
                                 </div>
 
                                 <div className="input-group">
                                     <p className="modal-label">Time</p>
                                     <div className="time-row">
-                                        <input type="number" className="form-input" placeholder="HH" onChange={e => setFormData({...formData, hour: e.target.value})} />
-                                        <input type="number" className="form-input" placeholder="MM" onChange={e => setFormData({...formData, minute: e.target.value})} />
-                                        <select className="form-input" onChange={e => setFormData({...formData, period: e.target.value})}>
+                                        <input
+                                            type="number"
+                                            className="form-input"
+                                            placeholder="HH"
+                                            value={formData.hour}
+                                            onChange={e =>
+                                                setFormData({ ...formData, hour: e.target.value })
+                                            }
+                                        />
+                                        <input
+                                            type="number"
+                                            className="form-input"
+                                            placeholder="MM"
+                                            value={formData.minute}
+                                            onChange={e =>
+                                                setFormData({ ...formData, minute: e.target.value })
+                                            }
+                                        />
+                                        <select
+                                            className="form-input"
+                                            value={formData.period}
+                                            onChange={e =>
+                                                setFormData({ ...formData, period: e.target.value })
+                                            }
+                                        >
                                             <option>AM</option>
                                             <option>PM</option>
                                         </select>
@@ -467,7 +570,9 @@
                                                 key={p}
                                                 type="button"
                                                 className={`priority-btn ${p} ${formData.priority === p ? 'active' : ''}`}
-                                                onClick={() => setFormData({ ...formData, priority: p })}
+                                                onClick={() =>
+                                                    setFormData({ ...formData, priority: p })
+                                                }
                                             >
                                                 {p.toUpperCase()}
                                             </button>
@@ -475,9 +580,44 @@
                                     </div>
                                 </div>
 
-                                <div style={{display: 'flex', gap: '1rem', marginTop: '1.5rem', minHeight: '50px'}}>
-                                    <button className="btn-discard" style={{flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center'}} onClick={() => setIsModalOpen(false)}> Discard</button>
-                                    <button className="btn-save" style={{flex: 2, background: 'var(--primary-purple)', border: 'none', color: 'white', borderRadius: '1.2rem', fontWeight: 'bold', cursor: 'pointer', fontSize: '1rem'}} onClick={saveReminder}>Save Goal</button>
+                                <div
+                                    style={{
+                                        display: 'flex',
+                                        gap: '1rem',
+                                        marginTop: '1.5rem',
+                                        minHeight: '50px'
+                                    }}
+                                >
+                                    <button
+                                        className="btn-discard"
+                                        style={{
+                                            flex: 1,
+                                            height: '50px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center'
+                                        }}
+                                        onClick={() => setIsModalOpen(false)}
+                                    >
+                                        Discard
+                                    </button>
+
+                                    <button
+                                        className="btn-save"
+                                        style={{
+                                            flex: 2,
+                                            background: 'var(--primary-purple)',
+                                            border: 'none',
+                                            color: 'white',
+                                            borderRadius: '1.2rem',
+                                            fontWeight: 'bold',
+                                            cursor: 'pointer',
+                                            fontSize: '1rem'
+                                        }}
+                                        onClick={saveReminder}
+                                    >
+                                        Save Goal
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -486,49 +626,43 @@
             );
         };
 
-        // --- 6. MOUNTING ---
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<StudyReminderApp />);
     </script>
 
-<script>
-    window.addEventListener("load", function () {
-        const loading = document.getElementById("loadingScreen");
-        const content = document.getElementById("appContent");
-
-        // Small delay for smoother UX (optional)
-        setTimeout(() => {
-            loading.style.opacity = "0";
+    <script>
+        window.addEventListener("load", function () {
+            const loading = document.getElementById("loadingScreen");
+            const content = document.getElementById("appContent");
 
             setTimeout(() => {
-                loading.style.display = "none";
-                content.style.display = "block";
-            }, 300);
-        }, 500);
-    });
-</script>
+                loading.style.opacity = "0";
 
+                setTimeout(() => {
+                    loading.style.display = "none";
+                    if (content) content.style.display = "block";
+                }, 300);
+            }, 500);
+        });
+    </script>
 
-<!--custom cursor-->
-<div class="cursor-dot"></div>
-<div class="cursor-outline"></div>
+    <!-- custom cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
 
-<script>
-// JavaScript For Mouse Move
-const dot = document.querySelector(".cursor-dot");
-const outline = document.querySelector(".cursor-outline");
+    <script>
+        const dot = document.querySelector(".cursor-dot");
+        const outline = document.querySelector(".cursor-outline");
 
-window.addEventListener("mousemove", (e) => {
-    const { clientX, clientY } = e;
+        window.addEventListener("mousemove", (e) => {
+            const { clientX, clientY } = e;
 
-    dot.style.left = clientX + "px";
-    dot.style.top = clientY + "px";
+            dot.style.left = clientX + "px";
+            dot.style.top = clientY + "px";
 
-    outline.style.left = clientX + "px";
-    outline.style.top = clientY + "px";
-});
-</script>
-
-
+            outline.style.left = clientX + "px";
+            outline.style.top = clientY + "px";
+        });
+    </script>
 </body>
 </html>
