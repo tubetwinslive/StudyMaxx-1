@@ -1,2 +1,9 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://js.clerk.com https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://studymaxx-backend-production.up.railway.app https://*.clerk.accounts.dev https://api.clerk.com; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.com;
+  Content-Security-Policy:
+    default-src 'self';
+    script-src 'self' 'unsafe-inline' https://unpkg.com https://static.cloudflareinsights.com;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src 'self' https://fonts.gstatic.com data:;
+    connect-src 'self' https://studymaxx-backend-production.up.railway.app;
+    img-src 'self' data: blob:;
+    media-src 'self' blob:;
