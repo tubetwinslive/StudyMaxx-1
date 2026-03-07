@@ -41,6 +41,9 @@
             const [currentDate, setCurrentDate] = useState(new Date());
             const [reminders, setReminders] = useState({});
             const [smartPrompt, setSmartPrompt] = useState("");
+            // Loading and inline status for the AI-powered input
+            const [isSmartLoading, setIsSmartLoading] = useState(false);
+            const [smartMsg, setSmartMsg] = useState(null); // { type: 'success'|'error', text: string }
             const [isModalOpen, setIsModalOpen] = useState(false);
             const [activeDateKey, setActiveDateKey] = useState(null);
 
@@ -226,30 +229,40 @@
                 }
             }
 
+            // Submit natural-language reminder to backend AI endpoint
             const handleSmartReminder = async () => {
                 if (!smartPrompt.trim()) return;
-
+                setSmartMsg(null);
+                setIsSmartLoading(true);
                 try {
                     const headers = await getHeaders();
-
                     const res = await fetch(`${BACKEND_URL}/api/reminders/ai`, {
                         method: "POST",
                         headers,
                         body: JSON.stringify({ prompt: smartPrompt })
                     });
-
                     const data = await res.json();
-
                     if (!res.ok) {
-                        alert(data.error || "Failed to create reminder");
+                        const msg = data?.error || "Failed to create reminder";
+                        setSmartMsg({ type: 'error', text: msg });
+                        if (data?.code === "MISSING_TIME") {
+                            setSmartMsg({ type: 'error', text: "Please include a time, e.g., 'at 6 PM'." });
+                        } else if (data?.code === "DATE_UNCLEAR") {
+                            setSmartMsg({ type: 'error', text: "The date is unclear. Try 'tomorrow', 'in 3 days', or a specific date." });
+                        }
                         return;
                     }
-
                     await reloadReminders();
+                    setSmartMsg({
+                        type: 'success',
+                        text: `Reminder created: ${data.subject} on ${data.date} at ${data.time}`
+                    });
                     setSmartPrompt("");
                 } catch (err) {
                     console.error("AI reminder failed", err);
-                    alert("AI reminder failed");
+                    setSmartMsg({ type: 'error', text: "AI reminder failed. Please try again." });
+                } finally {
+                    setIsSmartLoading(false);
                 }
             };
 
@@ -384,13 +397,24 @@
                                 value={smartPrompt}
                                 onChange={(e) => setSmartPrompt(e.target.value)}
                                 onKeyDown={(e) => {
-                                    if (e.key === "Enter") handleSmartReminder();
+                                    if (e.key === "Enter" && !isSmartLoading) handleSmartReminder();
                                 }}
+                                disabled={isSmartLoading}
                             />
-                            <button className="smart-btn" onClick={handleSmartReminder}>
-                                Set Goal
+                            <button className="smart-btn" onClick={handleSmartReminder} disabled={isSmartLoading}>
+                                {isSmartLoading ? "Setting..." : "Set Goal"}
                             </button>
                         </div>
+                        {smartMsg && (
+                          <div style={{
+                            marginTop: '8px',
+                            fontSize: '0.85rem',
+                            color: smartMsg.type === 'success' ? '#22c55e' : '#f97316',
+                            fontWeight: '600'
+                          }}>
+                            {smartMsg.text}
+                          </div>
+                        )}
                     </div>
 
                     {/* Calendar Section */}
