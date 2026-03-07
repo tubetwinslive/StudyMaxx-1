@@ -34,7 +34,7 @@
 
     <script type="text/babel">
         const { useState, useEffect } = React;
-        const BACKEND_URL = "https://www.studymaxx.lk";
+        const BACKEND_URL = "https://studymaxx-backend-production.up.railway.app";
 
         const StudyReminderApp = () => {
             // --- 1. STATE MANAGEMENT ---
@@ -99,26 +99,23 @@
                 async function loadReminders() {
                     try {
                         const headers = await getHeaders();
-                        const res = await fetch(`${BACKEND_URL}/api/reminders`, {
-                            headers
-                        });
-
+                        const res = await fetch(`${BACKEND_URL}/api/reminders`, { headers });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const ct = res.headers.get('content-type') || '';
+                        if (!ct.includes('application/json')) throw new Error('Non-JSON response');
                         const data = await res.json();
-
                         const grouped = {};
                         data.forEach(rem => {
                             const key = rem.date;
                             if (!grouped[key]) grouped[key] = [];
                             grouped[key].push(rem);
                         });
-
                         setReminders(grouped);
                     } catch (err) {
                         console.error("Failed loading reminders", err);
                         setReminders(readLocal());
                     }
                 }
-
                 loadReminders();
             }, []);
 
@@ -142,20 +139,23 @@
 
             // --- 4. ACTIONS ---
             async function reloadReminders() {
-                const headers = await getHeaders();
-                const refreshed = await fetch(`${BACKEND_URL}/api/reminders`, {
-                    headers
-                });
-                const data = await refreshed.json();
-
-                const grouped = {};
-                data.forEach(rem => {
-                    const key = rem.date;
-                    if (!grouped[key]) grouped[key] = [];
-                    grouped[key].push(rem);
-                });
-
-                setReminders(grouped);
+                try {
+                    const headers = await getHeaders();
+                    const refreshed = await fetch(`${BACKEND_URL}/api/reminders`, { headers });
+                    if (!refreshed.ok) throw new Error(`HTTP ${refreshed.status}`);
+                    const ct = refreshed.headers.get('content-type') || '';
+                    if (!ct.includes('application/json')) throw new Error('Non-JSON response');
+                    const data = await refreshed.json();
+                    const grouped = {};
+                    data.forEach(rem => {
+                        const key = rem.date;
+                        if (!grouped[key]) grouped[key] = [];
+                        grouped[key].push(rem);
+                    });
+                    setReminders(grouped);
+                } catch (err) {
+                    console.error("Failed reload reminders", err);
+                }
             }
 
             async function saveReminder() {
@@ -241,9 +241,18 @@
                         headers,
                         body: JSON.stringify({ prompt: smartPrompt })
                     });
-                    const data = await res.json();
+                    // Safely read JSON if available
+                    let data = null;
+                    const ct = res.headers.get('content-type') || '';
+                    if (ct.includes('application/json')) {
+                        try { data = await res.json(); } catch {}
+                    }
                     if (!res.ok) {
-                        const msg = data?.error || "Failed to create reminder";
+                        if (res.status === 401) {
+                            setSmartMsg({ type: 'error', text: "Please sign in to create AI reminders." });
+                            return;
+                        }
+                        const msg = (data && data.error) ? data.error : `Failed to create reminder (HTTP ${res.status})`;
                         setSmartMsg({ type: 'error', text: msg });
                         if (data?.code === "MISSING_TIME") {
                             setSmartMsg({ type: 'error', text: "Please include a time, e.g., 'at 6 PM'." });
