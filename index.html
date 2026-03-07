@@ -451,8 +451,8 @@
             await Clerk.load();
             console.log("✅ Clerk loaded");
 
-            // const loginBtn = document.getElementById("loginBtn");
-            // const signupBtn = document.getElementById("signupBtn");
+          const loginBtn = document.getElementById("loginBtn");
+          const signupBtn = document.getElementById("signupBtn");
 
             // If user already logged in -> redirect them to dashboard
             if (Clerk.user) {
@@ -463,13 +463,17 @@
             }
 
             // If NOT logged in -> open modals
-            loginBtn.onclick = () => {
-                window.location.href="login.html?mode=signin";
-            };
+          if (loginBtn) {
+              loginBtn.onclick = () => {
+                  window.location.href = "login.html?mode=signin";
+              };
+          }
 
-            signupBtn.onclick = () => {
-                window.location.href="login.html?mode=signup";
-            };
+          if (signupBtn) {
+              signupBtn.onclick = () => {
+                  window.location.href = "login.html?mode=signup";
+              };
+          }
         } catch (err) {
             console.error("❌ Clerk failed:", err);
         }
