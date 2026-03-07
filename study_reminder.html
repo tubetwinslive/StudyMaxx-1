@@ -48,8 +48,9 @@
             const [isModalOpen, setIsModalOpen] = useState(false);
             const [activeDateKey, setActiveDateKey] = useState(null);
             const [formData, setFormData] = useState({ 
-                subject: '', hour: '', minute: '', period: 'AM', category: 'general', priority: 'low' 
+                subject: '', hour: '', minute: '', period: 'AM', category: 'general', priority: 'low'
             });
+            const [smartPrompt, setSmartPrompt] = useState("")
 
             const readLocal = () => {
                 try {
