@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StudyMaxx - AI Study Companion</title>
-    <link rel="icon" type="image/png" href="images/favicon.png" />
+    <link rel="icon" type="image/png" href="images/favicon.png">
+
 
     <link rel="stylesheet" href="css/global.css" />
     <link rel="stylesheet" href="css/home.css" />
@@ -43,20 +44,38 @@
 
             <nav class="nav">
                 <a href="#our-mission" class="nav-link">Mission</a>
-                <a href="#how-it-works" class="nav-link">How It Works</a>
                 <a href="#features" class="nav-link">Features</a>
                 <a href="#reviews" class="nav-link">Reviews</a>
                 <a href="team.html" class="nav-link">Team</a>
             </nav>
 
             <div class="header-actions">
-                <button
-                        class="cta-btn"
-                        id="getStartedBtn"
-                        onclick="document.getElementById('join-us').scrollIntoView({behavior:'smooth'})"
-                >
-                    Get Started
-                </button>
+                <button class="cta-btn" id="getStartedBtn" onclick="document.getElementById('join-us').scrollIntoView({behavior:'smooth'})">Get Started</button>
+
+                <!--                <button-->
+                <!--                        id="theme-toggle"-->
+                <!--                        class="theme-toggle"-->
+                <!--                        aria-label="Toggle dark and light mode"-->
+                <!--                >-->
+                <!--                    <svg-->
+                <!--                            viewBox="0 0 24 24"-->
+                <!--                            fill="none"-->
+                <!--                            stroke="currentColor"-->
+                <!--                            strokeWidth="2"-->
+                <!--                            strokeLinecap="round"-->
+                <!--                            strokeLinejoin="round"-->
+                <!--                    >-->
+                <!--                        <circle cx="12" cy="12" r="5" />-->
+                <!--                        <line x1="12" y1="1" x2="12" y2="3" />-->
+                <!--                        <line x1="12" y1="21" x2="12" y2="23" />-->
+                <!--                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />-->
+                <!--                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />-->
+                <!--                        <line x1="1" y1="12" x2="3" y2="12" />-->
+                <!--                        <line x1="21" y1="12" x2="23" y2="12" />-->
+                <!--                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />-->
+                <!--                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />-->
+                <!--                    </svg>-->
+                <!--                </button>-->
 
                 <button id="menu-toggle" class="menu-toggle" aria-label="Open Menu">
                     <span></span>
@@ -74,17 +93,12 @@
             <source src="images/hero.mp4" type="video/mp4" />
             Your browser does not support the video tag.
         </video>
-        <div class="hero-overlay"></div>
-        <div class="hero-grid"></div>
-        <div class="hero-noise"></div>
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
-        <div class="hero-spotlight"></div>
     </div>
 
     <div class="container">
         <div class="hero-content">
-            <div class="hero-eyebrow">AI-Powered Learning for Sri Lankan Students</div>
             <div id="greeting-root-hero"></div>
 
             <h1 class="hero-title">
@@ -95,15 +109,12 @@
             </h1>
 
             <p class="hero-subtitle">
-                Your intelligent study companion that adapts to your learning style,
-                helps you stay organized, and turns pressure into progress.
+                Your intelligent study companion that adapts to your learning style
             </p>
 
             <div class="hero-buttons">
                 <button class="btn btn-primary" href="#features">Start Learning</button>
-                <button class="btn btn-secondary" href="#how-it-works">See How It Works</button>
             </div>
-
         </div>
     </div>
 </section>
@@ -133,9 +144,9 @@
 
         <div class="mission-tiles">
             <div class="minimal-tile">
-                <span class="tile-icon">
-                    <img src="images/mission/mission_growth.png" alt="Growth" />
-                </span>
+            <span class="tile-icon"
+            ><img src="images/mission/mission_growth.png" alt="Growth"
+            /></span>
                 <div class="tile-text">
                     <h4>Personalized Growth</h4>
                     <p>Tailoring every study session to your unique learning pace.</p>
@@ -143,9 +154,9 @@
             </div>
 
             <div class="minimal-tile">
-                <span class="tile-icon">
-                    <img src="images/mission/mission_efficiency.png" alt="Efficiency" />
-                </span>
+            <span class="tile-icon"
+            ><img src="images/mission/mission_efficiency.png" alt="Efficiency"
+            /></span>
                 <div class="tile-text">
                     <h4>AI Efficiency</h4>
                     <p>Leveraging cutting-edge tech to save you hours of manual work.</p>
@@ -153,48 +164,13 @@
             </div>
 
             <div class="minimal-tile">
-                <span class="tile-icon">
-                    <img src="images/mission/mission_support.png" alt="Support" />
-                </span>
+            <span class="tile-icon"
+            ><img src="images/mission/mission_support.png" alt="Support"
+            /></span>
                 <div class="tile-text">
                     <h4>Student Support</h4>
                     <p>Building a community where every student has the tools to succeed.</p>
                 </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section id="how-it-works" class="how-it-works ai-grid">
-    <div class="container">
-        <h2 class="section-title">
-            <span class="title-word">How</span>
-            <span class="title-word">It</span>
-            <span class="title-word">Works</span>
-        </h2>
-
-        <p class="section-description">
-            From raw notes to focused revision, StudyMaxx transforms the way students prepare,
-            practice, and perform.
-        </p>
-
-        <div class="how-grid">
-            <div class="how-card js-3d-card">
-                <div class="how-step">01</div>
-                <h3>Upload Your Material</h3>
-                <p>Add lecture notes, topics, and study content you want to master.</p>
-            </div>
-
-            <div class="how-card js-3d-card">
-                <div class="how-step">02</div>
-                <h3>AI Understands It</h3>
-                <p>StudyMaxx analyzes your content and turns it into personalized learning support.</p>
-            </div>
-
-            <div class="how-card js-3d-card">
-                <div class="how-step">03</div>
-                <h3>Learn Smarter</h3>
-                <p>Get tutoring, flashcards, schedules, and focus tools tailored to your goals.</p>
             </div>
         </div>
     </div>
@@ -232,9 +208,9 @@
                     <h3>Flashcards</h3>
                     <p>Create custom cards from notes automatically</p>
                     <div class="icon-box">
-                        <span class="feature-icon">
-                            <img src="images/icon/icon_flashcard.gif" alt="flashcards" />
-                        </span>
+                <span class="feature-icon"
+                ><img src="images/icon/icon_flashcard.gif" alt="flashcards"
+                /></span>
                     </div>
                     <div class="card-accent"></div>
                 </a>
@@ -245,9 +221,9 @@
                     <h3>Pomodoro</h3>
                     <p>Stay focused and boost your productivity with the Pomodoro Timer</p>
                     <div class="icon-box">
-                        <span class="feature-icon">
-                            <img src="images/icon/icon_timer.gif" alt="timer" />
-                        </span>
+                <span class="feature-icon"
+                ><img src="images/icon/icon_timer.gif" alt="timer"
+                /></span>
                     </div>
                     <div class="card-accent"></div>
                 </a>
@@ -287,7 +263,7 @@
                 <div class="review-card testimonial-slide" data-index="0">
                     <div class="review-header">
                         <div class="avatar avatar-1">
-                            <img src="images/review/siluna.jpeg" alt="siluna" />
+                            <img src="images/review/siluna.jpeg" alt="siluna" >
                         </div>
                         <div>
                             <h4>Siluna Pathirana</h4>
@@ -303,7 +279,7 @@
                 <div class="review-card testimonial-slide" data-index="1">
                     <div class="review-header">
                         <div class="avatar avatar-2">
-                            <img src="images/review/onela.jpeg" alt="onela" />
+                            <img src="images/review/onela.jpeg" alt="onela" >
                         </div>
                         <div>
                             <h4>Onela Silva</h4>
@@ -319,7 +295,7 @@
                 <div class="review-card testimonial-slide" data-index="2">
                     <div class="review-header">
                         <div class="avatar avatar-3">
-                            <img src="images/review/sanjana.jpeg" alt="sanjana" />
+                            <img src="images/review/sanjana.jpeg" alt="sanjana" >
                         </div>
                         <div>
                             <h4>Sanjana Karannagoda</h4>
@@ -362,12 +338,14 @@
 <div id="react-root" style="margin-top: 40px; display: none"></div>
 <div id="back-to-top-root"></div>
 
+<!--  Clerk script MUST NOT be async -->
 <script
         crossorigin="anonymous"
         data-clerk-publishable-key="pk_test_YW1hemVkLWJhcm5hY2xlLTEzLmNsZXJrLmFjY291bnRzLmRldiQ"
         src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
 ></script>
 
+<!-- React/Babel script -->
 <script type="text/babel">
     const { useState, useEffect } = React;
 
@@ -423,18 +401,17 @@
                     position: "fixed",
                     bottom: "100px",
                     right: "30px",
-                    width: "52px",
-                    height: "52px",
+                    width: "50px",
+                    height: "50px",
                     borderRadius: "50%",
-                    background: "linear-gradient(135deg, var(--primary-purple), var(--purple-lighter))",
+                    background: "var(--primary-purple)",
                     color: "white",
-                    border: "1px solid rgba(255,255,255,0.08)",
+                    border: "none",
                     cursor: "pointer",
                     zIndex: 90,
                     opacity: isVisible ? 1 : 0,
                     transform: isVisible ? "scale(1)" : "scale(0.8)",
-                    transition: "opacity 0.3s, transform 0.3s, box-shadow 0.3s",
-                    boxShadow: "0 10px 30px rgba(147, 51, 234, 0.35)",
+                    transition: "opacity 0.3s, transform 0.3s",
                 }}
                 aria-label="Back to top"
             >
@@ -450,6 +427,7 @@
         <BackToTop />
     );
 
+    // Custom cursor logic
     const dot = document.getElementById("cursor-dot");
     const outline = document.getElementById("cursor-outline");
 
@@ -457,9 +435,11 @@
         const posX = e.clientX;
         const posY = e.clientY;
 
+        // Move the solid dot instantly
         dot.style.left = `${posX}px`;
         dot.style.top = `${posY}px`;
 
+        // Move the outline (CSS transition handles the smooth follow)
         outline.style.left = `${posX}px`;
         outline.style.top = `${posY}px`;
     });
@@ -471,18 +451,24 @@
             await Clerk.load();
             console.log("✅ Clerk loaded");
 
+            // const loginBtn = document.getElementById("loginBtn");
+            // const signupBtn = document.getElementById("signupBtn");
+
+            // If user already logged in -> redirect them to dashboard
             if (Clerk.user) {
                 console.log("✅ User already signed in");
                 window.location.href = "dashboard.html";
+
                 return;
             }
 
+            // If NOT logged in -> open modals
             loginBtn.onclick = () => {
-                window.location.href = "login.html?mode=signin";
+                window.location.href="login.html?mode=signin";
             };
 
             signupBtn.onclick = () => {
-                window.location.href = "login.html?mode=signup";
+                window.location.href="login.html?mode=signup";
             };
         } catch (err) {
             console.error("❌ Clerk failed:", err);
