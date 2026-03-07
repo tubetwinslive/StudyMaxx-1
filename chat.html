@@ -606,15 +606,17 @@
   }
 
   async function startApp() {
-    await Clerk.load();
+    await window.Clerk.load();
 
-    if (!Clerk.user) {
-      alert("Please sign in first");
+    const session = window.Clerk.session;
+
+    if (!session) {
       window.location.href = "index.html";
       return;
     }
 
-    const firstName = Clerk.user.firstName || "Friend";
+    const user = window.Clerk.user;
+    const firstName = user?.firstName || "Friend";
 
     ReactDOM.createRoot(document.getElementById("ai-chat-root")).render(
             <MinimalChatApp userName={firstName} />
