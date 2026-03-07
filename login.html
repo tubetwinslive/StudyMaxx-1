@@ -23,10 +23,11 @@
 
     <!-- Clerk (same CDN + key as dashboard & index) -->
     <script
+            async
             crossorigin="anonymous"
             data-clerk-publishable-key="pk_test_YW1hemVkLWJhcm5hY2xlLTEzLmNsZXJrLmFjY291bnRzLmRldiQ"
-            src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
-    ></script>
+            src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.js">
+    </script>
 
 </head>
 
@@ -36,7 +37,6 @@
 <!-- Animated background glow -->
 <div class="bg-glow"></div>
 
-<div id="auth-container"></div>
 
 <!-- Header with back link -->
 <header class="login-header">
