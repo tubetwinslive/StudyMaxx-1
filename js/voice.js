@@ -21,6 +21,7 @@ const startBtn = $("startBtn");
 const stopBtn = $("stopBtn");
 const muteBtn = $("muteBtn");
 const muteLabel = $("muteLabel");
+const langBtn = $("langBtn");
 const loadingScreen = $("loadingScreen");
 const appContent = $("appContent");
 
@@ -31,6 +32,9 @@ let currentSessionId = null;
 let currentAudio = null;
 let isMuted = false;
 let isBusy = false;
+
+// language mode: "en" | "si"
+let currentLang = localStorage.getItem("voice_lang") || "en";
 
 // ===============================
 // UI HELPERS
@@ -60,7 +64,27 @@ function hardStop() {
     isBusy = false;
     if (startBtn) startBtn.disabled = false;
     setOrb("idle");
-    setStatus("⏹️ Stopped.");
+    setStatus(currentLang === "si" ? "⏹️ නවතා ඇත." : "⏹️ Stopped.");
+}
+
+function updateLangUI() {
+    if (!langBtn) return;
+
+    const isSinhala = currentLang === "si";
+    langBtn.textContent = isSinhala ? "සි" : "EN";
+    langBtn.setAttribute("aria-pressed", String(isSinhala));
+    langBtn.title = isSinhala ? "Switch to English" : "සිංහලට මාරු වන්න";
+
+    if (!isBusy) {
+        setStatus(isSinhala ? "ආරම්භ කිරීමට Start ඔබන්න" : "Tap Start to begin");
+    }
+}
+
+function toggleLanguage() {
+    if (isBusy) return;
+    currentLang = currentLang === "en" ? "si" : "en";
+    localStorage.setItem("voice_lang", currentLang);
+    updateLangUI();
 }
 
 // ===============================
@@ -72,7 +96,9 @@ async function ensureMicPermission() {
         stream.getTracks().forEach(t => t.stop());
         return true;
     } catch {
-        setStatus("Microphone blocked. Allow access.");
+        setStatus(currentLang === "si"
+            ? "මයික්‍රෆෝනයට අවසර දෙන්න."
+            : "Microphone blocked. Allow access.");
         return false;
     }
 }
@@ -95,6 +121,7 @@ async function recordWithSilence(maxDuration = 15000, silenceMs = 1200) {
 
     let silenceStart = null;
     const startTime = Date.now();
+    let stopped = false;
 
     recorder.ondataavailable = e => {
         if (e.data.size > 0) chunks.push(e.data);
@@ -110,6 +137,12 @@ async function recordWithSilence(maxDuration = 15000, silenceMs = 1200) {
 
     recorder.start();
 
+    function safeStop() {
+        if (stopped) return;
+        stopped = true;
+        if (recorder.state === "recording") recorder.stop();
+    }
+
     function detect() {
         analyser.getByteTimeDomainData(data);
         let sum = 0;
@@ -121,12 +154,12 @@ async function recordWithSilence(maxDuration = 15000, silenceMs = 1200) {
 
         if (volume < 0.02) {
             if (!silenceStart) silenceStart = Date.now();
-            if (Date.now() - silenceStart > silenceMs) recorder.stop();
+            if (Date.now() - silenceStart > silenceMs) safeStop();
         } else {
             silenceStart = null;
         }
 
-        if (Date.now() - startTime > maxDuration) recorder.stop();
+        if (Date.now() - startTime > maxDuration) safeStop();
         if (recorder.state === "recording") requestAnimationFrame(detect);
     }
 
@@ -142,10 +175,11 @@ async function getToken() {
     return await window.Clerk.session.getToken();
 }
 
-async function transcribe(blob) {
+async function transcribe(blob, lang = "en") {
     const token = await getToken();
     const fd = new FormData();
     fd.append("audio", blob);
+    fd.append("lang", lang);
 
     const res = await fetch(`${API_BASE}/api/transcribe`, {
         method: "POST",
@@ -158,25 +192,32 @@ async function transcribe(blob) {
     return (data.text || "").trim();
 }
 
-async function chat(message, lang = "auto") {
+async function chat(message, lang = "en") {
     const token = await getToken();
     const res = await fetch(`${API_BASE}/api/chat`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+        },
         body: JSON.stringify({ message, chatId, lang })
     });
+
     if (!res.ok) throw new Error("Chat failed");
     const data = await res.json();
     return (data.response || "").trim();
 }
 
-async function speak(text, lang = "auto") {
+async function speak(text, lang = "en") {
     if (isMuted) return;
     const token = await getToken();
 
     const res = await fetch(`${API_BASE}/api/tts`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+        },
         body: JSON.stringify({ text, lang })
     });
 
@@ -188,7 +229,10 @@ async function speak(text, lang = "auto") {
 
     currentAudio = new Audio(url);
     await new Promise((resolve, reject) => {
-        currentAudio.onended = () => { URL.revokeObjectURL(url); resolve(); };
+        currentAudio.onended = () => {
+            URL.revokeObjectURL(url);
+            resolve();
+        };
         currentAudio.onerror = reject;
         currentAudio.play().catch(reject);
     });
@@ -210,33 +254,40 @@ if (startBtn) {
 
         try {
             setOrb("listening");
-            setStatus("🎤 Listening...");
+            setStatus(currentLang === "si" ? "🎤 අසමින්..." : "🎤 Listening...");
 
             const audioBlob = await recordWithSilence();
             if (currentSessionId !== sessionId) return;
 
             setOrb("thinking");
-            setStatus("📝 Transcribing...");
-            const userText = await transcribe(audioBlob);
-            if (!userText) throw new Error("No speech detected");
+            setStatus(currentLang === "si" ? "📝 වචන හඳුනාගනිමින්..." : "📝 Transcribing...");
+            const userText = await transcribe(audioBlob, currentLang);
+
+            if (!userText) {
+                throw new Error("No speech detected");
+            }
 
             setStatus(`👤 ${userText}`);
             setOrb("thinking");
 
-            const aiText = await chat(userText, "auto");
+            const aiText = await chat(userText, currentLang);
             if (!aiText) throw new Error("No AI response");
 
             setOrb("speaking");
-            setStatus("🔊 Speaking...");
-            await speak(aiText, "auto");
+            setStatus(currentLang === "si" ? "🔊 කතා කරමින්..." : "🔊 Speaking...");
+            await speak(aiText, currentLang);
 
             setOrb("idle");
-            setStatus("✨ Ready!");
+            setStatus(currentLang === "si" ? "✨ සූදානම්!" : "✨ Ready!");
         } catch (err) {
             if (currentSessionId === sessionId) {
                 console.error(err);
                 setOrb("idle");
-                setStatus("❌ Try speaking clearly.");
+                setStatus(
+                    currentLang === "si"
+                        ? "❌ කරුණාකර පැහැදිලිව කතා කරන්න."
+                        : "❌ Try speaking clearly."
+                );
             }
         } finally {
             if (currentSessionId === sessionId) {
@@ -263,8 +314,13 @@ if (muteBtn) {
     muteBtn.addEventListener("click", () => {
         isMuted = !isMuted;
         if (muteLabel) muteLabel.textContent = isMuted ? "Unmute" : "Mute";
+        if (muteBtn) muteBtn.classList.toggle("muted", isMuted);
         if (isMuted) stopAudio();
     });
+}
+
+if (langBtn) {
+    langBtn.addEventListener("click", toggleLanguage);
 }
 
 // ===============================
@@ -274,18 +330,21 @@ window.addEventListener("load", async () => {
     if (loadingScreen) loadingScreen.style.opacity = "0";
     if (appContent) appContent.style.display = "block";
 
-    // Clerk load and session check
     try {
         await Clerk.load();
         if (!Clerk.user) {
             alert("Please sign in first");
             window.location.href = "index.html";
+            return;
         }
     } catch (err) {
         console.error("Clerk load failed", err);
         alert("Error loading authentication.");
         window.location.href = "index.html";
+        return;
     }
+
+    updateLangUI();
 
     setTimeout(() => {
         if (loadingScreen) loadingScreen.style.display = "none";
@@ -296,6 +355,6 @@ window.addEventListener("load", async () => {
 // KEYBOARD SHORTCUTS
 // ===============================
 window.addEventListener("keydown", e => {
-    if (e.key === "S" || e.key === "s") stopBtn.click();
-    if (e.key === "Escape") backBtn.click();
+    if (e.key === "S" || e.key === "s") stopBtn?.click();
+    if (e.key === "Escape") backBtn?.click();
 });
