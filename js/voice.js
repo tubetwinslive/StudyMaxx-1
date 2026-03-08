@@ -351,6 +351,25 @@ window.addEventListener("load", async () => {
     }, 300);
 });
 
+const outline = document.getElementById("cursor-outline");
+const interactables = document.querySelectorAll("a, button, .js-3d-card, .how-card");
+
+interactables.forEach((el) => {
+    el.addEventListener("mouseenter", () => {
+        if (!outline) return;
+        outline.style.width = "60px";
+        outline.style.height = "60px";
+        outline.style.backgroundColor = "rgba(147, 51, 234, 0.1)";
+    });
+
+    el.addEventListener("mouseleave", () => {
+        if (!outline) return;
+        outline.style.width = "40px";
+        outline.style.height = "40px";
+        outline.style.backgroundColor = "transparent";
+    });
+});
+
 // ===============================
 // KEYBOARD SHORTCUTS
 // ===============================
