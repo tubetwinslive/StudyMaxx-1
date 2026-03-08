@@ -10,23 +10,26 @@ window.addEventListener("mousemove", (e) => {
     outline.style.top = `${posY}px`;
 });
 
-const interactables = document.querySelectorAll("a, button, .js-3d-card, .how-card");
+// Delay to ensure React has rendered the elements
+setTimeout(() => {
+    const interactables = document.querySelectorAll("a, button, .js-3d-card, .how-card, .history-item");
 
-interactables.forEach((el) => {
-    el.addEventListener("mouseenter", () => {
-        if (!outline) return;
-        outline.style.width = "60px";
-        outline.style.height = "60px";
-        outline.style.backgroundColor = "rgba(147, 51, 234, 0.1)";
-    });
+    interactables.forEach((el) => {
+        el.addEventListener("mouseenter", () => {
+            if (!outline) return;
+            outline.style.width = "60px";
+            outline.style.height = "60px";
+            outline.style.backgroundColor = "rgba(147, 51, 234, 0.1)";
+        });
 
-    el.addEventListener("mouseleave", () => {
-        if (!outline) return;
-        outline.style.width = "40px";
-        outline.style.height = "40px";
-        outline.style.backgroundColor = "transparent";
+        el.addEventListener("mouseleave", () => {
+            if (!outline) return;
+            outline.style.width = "40px";
+            outline.style.height = "40px";
+            outline.style.backgroundColor = "transparent";
+        });
     });
-});
+}, 500);
 
 window.addEventListener("load", function () {
     const loading = document.getElementById("loadingScreen");
