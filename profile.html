@@ -7,8 +7,6 @@
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="stylesheet" href="css/profile.css" />
 
-
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -275,18 +273,35 @@
   }
 
   function StudyStats() {
-    const stats = [
-      { icon: <ClockIcon />,  label: "Study Hours",  value: "127h", sub: "+12h this week", color: "#8b5cf6" },
-      { icon: <BrainIcon />,  label: "AI Sessions",  value: "84",   sub: "15 this week",   color: "#06b6d4" },
-      { icon: <LayersIcon />, label: "Flashcards",   value: "342",  sub: "86% mastered",   color: "#10b981" },
-      { icon: <TargetIcon />, label: "Study Streak", value: "14",   sub: "days in a row",  color: "#f59e0b" },
+    const [stats, setStats] = React.useState({
+      sessions: 0,
+      aiSessions: 0,
+      materials: 0
+    });
+
+    React.useEffect(() => {
+      fetch("https://studymaxx.lk/api/profile/stats", {
+        credentials: "include"
+      })
+              .then(res => res.json())
+              .then(data => {
+                setStats(data);
+              })
+              .catch(err => console.error("Stats load error:", err));
+    }, []);
+
+    const statsList = [
+      { icon: <ClockIcon />,  label: "Study Sessions", value: stats.sessions,   sub: "Completed sessions", color: "#8b5cf6" },
+      { icon: <BrainIcon />,  label: "AI Chats",       value: stats.aiSessions, sub: "AI tutor sessions",  color: "#06b6d4" },
+      { icon: <LayersIcon />, label: "Materials",      value: stats.materials,  sub: "Uploaded files",     color: "#10b981" },
+      { icon: <TargetIcon />, label: "Study Streak",   value: "Coming soon",    sub: "Daily study",        color: "#f59e0b" },
     ];
 
     return (
             <div>
               <h3 className="section-heading">Study Overview</h3>
               <div className="stats-grid">
-                {stats.map((s) => <StatCard key={s.label} {...s} />)}
+                {statsList.map((s) => <StatCard key={s.label} {...s} />)}
               </div>
             </div>
     );
