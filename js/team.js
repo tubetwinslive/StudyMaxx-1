@@ -1,5 +1,4 @@
 window.addEventListener("load", async () => {
-
     const profileArea = document.getElementById("profileArea");
     const getStartedBtn = document.getElementById("getStartedBtn");
     const dropdown = document.getElementById("profileDropdown");
@@ -11,7 +10,7 @@ window.addEventListener("load", async () => {
 
     function showLoggedOutUI() {
         if (profileArea) profileArea.style.display = "none";
-        if (getStartedBtn) getStartedBtn.style.display = "";
+        if (getStartedBtn) getStartedBtn.style.display = "inline-block";
     }
 
     function showLoggedInUI() {
@@ -22,33 +21,25 @@ window.addEventListener("load", async () => {
     try {
         await Clerk.load();
 
-        if (!Clerk.user) {
+        console.log("Clerk user:", Clerk.user);
+        console.log("Clerk session:", Clerk.session);
+
+        if (!Clerk.session || !Clerk.user) {
             showLoggedOutUI();
             return;
         }
 
-        // Logged in
         showLoggedInUI();
 
         const user = Clerk.user;
-
-        const name =
-            user.fullName ||
-            user.firstName ||
-            user.username ||
-            "StudyMaxx User";
-
-        const email =
-            user.primaryEmailAddress?.emailAddress ||
-            "No email found";
-
+        const name = user.fullName || user.firstName || user.username || "StudyMaxx User";
+        const email = user.primaryEmailAddress?.emailAddress || "No email found";
         const avatar = user.imageUrl || "";
 
-        if (userNameEl) userNameEl.innerText = name;
-        if (userEmailEl) userEmailEl.innerText = email;
+        if (userNameEl) userNameEl.textContent = name;
+        if (userEmailEl) userEmailEl.textContent = email;
         if (userAvatarEl) userAvatarEl.src = avatar;
 
-        //  DROPDOWN TOGGLE
         if (profileArea && dropdown) {
             profileArea.addEventListener("click", (e) => {
                 e.stopPropagation();
@@ -62,7 +53,6 @@ window.addEventListener("load", async () => {
             });
         }
 
-        //  LOGOUT
         if (logoutBtn) {
             logoutBtn.addEventListener("click", async () => {
                 await Clerk.signOut();
@@ -70,7 +60,6 @@ window.addEventListener("load", async () => {
             });
         }
 
-        //  VIEW PROFILE
         if (viewProfileBtn) {
             viewProfileBtn.addEventListener("click", () => {
                 window.location.href = "profile.html";
