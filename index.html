@@ -452,12 +452,11 @@
 
         // Make buttons work no matter what
         loginBtn.onclick = () => {
-            window.location.href = "login.html?mode=signin";
+            window.location.href = "/login?mode=signin";
         };
 
         signupBtn.onclick = () => {
-            window.location.href = "login.html?mode=signup";
-        };
+            window.location.href = "/login?mode=signup";        };
 
         try {
             await Clerk.load();

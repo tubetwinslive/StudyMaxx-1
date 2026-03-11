@@ -77,22 +77,17 @@
 
             //if user press signup then signup form appears
             if (mode === "signup") {
-                Clerk.mountSignUp(
-                    document.getElementById("sign-in"),
-                    {
-                        afterSignInUrl: "dashboard.html",
-                        afterSignUpUrl: "dashboard.html"
-                    }
-                );
+                Clerk.mountSignUp(document.getElementById("sign-in"), {
+                    afterSignInUrl: "https://studymaxx.lk/dashboard.html",
+                    afterSignUpUrl: "https://studymaxx.lk/dashboard.html"
+                });
             }
             //if the user press login signin form appears
             else{
-                Clerk.mountSignIn(
-                    document.getElementById("sign-in"),
-                    {
-                        afterSignInUrl: "dashboard.html",
-                        afterSignUpUrl: "dashboard.html"
-                    });
+                Clerk.mountSignIn(document.getElementById("sign-in"), {
+                    afterSignInUrl: "https://studymaxx.lk/dashboard.html",
+                    afterSignUpUrl: "https://studymaxx.lk/dashboard.html"
+                });
             }
 
         } catch (err) {
