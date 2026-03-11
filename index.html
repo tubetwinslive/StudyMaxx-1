@@ -447,31 +447,27 @@
 
 <script>
     window.addEventListener("load", async () => {
+        const loginBtn = document.getElementById("loginBtn");
+        const signupBtn = document.getElementById("signupBtn");
+
+        // Make buttons work no matter what
+        loginBtn.onclick = () => {
+            window.location.href = "login.html?mode=signin";
+        };
+
+        signupBtn.onclick = () => {
+            window.location.href = "login.html?mode=signup";
+        };
+
         try {
             await Clerk.load();
-            console.log("✅ Clerk loaded");
+            console.log("Clerk loaded");
 
-            const loginBtn = document.getElementById("loginBtn");
-            const signupBtn = document.getElementById("signupBtn");
-
-            // If user already logged in -> redirect them to dashboard
             if (Clerk.user) {
-                console.log("✅ User already signed in");
                 window.location.href = "dashboard.html";
-
-                return;
             }
-
-            // If NOT logged in -> open modals
-            loginBtn.onclick = () => {
-                window.location.href="login.html?mode=signin";
-            };
-
-            signupBtn.onclick = () => {
-                window.location.href="login.html?mode=signup";
-            };
         } catch (err) {
-            console.error("❌ Clerk failed:", err);
+            console.error("Clerk failed:", err);
         }
     });
 </script>
