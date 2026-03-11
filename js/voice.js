@@ -351,7 +351,6 @@ window.addEventListener("load", async () => {
     }, 300);
 });
 
-const outline = document.getElementById("cursor-outline");
 const interactables = document.querySelectorAll("a, button, .js-3d-card, .how-card");
 
 interactables.forEach((el) => {
@@ -368,6 +367,24 @@ interactables.forEach((el) => {
         outline.style.height = "40px";
         outline.style.backgroundColor = "transparent";
     });
+});
+
+const dot = document.getElementById("cursor-dot");
+const outline = document.getElementById("cursor-outline");
+
+window.addEventListener("mousemove", (e) => {
+    const x = e.clientX;
+    const y = e.clientY;
+
+    if (dot) {
+        dot.style.left = x + "px";
+        dot.style.top = y + "px";
+    }
+
+    if (outline) {
+        outline.style.left = x + "px";
+        outline.style.top = y + "px";
+    }
 });
 
 // ===============================
