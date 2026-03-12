@@ -453,13 +453,12 @@
 
         // Make buttons work no matter what
         loginBtn.onclick = () => {
-            window.location.href = "/login.html?mode=signin";
+            window.location.href = "https://studymaxx.lk/login.html?mode=signin";
         };
 
         signupBtn.onclick = () => {
-            window.location.href = "/login.html?mode=signup";
+            window.location.href = "https://studymaxx.lk/login.html?mode=signup";
         };
-
         try {
             await Clerk.load();
             console.log("Clerk loaded");
