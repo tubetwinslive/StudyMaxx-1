@@ -276,14 +276,37 @@
     });
 
     React.useEffect(() => {
-      fetch("https://studymaxx.lk/api/profile/stats", {
-        credentials: "include"
-      })
-              .then(res => res.json())
-              .then(data => {
-                setStats(data);
-              })
-              .catch(err => console.error("Stats load error:", err));
+      async function loadStats() {
+        try {
+          // wait for Clerk
+          await Clerk.load();
+
+          // get auth token
+          const token = await Clerk.session.getToken();
+
+          const res = await fetch(
+                  "https://studymaxx-backend-production.up.railway.app/api/sessions",
+                  {
+                    headers: {
+                      "Authorization": `Bearer ${token}`
+                    }
+                  }
+          );
+
+          const data = await res.json();
+
+          setStats({
+            sessions: data.sessions || 0,
+            aiSessions: 0,
+            materials: 0
+          });
+
+        } catch (err) {
+          console.error("Stats load error:", err);
+        }
+      }
+
+      loadStats();
     }, []);
 
     const statsList = [
