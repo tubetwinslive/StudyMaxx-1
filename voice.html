@@ -115,24 +115,10 @@
     </main>
 </div>
 
-<!-- load clerk -->
 <script
-        async
         crossorigin="anonymous"
         data-clerk-publishable-key="pk_live_Y2xlcmsuc3R1ZHltYXh4LmxrJA"
         src="https://clerk.studymaxx.lk/npm/@clerk/clerk-js@latest/dist/clerk.browser.js">
-</script>
-
-<script>
-    window.addEventListener("load", async () => {
-        await Clerk.load();
-
-        // If not logged in, block this page
-        if (!Clerk.user) {
-            alert("Please sign in first");
-            window.location.href = "index.html";
-        }
-    });
 </script>
 
 <script src="js/voice.js"></script>

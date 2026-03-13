@@ -351,6 +351,9 @@ window.addEventListener("load", async () => {
     }, 300);
 });
 
+const dot = document.getElementById("cursor-dot");
+const outline = document.getElementById("cursor-outline");
+
 const interactables = document.querySelectorAll("a, button, .js-3d-card, .how-card");
 
 interactables.forEach((el) => {
@@ -369,8 +372,6 @@ interactables.forEach((el) => {
     });
 });
 
-const dot = document.getElementById("cursor-dot");
-const outline = document.getElementById("cursor-outline");
 
 window.addEventListener("mousemove", (e) => {
     const x = e.clientX;
