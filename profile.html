@@ -267,10 +267,19 @@
             </div>
     );
   }
+  async function loadSessionCount() {
+    try {
+      const data = await apiFetch("/api/sessions", { method: "GET" });
+      sessions = Number(data.sessions || 0);
+      if (sessionCount) sessionCount.textContent = String(sessions);
+    } catch (e) {
+      console.warn("Failed to load pomodoro sessions:", e);
+    }
+  }
 
   function StudyStats() {
     const [stats, setStats] = React.useState({
-      sessions: 0,
+      sessions: loadSessionCount(),
       aiSessions: 0,
       materials: 0
     });
