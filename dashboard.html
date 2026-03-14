@@ -351,11 +351,17 @@
       const hour = new Date().getHours();
       let newGreeting;
 
-      if (hour < 12) newGreeting = "Good Morning!";
-      else if (hour < 18) newGreeting = "Good Afternoon!";
-      else newGreeting = "Good Evening!";
+      if (hour < 12) newGreeting = "Good Morning";
+      else if (hour < 18) newGreeting = "Good Afternoon";
+      else newGreeting = "Good Evening";
 
-      setGreeting(newGreeting);
+      let name = "";
+
+      if (window.Clerk && Clerk.user) {
+        name = Clerk.user.firstName || Clerk.user.fullName || "";
+      }
+
+      setGreeting(`${newGreeting}${name ? ", " + name : ""}!`);
     }, []);
 
     return (
