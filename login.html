@@ -63,35 +63,33 @@
 <script>
     window.addEventListener("load", async () => {
         try {
-            await Clerk.load();
+        await Clerk.load();
 
-            // If user already logged in -> redirect them to dashboard
-            if (Clerk.user) {
-                console.log("✅ User already signed in");
-                window.location.href = "/dashboard.html";
+        // If session is still valid, skip login page
+        if (Clerk.user && Clerk.session) {
+        window.location.replace("/dashboard.html");
+        return;
+    }
 
-                return;
-            }
+        const params = new URLSearchParams(window.location.search);
+        const mode = params.get("mode");
 
-            const params = new URLSearchParams(window.location.search);
-            const mode = params.get("mode");
-
-            if (mode === "signup") {
-                Clerk.mountSignUp(document.getElementById("sign-in"), {
-                    afterSignInUrl: "https://studymaxx.lk/dashboard.html",
-                    afterSignUpUrl: "https://studymaxx.lk/dashboard.html"
-                });
-            } else {
-                Clerk.mountSignIn(document.getElementById("sign-in"), {
-                    afterSignInUrl: "https://studymaxx.lk/dashboard.html",
-                    afterSignUpUrl: "https://studymaxx.lk/dashboard.html"
-                });
-            }
-
-        } catch (err) {
-            console.error("❌ Clerk failed:", err);
-        }
+        if (mode === "signup") {
+        Clerk.mountSignUp(document.getElementById("sign-in"), {
+        afterSignInUrl: "/dashboard.html",
+        afterSignUpUrl: "/dashboard.html"
     });
+    } else {
+        Clerk.mountSignIn(document.getElementById("sign-in"), {
+        afterSignInUrl: "/dashboard.html",
+        afterSignUpUrl: "/dashboard.html"
+    });
+    }
+    } catch (err) {
+        console.error("Clerk failed:", err);
+    }
+    });
+
 
     // Custom cursor logic
     const dot = document.getElementById("cursor-dot");
