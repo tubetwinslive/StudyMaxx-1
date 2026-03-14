@@ -340,6 +340,7 @@
 
 <!--  Clerk script MUST NOT be async -->
 <script
+        async
         crossorigin="anonymous"
         data-clerk-publishable-key="pk_live_Y2xlcmsuc3R1ZHltYXh4LmxrJA"
         src="https://clerk.studymaxx.lk/npm/@clerk/clerk-js@latest/dist/clerk.browser.js">
@@ -447,28 +448,23 @@
 
 <script>
     window.addEventListener("load", async () => {
+        const loginBtn = document.getElementById("loginBtn");
+        const signupBtn = document.getElementById("signupBtn");
+
+        // Make buttons work no matter what
+        loginBtn.onclick = () => {
+            window.location.href = "https://studymaxx.lk/login.html?mode=signin";
+        };
+
+        signupBtn.onclick = () => {
+            window.location.href = "https://studymaxx.lk/login.html?mode=signup";
+        };
         try {
             await Clerk.load();
+            console.log("Clerk loaded");
 
-            // Only redirect if there is still a valid active session
-            if (Clerk.user && Clerk.session) {
-                window.location.replace("/dashboard.html");
-                return;
-            }
-
-            const loginBtn = document.getElementById("loginBtn");
-            const signupBtn = document.getElementById("signupBtn");
-
-            if (loginBtn) {
-                loginBtn.onclick = () => {
-                    window.location.href = "/login.html?mode=signin";
-                };
-            }
-
-            if (signupBtn) {
-                signupBtn.onclick = () => {
-                    window.location.href = "/login.html?mode=signup";
-                };
+            if (Clerk.user) {
+                window.location.href = "/dashboard.html";
             }
         } catch (err) {
             console.error("Clerk failed:", err);
