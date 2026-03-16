@@ -35,10 +35,27 @@
 <div id="ai-chat-root"></div>
 
 <!-- load clerk -->
-<script
-        crossorigin="anonymous"
-        data-clerk-publishable-key="pk_live_Y2xlcmsuc3R1ZHltYXh4LmxrJA"
-        src="https://clerk.studymaxx.lk/npm/@clerk/clerk-js@latest/dist/clerk.browser.js">
+<script>
+  const isLocalhost =
+          location.hostname === "localhost" || location.hostname === "127.0.0.1";
+
+  const CLERK_PUBLISHABLE_KEY = isLocalhost
+          ? "pk_test_YW1hemVkLWJhcm5hY2xlLTEzLmNsZXJrLmFjY291bnRzLmRldiQ"
+          : "pk_live_Y2xlcmsuc3R1ZHltYXh4LmxrJA";
+
+  window.__clerkScriptLoaded = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.crossOrigin = "anonymous";
+    s.setAttribute("data-clerk-publishable-key", CLERK_PUBLISHABLE_KEY);
+
+    s.src = isLocalhost
+            ? "https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
+            : "https://clerk.studymaxx.lk/npm/@clerk/clerk-js@latest/dist/clerk.browser.js";
+
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
 </script>
 
 <script type="text/babel">

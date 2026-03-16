@@ -22,11 +22,29 @@
     />
 
     <!-- Clerk (same CDN + key as dashboard & index) -->
-    <script
-            async
-            crossorigin="anonymous"
-            data-clerk-publishable-key="pk_live_Y2xlcmsuc3R1ZHltYXh4LmxrJA"
-            src="https://clerk.studymaxx.lk/npm/@clerk/clerk-js@latest/dist/clerk.browser.js">
+    <script>
+        const isLocalhost =
+            location.hostname === "localhost" || location.hostname === "127.0.0.1";
+
+        const CLERK_PUBLISHABLE_KEY = isLocalhost
+            ? "pk_test_YW1hemVkLWJhcm5hY2xlLTEzLmNsZXJrLmFjY291bnRzLmRldiQ"
+            : "pk_live_Y2xlcmsuc3R1ZHltYXh4LmxrJA";
+
+        const CLERK_FRONTEND_API = isLocalhost
+            ? "amazed-barnacle-13.clerk.accounts.dev"
+            : "clerk.studymaxx.lk";
+
+        window.__clerkScriptLoaded = new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.async = true;
+            s.crossOrigin = "anonymous";
+            s.type = "text/javascript";
+            s.setAttribute("data-clerk-publishable-key", CLERK_PUBLISHABLE_KEY);
+            s.src = `https://${CLERK_FRONTEND_API}/npm/@clerk/clerk-js@5/dist/clerk.browser.js`;
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+        });
     </script>
 
 </head>
@@ -41,7 +59,7 @@
 
 <!-- Header with back link -->
 <header class="login-header">
-    <a href="/index.html" class="back-link">
+    <a href="index.html" class="back-link">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="m15 18-6-6 6-6"/>
         </svg>
@@ -63,12 +81,12 @@
 <script>
     window.addEventListener("load", async () => {
         try {
+            await window.__clerkScriptLoaded;
             await Clerk.load();
-
             // If user already logged in -> redirect them to dashboard
             if (Clerk.user) {
                 console.log("✅ User already signed in");
-                window.location.href = "/dashboard.html";
+                window.location.href = "dashboard.html";
 
                 return;
             }
@@ -78,13 +96,13 @@
 
             if (mode === "signup") {
                 Clerk.mountSignUp(document.getElementById("sign-in"), {
-                    afterSignInUrl: "https://studymaxx.lk/dashboard.html",
-                    afterSignUpUrl: "https://studymaxx.lk/dashboard.html"
+                    afterSignInUrl: "dashboard.html",
+                    afterSignUpUrl: "dashboard.html"
                 });
             } else {
                 Clerk.mountSignIn(document.getElementById("sign-in"), {
-                    afterSignInUrl: "https://studymaxx.lk/dashboard.html",
-                    afterSignUpUrl: "https://studymaxx.lk/dashboard.html"
+                    afterSignInUrl: "dashboard.html",
+                    afterSignUpUrl: "dashboard.html"
                 });
             }
 

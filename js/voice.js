@@ -171,7 +171,16 @@ async function recordWithSilence(maxDuration = 15000, silenceMs = 1200) {
 // BACKEND
 // ===============================
 async function getToken() {
-    if (!window.Clerk?.session) throw new Error("Not signed in");
+    await window.__clerkScriptLoaded;
+
+    if (!window.Clerk?.loaded) {
+        await Clerk.load();
+    }
+
+    if (!window.Clerk?.session) {
+        throw new Error("Not signed in");
+    }
+
     return await window.Clerk.session.getToken();
 }
 
@@ -331,7 +340,9 @@ window.addEventListener("load", async () => {
     if (appContent) appContent.style.display = "block";
 
     try {
+        await window.__clerkScriptLoaded;
         await Clerk.load();
+
         if (!Clerk.user) {
             alert("Please sign in first");
             window.location.href = "index.html";
