@@ -56,7 +56,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single:wght@100..900&family=Chelsea+Market&family=Zen+Dots&display=swap" rel="stylesheet"/>
 </head>
-<body class="selection:bg-purple-500/30">
+<body data-theme="dark">
 
     <!-- Loading Screen -->
     <div id="loadingScreen" class="loading-screen">
@@ -414,9 +414,9 @@
             // --- 5. RENDER LOGIC ---
             return (
                 <main className="container">
-                    <a href="dashboard.html" className="back-btn">
-                        <span>← BACK</span>
-                    </a>
+                    <button className="back-btn" title="Back" onClick={() => (window.location.href = "dashboard.html")}>
+                        <img src="images/Back_button.png" alt="Back" />
+                    </button>
 
                     {/* Stats Section */}
                     <div className="stats-grid">

@@ -166,7 +166,7 @@
     height: 24px;
 }
 
-.chat-back-btn {
+.back-btn {
     position: absolute;
     top: 20px;
     left: 70px; /* RIGHT of menu icon */
@@ -183,18 +183,18 @@
     z-index: 100;
 }
 
-.chat-back-btn img {
+.back-btn img {
     width: 20px;
     height: 20px;
 }
 
-.chat-back-btn:hover {
+.back-btn:hover {
     border-color: var(--primary-purple);
     transform: translateX(-2px) scale(1.05);
 }
 
 /* Dark mode icon fix */
-[data-theme="dark"] .chat-back-btn img {
+[data-theme="dark"] .back-btn img {
     filter: invert(1);
 }
 

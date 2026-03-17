@@ -149,3 +149,35 @@ a {
 body.auth-checking > *:not(#loadingScreen) {
     visibility: hidden;
 }
+
+.back-btn {
+    position: absolute;
+    top: 20px;
+    left: 70px; /* RIGHT of menu icon */
+    width: 40px;
+    height: 40px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 100;
+}
+
+.back-btn img {
+    width: 20px;
+    height: 20px;
+}
+
+.back-btn:hover {
+    border-color: var(--primary-purple);
+    transform: translateX(-2px) scale(1.05);
+}
+
+/* Dark mode icon fix */
+[data-theme="dark"] .back-btn img {
+    filter: invert(1);
+}

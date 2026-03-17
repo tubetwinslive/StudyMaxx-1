@@ -47,7 +47,7 @@
     });
   </script>
 </head>
-<body>
+<body data-theme="dark">
 
 <!-- Loading screen -->
 <div class="loading-screen" id="loadingScreen">
@@ -230,12 +230,12 @@
             <header className="header">
               <div className="header-inner">
                 <div className="header-left">
-                  <a href="dashboard.html" className="back-btn" aria-label="Back to Dashboard">
-                    <ArrowLeftIcon />
-                  </a>
+                  <button className="back-btn" title="Back" onClick={() => (window.location.href = "dashboard.html")}>
+                    <img src="images/Back_button.png" alt="Back" />
+                  </button>
                 </div>
                 <div className="header-right">
-                  <button className="icon-btn danger" aria-label="Sign out" onClick={onLogout}>
+                  <button className="icon-btn danger" title="Log Out" aria-label="Sign out" onClick={onLogout}>
                     <LogOutIcon />
                   </button>
                 </div>
