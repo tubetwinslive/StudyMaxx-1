@@ -192,7 +192,11 @@ img {
             #110217 40%,
             #3e1153 70%,
             #15041c 100%
-    );    position: relative;
+    );    backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+
+        position: relative;
+        overflow: hidden;
 }
 
 .cover-gradient::after {
