@@ -166,69 +166,6 @@
     height: 24px;
 }
 
-.back-btn {
-    position: absolute;
-    top: 20px;
-    left: 70px; /* RIGHT of menu icon */
-    width: 40px;
-    height: 40px;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    z-index: 100;
-}
-
-.back-btn img {
-    width: 20px;
-    height: 20px;
-}
-
-.back-btn:hover {
-    border-color: var(--primary-purple);
-    transform: translateX(-2px) scale(1.05);
-}
-
-/* Dark mode icon fix */
-[data-theme="dark"] .back-btn img {
-    filter: invert(1);
-}
-
-
-.theme-toggle {
-    background: var(--card-bg);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    z-index: 99;
-}
-
-.theme-toggle svg {
-    width: 20px;
-    height: 20px;
-    transition: transform 0.3s;
-}
-
-.theme-toggle:hover {
-    border-color: var(--primary-purple);
-    color: var(--primary-purple);
-    transform: rotate(15deg);
-}
-
 /* CHAT INTERFACE STYLES */
 
 .welcome-section {
