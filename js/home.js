@@ -267,7 +267,6 @@ document.addEventListener("DOMContentLoaded", () => {
 // Animation Styles
 const style = document.createElement("style");
 style.textContent = `
-  @keyframes spin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
   .nav-link.active::after { width: 100%; }
   .floating-cta { opacity: 0; transform: translateY(16px); pointer-events: none; }
   .floating-cta.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }

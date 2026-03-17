@@ -49,7 +49,11 @@
 
 </head>
 
-<body>
+<body class="auth-checking">
+<div id="loadingScreen" class="loading-screen">
+    <h2>StudyMaxx</h2>
+    <div class="spinner"></div>
+</div>
 <div class="cursor-dot" id="cursor-dot"></div>
 <div class="cursor-outline" id="cursor-outline"></div>
 <!-- Animated background glow -->
@@ -80,14 +84,14 @@
 
 <script>
     window.addEventListener("load", async () => {
+        const loading = document.getElementById("loadingScreen");
+
         try {
             await window.__clerkScriptLoaded;
             await Clerk.load();
-            // If user already logged in -> redirect them to dashboard
-            if (Clerk.user) {
-                console.log("✅ User already signed in");
-                window.location.href = "dashboard.html";
 
+            if (Clerk.user) {
+                window.location.replace("dashboard.html");
                 return;
             }
 
@@ -106,12 +110,28 @@
                 });
             }
 
+            document.body.classList.remove("auth-checking");
+
+            if (loading) {
+                loading.style.opacity = "0";
+                setTimeout(() => {
+                    loading.style.display = "none";
+                }, 300);
+            }
         } catch (err) {
             console.error("❌ Clerk failed:", err);
+
+            document.body.classList.remove("auth-checking");
+
+            if (loading) {
+                loading.style.opacity = "0";
+                setTimeout(() => {
+                    loading.style.display = "none";
+                }, 300);
+            }
         }
     });
 
-    // Custom cursor logic
     const dot = document.getElementById("cursor-dot");
     const outline = document.getElementById("cursor-outline");
 
@@ -119,11 +139,9 @@
         const posX = e.clientX;
         const posY = e.clientY;
 
-        // Move the solid dot instantly
         dot.style.left = `${posX}px`;
         dot.style.top = `${posY}px`;
 
-        // Move the outline (CSS transition handles the smooth follow)
         outline.style.left = `${posX}px`;
         outline.style.top = `${posY}px`;
     });

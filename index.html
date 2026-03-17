@@ -26,7 +26,11 @@
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 
-<body data-theme="dark">
+<body data-theme="dark" class="auth-checking">
+<div id="loadingScreen" class="loading-screen">
+    <h2>StudyMaxx</h2>
+    <div class="spinner"></div>
+</div>
 <div class="cursor-dot" id="cursor-dot"></div>
 <div class="cursor-outline" id="cursor-outline"></div>
 
@@ -464,27 +468,50 @@
 
 <script>
     window.addEventListener("load", async () => {
+        const loading = document.getElementById("loadingScreen");
         const loginBtn = document.getElementById("loginBtn");
         const signupBtn = document.getElementById("signupBtn");
 
-        // Make buttons work no matter what
-        loginBtn.onclick = () => {
-            window.location.href = "login.html?mode=signin";
-        };
+        if (loginBtn) {
+            loginBtn.onclick = () => {
+                window.location.href = "login.html?mode=signin";
+            };
+        }
 
-        signupBtn.onclick = () => {
-            window.location.href = "login.html?mode=signup";
-        };
+        if (signupBtn) {
+            signupBtn.onclick = () => {
+                window.location.href = "login.html?mode=signup";
+            };
+        }
+
         try {
             await window.__clerkScriptLoaded;
             await Clerk.load();
-            console.log("Clerk loaded");
 
             if (Clerk.user) {
-                window.location.href = "dashboard.html";
+                window.location.replace("dashboard.html");
+                return;
+            }
+
+            document.body.classList.remove("auth-checking");
+
+            if (loading) {
+                loading.style.opacity = "0";
+                setTimeout(() => {
+                    loading.style.display = "none";
+                }, 300);
             }
         } catch (err) {
             console.error("Clerk failed:", err);
+
+            document.body.classList.remove("auth-checking");
+
+            if (loading) {
+                loading.style.opacity = "0";
+                setTimeout(() => {
+                    loading.style.display = "none";
+                }, 300);
+            }
         }
     });
 </script>
