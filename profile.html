@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Profile - StudyMaxx</title>
   <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="stylesheet" href="css/global.css" />
   <link rel="stylesheet" href="css/profile.css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -57,7 +58,27 @@
 <!-- App root -->
 <div id="app-root" style="display: none;"></div>
 
+<div class="cursor-dot" id="cursor-dot"></div>
+<div class="cursor-outline" id="cursor-outline"></div>
+
 <script type="text/babel">
+  // Custom cursor logic
+  const dot = document.getElementById("cursor-dot");
+  const outline = document.getElementById("cursor-outline");
+
+  window.addEventListener("mousemove", (e) => {
+    const posX = e.clientX;
+    const posY = e.clientY;
+
+    // Move the solid dot instantly
+    dot.style.left = `${posX}px`;
+    dot.style.top = `${posY}px`;
+
+    // Move the outline (CSS transition handles the smooth follow)
+    outline.style.left = `${posX}px`;
+    outline.style.top = `${posY}px`;
+  });
+
   const { useState, useEffect } = React;
 
   /* ============================
