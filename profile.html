@@ -320,28 +320,19 @@
           const token = await Clerk.session.getToken();
           const API_BASE = "https://studymaxx-backend-production.up.railway.app";
 
-          const [sessionsRes, chatsRes] = await Promise.all([
-            fetch(`${API_BASE}/api/sessions`, {
-              headers: {
-                Authorization: `Bearer ${token}`
-              }
-            }),
-            fetch(`${API_BASE}/api/chats`, {
-              headers: {
-                Authorization: `Bearer ${token}`
-              }
-            })
-          ]);
-
-          const sessionsData = await sessionsRes.json().catch(() => ({}));
-          const chatsData = await chatsRes.json().catch(() => ({}));
-
-          setStats({
-            sessions: sessionsData.sessions || 0,
-            aiSessions: (chatsData.chats || []).length,
-            materials: 0
+          const res = await fetch(`${API_BASE}/api/profile/stats`, {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
           });
 
+          const data = await res.json().catch(() => ({}));
+
+          setStats({
+            sessions: data.sessions || 0,
+            aiSessions: data.aiSessions || 0,
+            materials: data.materials || 0
+          });
         } catch (err) {
           console.error("Stats load error:", err);
         }
