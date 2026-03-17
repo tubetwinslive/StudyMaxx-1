@@ -186,8 +186,13 @@ img {
 
 .cover-gradient {
     height: 140px;
-    background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 40%, #06b6d4 100%);
-    position: relative;
+    background: linear-gradient(
+            135deg,
+            #3e1153 0%,
+            #110217 40%,
+            #3e1153 70%,
+            #15041c 100%
+    );    position: relative;
 }
 
 .cover-gradient::after {
