@@ -192,9 +192,6 @@
     opacity: 0.5;
 }
 
-/* ===============================
-   FLASHCARDS GRID
-=================================*/
 
 .flashcards-grid {
     display: grid;
@@ -202,7 +199,7 @@
     gap: 2rem;
 }
 
-/* Flashcard */
+
 .flashcard-item {
     background: var(--card-bg);
     border: 1px solid rgba(147, 51, 234, 0.15);
