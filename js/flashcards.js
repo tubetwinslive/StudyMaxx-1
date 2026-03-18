@@ -124,7 +124,10 @@ function renderFlashcards(cards) {
                 <div class="flashcard-front">
                     <div class="flashcard-content">
                         <span class="flashcard-label">Question</span>
-                        <div class="flashcard-text">${question}</div>
+                        <div class="flashcard-text">
+                        ${question}
+                        ${optionsHtml}
+                        </div>
                         <div class="flashcard-footer">
                             <span>${category}</span>
                             <span>${index + 1} / ${total} • Click to flip</span>
