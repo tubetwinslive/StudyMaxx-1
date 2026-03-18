@@ -108,6 +108,11 @@ function renderFlashcards(cards) {
         const answer = escapeHtml(card.answer);
         const category = escapeHtml(card.category || "General");
         const options = Array.isArray(card.options) ? card.options : [];
+        const optionsHtml = options.length
+            ? `<div class="flashcard-options">
+        ${options.map(opt => `<div class="flashcard-option">${escapeHtml(opt)}</div>`).join("")}
+       </div>`
+            : "";
 
         const cardDiv = document.createElement("div");
         cardDiv.className = "flashcard-item";
