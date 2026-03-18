@@ -47,7 +47,12 @@ generateBtn.addEventListener("click", async () => {
     try {
         const formData = new FormData();
         uploadedFiles.forEach(f => formData.append("files", f));
+        const difficulty = document.getElementById("difficulty-level").value;
+        const format = document.getElementById("card-format").value;
+
         formData.append("count", flashcardCount.value);
+        formData.append("difficulty", difficulty);
+        formData.append("format", format);
 
         const res = await fetch(`${BACKEND_URL}/api/flashcards`, {
             method: "POST",

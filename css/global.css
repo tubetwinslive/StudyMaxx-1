@@ -24,7 +24,7 @@
 [data-theme="light"] {
     --bg-color: #cdcdcd;
     --hero-purple-color: #52078e;
-    --card-bg: rgb(214, 210, 210);
+    --card-bg: rgb(0, 0, 0);
     --border-color: #e0e0e0;
     --text-primary: #1a1a1a;
     --text-secondary: #666666;
