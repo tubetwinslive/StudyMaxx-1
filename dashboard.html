@@ -3,35 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyMaxx</title>
+  <title>StudyMaxx Dashboard</title>
   <link rel="icon" type="image/png" href="images/favicon.png">
-
-
   <link rel="stylesheet" href="css/global.css" />
-  <link rel="stylesheet" href="css/home.css" />
   <link rel="stylesheet" href="css/dashboard.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single:wght@100..900&family=Chelsea+Market&family=Zen+Dots&display=swap" rel="stylesheet"/>
-
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-          href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single:wght@100..900&family=Chelsea+Market&family=Zen+Dots&display=swap"
-          rel="stylesheet"
-  />
-  <link
-          href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&display=swap"
-          rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Dots&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet" />
 
   <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-
-  <!-- Clerk (MUST NOT be async) -->
   <script>
     const isLocalhost =
             location.hostname === "localhost" || location.hostname === "127.0.0.1";
@@ -54,601 +39,526 @@
       document.head.appendChild(s);
     });
   </script>
-
 </head>
-
 <body data-theme="dark">
-
-<!-- Loading Screen -->
-<div id="loadingScreen" class="loading-screen">
+<div class="loading-screen" id="loadingScreen">
   <h2>StudyMaxx</h2>
   <div class="spinner"></div>
 </div>
 
+<div id="app-root" style="display:none;"></div>
+
 <div class="cursor-dot" id="cursor-dot"></div>
 <div class="cursor-outline" id="cursor-outline"></div>
-
-<header class="header">
-  <div class="container">
-    <div class="header-content">
-      <div class="logo">
-        <img
-                src="images/StudyMaxx_Logo.png"
-                alt="StudyMaxx Logo"
-                class="logo-image"
-        />
-        <div class="logo-glow"></div>
-      </div>
-
-      <nav class="nav">
-        <a href="#our-mission" class="nav-link">Mission</a>
-        <a href="#features" class="nav-link">Features</a>
-        <a href="#reviews" class="nav-link">Reviews</a>
-        <a href="team.html" class="nav-link">Team</a>
-      </nav>
-      <div class="header-actions">
-        <!-- Get Started button (shown when NOT logged in) -->
-        <button class="cta-btn" id="getStartedBtn" style="display: none;" onclick="document.getElementById('join-us').scrollIntoView({behavior:'smooth'})">Get Started</button>
-
-        <!-- Dashboard button (shown when logged in) -->
-        <button class="cta-btn" id="profileBtn" style="display:none;" onclick="window.location.href='profile.html'">
-          View Profile
-        </button>
-
-        <button id="menu-toggle" class="menu-toggle" aria-label="Open Menu">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-
-      </div>
-    </div>
-  </div>
-</header>
-
-<section class="hero">
-  <div class="hero-background">
-    <video autoplay muted loop playsinline class="hero-video">
-      <source src="images/hero.mp4" type="video/mp4" />
-      Your browser does not support the video tag.
-    </video>
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-  </div>
-
-  <div class="container">
-    <div class="hero-content">
-      <div id="greeting-root-hero"></div>
-
-      <h1 class="hero-title">
-        <span class="hero-word">Study</span>
-        <span class="hero-word">Smarter</span>
-        <span class="hero-word">with</span>
-        <span class="hero-word">AI</span>
-      </h1>
-
-      <p class="hero-subtitle">
-        Your intelligent study companion that adapts to your learning style
-      </p>
-
-      <div class="hero-buttons">
-        <button class="btn btn-primary" href="#features">Start Learning</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="our-mission" class="our-mission">
-  <div class="container mission-container">
-    <div class="mission-text-content">
-      <h2 class="section-title left-align">
-        <span class="title-word">Our</span>
-        <span class="title-word">Mission</span>
-      </h2>
-
-      <p class="section-description-mission">
-        At StudyMaxx, our mission is to empower Sri Lankan university students with an intelligent,
-        all-in-one study platform that reduces academic stress and improves performance.
-        By combining AI-powered tutoring, personalized organization tools, and focused study support,
-        we help students manage lectures, assignments, and exams more effectively.
-      </p>
-
-      <br />
-
-      <p class="section-description-mission">
-        We are committed to making university education more accessible through bilingual support in English and Sinhala,
-        breaking language barriers and enabling every student to learn confidently and reach their full potential.
-      </p>
-    </div>
-
-    <div class="mission-tiles">
-      <div class="minimal-tile">
-            <span class="tile-icon"
-            ><img src="images/mission/mission_growth.png" alt="Growth"
-            /></span>
-        <div class="tile-text">
-          <h4>Personalized Growth</h4>
-          <p>Tailoring every study session to your unique learning pace.</p>
-        </div>
-      </div>
-
-      <div class="minimal-tile">
-            <span class="tile-icon"
-            ><img src="images/mission/mission_efficiency.png" alt="Efficiency"
-            /></span>
-        <div class="tile-text">
-          <h4>AI Efficiency</h4>
-          <p>Leveraging cutting-edge tech to save you hours of manual work.</p>
-        </div>
-      </div>
-
-      <div class="minimal-tile">
-            <span class="tile-icon"
-            ><img src="images/mission/mission_support.png" alt="Support"
-            /></span>
-        <div class="tile-text">
-          <h4>Student Support</h4>
-          <p>Building a community where every student has the tools to succeed.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="features" class="features">
-  <div class="container">
-    <h2 class="section-title">
-      <span class="title-word">Core</span>
-      <span class="title-word">Features</span>
-    </h2>
-
-    <div class="features-grid">
-      <div class="feature-card js-3d-card card-wide" data-index="0">
-        <a href="chat.html">
-          <div class="card-horizontal-content">
-            <div class="feature-image-wrapper">
-              <img
-                      src="images/features/feature_aitutor.jpg"
-                      alt="AI Tutor"
-                      class="feature-image"
-              />
-            </div>
-            <div class="feature-text">
-              <h3>AI Tutor</h3>
-              <p>Get instant answers to your questions with AI-powered explanations</p>
-            </div>
-          </div>
-          <div class="card-accent"></div>
-        </a>
-      </div>
-
-      <div class="feature-card js-3d-card" data-index="3">
-        <a href="flashcards.html">
-          <h3>Flashcards</h3>
-          <p>Create custom cards from notes automatically</p>
-          <div class="icon-box">
-                <span class="feature-icon"
-                ><img src="images/icon/icon_flashcard.gif" alt="flashcards"
-                /></span>
-          </div>
-          <div class="card-accent"></div>
-        </a>
-      </div>
-
-      <div class="feature-card js-3d-card" data-index="4">
-        <a href="pomodoro.html">
-          <h3>Pomodoro</h3>
-          <p>Stay focused and boost your productivity with the Pomodoro Timer</p>
-          <div class="icon-box">
-                <span class="feature-icon"
-                ><img src="images/icon/icon_timer.gif" alt="timer"
-                /></span>
-          </div>
-          <div class="card-accent"></div>
-        </a>
-      </div>
-
-      <div class="feature-card js-3d-card card-wide" data-index="5">
-        <a href="study_reminder.html">
-          <div class="card-horizontal-content">
-            <div class="feature-image-wrapper">
-              <img
-                      src="images/features/feature_planner.jpg"
-                      alt="planner"
-                      class="feature-image"
-              />
-            </div>
-            <div class="feature-text">
-              <h3>Study Planner</h3>
-              <p>AI-generated personalized schedules</p>
-            </div>
-          </div>
-          <div class="card-accent"></div>
-        </a>
-      </div>
-
-      <div class="feature-card js-3d-card card-wide" data-index="6">
-        <a href="coming_soon.html">
-          <div class="card-horizontal-content">
-            <div class="feature-image-wrapper">
-              <img
-                      src="images/features/feature_aitutor.jpg"
-                      alt="voice assistant"
-                      class="feature-image"
-              />
-            </div>
-            <div class="feature-text">
-              <h3>Study Buddy Finder</h3>
-              <p>Connect with compatible study partners based on subjects and goals</p>
-            </div>
-          </div>
-          <div class="card-accent"></div>
-        </a>
-      </div>
-
-      <div class="feature-card js-3d-card" data-index="7">
-        <a href="coming_soon.html">
-          <h3>Collaborate</h3>
-          <p>Collaborate with your friends and learn together</p>
-          <div class="icon-box">
-                <span class="feature-icon"
-                ><img src="images/icon/icon_timer.gif" alt="study dashboard"
-                /></span>
-          </div>
-          <div class="card-accent"></div>
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="reviews" class="reviews">
-  <div class="container">
-    <h2 class="section-title">
-      <span class="title-word">Student</span>
-      <span class="title-word">Reviews</span>
-    </h2>
-
-    <div class="reviews-carousel-wrapper">
-      <div class="reviews-grid testimonial-carousel">
-        <div class="review-card testimonial-slide" data-index="0">
-          <div class="review-header">
-            <div class="avatar avatar-1">
-              <img src="images/review/siluna.jpeg" alt="siluna" />
-            </div>
-            <div>
-              <h4>Siluna Pathirana</h4>
-              <p class="review-role">Software Engineering Student</p>
-            </div>
-          </div>
-          <p class="review-text">
-            "Love the Sinhala + English support. It really helps me understand tough concepts better"
-          </p>
-          <div class="stars">★★★★★</div>
-        </div>
-
-        <div class="review-card testimonial-slide" data-index="1">
-          <div class="review-header">
-            <div class="avatar avatar-2">
-              <img src="images/review/onela.jpeg" alt="onela" />
-            </div>
-            <div>
-              <h4>Onela Silva</h4>
-              <p class="review-role">Business Major</p>
-            </div>
-          </div>
-          <p class="review-text">
-            "Best study tool for university students in Sri Lanka. Everything I need is in one place"
-          </p>
-          <div class="stars">★★★★★</div>
-        </div>
-
-        <div class="review-card testimonial-slide" data-index="2">
-          <div class="review-header">
-            <div class="avatar avatar-3">
-              <img src="images/review/sanjana.jpeg" alt="sanjana" />
-            </div>
-            <div>
-              <h4>Sanjana Karannagoda</h4>
-              <p class="review-role">Computer Science Student</p>
-            </div>
-          </div>
-          <p class="review-text">
-            "StudyMaxx feels like having a smart study partner 24/7. It keeps me organized and focused before exams"
-          </p>
-          <div class="stars">★★★★★</div>
-        </div>
-      </div>
-
-      <div class="carousel-indicators">
-        <button class="indicator active" data-slide="0"></button>
-        <button class="indicator" data-slide="1"></button>
-        <button class="indicator" data-slide="2"></button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Join Us / Sign Up Section (only visible when NOT logged in) -->
-<section id="join-us" class="join-us-section" style="display: none;">
-  <div class="container">
-    <div class="join-us-content" id="joinUsContent">
-      <h2>Ready to Maximize Your Study Potential?</h2>
-      <p class="join-subtitle">
-        Join thousands of Sri Lankan university students who are studying smarter,
-        not harder.
-      </p>
-
-      <div class="join-buttons">
-        <button class="btn-signup" id="joinSignupBtn">Sign Up Now</button>
-        <button class="btn-login" id="joinLoginBtn">Login</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div id="react-root" style="margin-top: 40px; display: none"></div>
-<div id="back-to-top-root"></div>
 
 <script type="text/babel">
   const { useState, useEffect } = React;
 
-  function HeaderGreeting() {
-    const [greeting, setGreeting] = useState("");
-
-    useEffect(() => {
-      const hour = new Date().getHours();
-      let newGreeting;
-
-      if (hour < 12) newGreeting = "Good Morning";
-      else if (hour < 18) newGreeting = "Good Afternoon";
-      else newGreeting = "Good Evening";
-
-      let name = "";
-
-      if (window.Clerk && Clerk.user) {
-        name = Clerk.user.firstName || Clerk.user.fullName || "";
-      }
-
-      setGreeting(`${newGreeting}${name ? ", " + name : ""}!`);
-    }, []);
-
-    return (
-            <p
-                    style={{
-                      fontSize: "1.2rem",
-                      fontWeight: "600",
-                      marginBottom: "1rem",
-                      textAlign: "center",
-                    }}
-            >
-              {greeting}
-            </p>
-    );
-  }
-
-  function BackToTop() {
-    const [isVisible, setIsVisible] = useState(false);
-
-    const toggleVisibility = () => {
-      if (window.pageYOffset > 300) setIsVisible(true);
-      else setIsVisible(false);
-    };
-
-    const scrollToTop = () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    useEffect(() => {
-      window.addEventListener("scroll", toggleVisibility);
-      return () => window.removeEventListener("scroll", toggleVisibility);
-    }, []);
-
-    return (
-            <button
-                    onClick={scrollToTop}
-                    style={{
-                      position: "fixed",
-                      bottom: "100px",
-                      right: "30px",
-                      width: "50px",
-                      height: "50px",
-                      borderRadius: "50%",
-                      background: "var(--primary-purple)",
-                      color: "white",
-                      border: "none",
-                      cursor: "pointer",
-                      zIndex: 90,
-                      opacity: isVisible ? 1 : 0,
-                      transform: isVisible ? "scale(1)" : "scale(0.8)",
-                      transition: "opacity 0.3s, transform 0.3s",
-                    }}
-                    aria-label="Back to top"
-            >
-              &#9650;
-            </button>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("greeting-root-hero")).render(
-          <HeaderGreeting />
-  );
-  ReactDOM.createRoot(document.getElementById("back-to-top-root")).render(
-          <BackToTop />
-  );
-
-  // Custom cursor logic
   const dot = document.getElementById("cursor-dot");
   const outline = document.getElementById("cursor-outline");
 
   window.addEventListener("mousemove", (e) => {
     const posX = e.clientX;
     const posY = e.clientY;
-
-    // Move the solid dot instantly
-    dot.style.left = `${posX}px`;
-    dot.style.top = `${posY}px`;
-
-    // Move the outline (CSS transition handles the smooth follow)
-    outline.style.left = `${posX}px`;
-    outline.style.top = `${posY}px`;
-  });
-</script>
-
-<script>
-  window.addEventListener("load", async () => {
-    const profileBtn = document.getElementById("profileBtn");
-    const getStartedBtn = document.getElementById("getStartedBtn");
-    const joinUsSection = document.getElementById("join-us");
-    const joinUsContent = document.getElementById("joinUsContent");
-    const startLearningBtn = document.querySelector(".hero-buttons .btn-primary");
-    let isLoggedIn = false;
-
-    // Intersection Observer for fade-in animation on the join-us section
-    const fadeObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          fadeObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15 });
-
-    function showLoggedOutUI() {
-      if (profileBtn) profileBtn.style.display = "none";
-      if (getStartedBtn) getStartedBtn.style.display = "";
-      joinUsSection.style.display = "";
-
-      // Observe for scroll-in animation
-      if (joinUsContent) fadeObserver.observe(joinUsContent);
+    if (dot) {
+      dot.style.left = `${posX}px`;
+      dot.style.top = `${posY}px`;
     }
+    if (outline) {
+      outline.style.left = `${posX}px`;
+      outline.style.top = `${posY}px`;
+      outline.animate(
+              {
+                left: `${posX}px`,
+                top: `${posY}px`
+              },
+              { duration: 300, fill: "forwards" }
+      );
+    }
+  });
 
-  function showLoggedInUI() {
-    if (profileBtn) profileBtn.style.display = "";
-    if (getStartedBtn) getStartedBtn.style.display = "none";
-    joinUsSection.style.display = "none";
+  const ArrowLeftIcon = () => (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+  );
+
+  const ArrowRightIcon = () => (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+  );
+
+  const ClockIcon = () => (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+  );
+
+  const BrainIcon = () => (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
+            <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
+            <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/>
+          </svg>
+  );
+
+  const LayersIcon = () => (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/>
+            <path d="m22.54 12.43-1.42-.65-8.58 3.91a2 2 0 0 1-1.66 0L2.3 11.78l-1.42.65a1 1 0 0 0 0 1.83l9.34 4.25a2 2 0 0 0 1.66 0l9.34-4.25a1 1 0 0 0 0-1.83Z"/>
+          </svg>
+  );
+
+  const TimerIcon = () => (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="10" x2="14" y1="2" y2="2"/>
+            <line x1="12" x2="15" y1="14" y2="11"/>
+            <circle cx="12" cy="14" r="8"/>
+          </svg>
+  );
+
+  const CalDaysIcon = () => (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect width="18" height="18" x="3" y="4" rx="2"/>
+            <path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>
+            <path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>
+            <path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>
+          </svg>
+  );
+
+  const BookOpenIcon = () => (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 6.5A2.5 2.5 0 0 1 4.5 4H10v16H4.5A2.5 2.5 0 0 0 2 22z"/>
+            <path d="M22 6.5A2.5 2.5 0 0 0 19.5 4H14v16h5.5A2.5 2.5 0 0 1 22 22z"/>
+          </svg>
+  );
+
+  const SparklesIcon = () => (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m12 3-1.9 4.3L6 9l4.1 1.7L12 15l1.9-4.3L18 9l-4.1-1.7Z"/>
+            <path d="M5 21l1-2 2-1-2-1-1-2-1 2-2 1 2 1z"/>
+            <path d="M19 21l.7-1.3L21 19l-1.3-.7L19 17l-.7 1.3L17 19l1.3.7z"/>
+          </svg>
+  );
+
+  function getInitials(name) {
+    if (!name) return "U";
+    return name
+            .split(" ")
+            .map((n) => n[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase();
   }
 
-    try {
-      await window.__clerkScriptLoaded;
-      await Clerk.load();
-      if (!Clerk.user) {
-        // NOT logged in - show login link + join-us section
-        isLoggedIn = false;
-        showLoggedOutUI();
+  function BackButton() {
+    return (
+            <button
+                    className="back-btn"
+                    title="Back"
+                    onClick={() => {
+                      if (window.history.length > 1) {
+                        window.history.back();
+                      } else {
+                        window.location.href = "index.html";
+                      }
+                    }}
+            >
+              <ArrowLeftIcon />
+            </button>
+    );
+  }
 
-        // "Start Learning" scrolls to join-us section when not logged in
-        if (startLearningBtn) {
-          startLearningBtn.addEventListener("click", (e) => {
-            e.preventDefault();
-            document.getElementById("join-us").scrollIntoView({ behavior: "smooth" });
+  function WelcomeCard({ user }) {
+    return (
+            <section className="welcome-card card">
+              <div className="welcome-kicker">Student Dashboard</div>
+              <h1 className="welcome-title">
+                Hello, <span className="accent">{user.name || "Student"}</span>
+              </h1>
+              <p className="welcome-subtitle">
+                Your important tools come first. Start learning quickly, keep your focus strong,
+                and view your progress in one simple dashboard.
+              </p>
+            </section>
+    );
+  }
+
+  function StatsCard() {
+    const [stats, setStats] = useState({
+      sessions: 0,
+      aiSessions: 0,
+      materials: 0
+    });
+
+    useEffect(() => {
+      async function loadStats() {
+        try {
+          await window.__clerkScriptLoaded;
+          await Clerk.load();
+
+          const token = await Clerk.session.getToken();
+          const API_BASE = "https://studymaxx-backend-production.up.railway.app";
+
+          const res = await fetch(`${API_BASE}/api/profile/stats`, {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
           });
+
+          const data = await res.json().catch(() => ({}));
+
+          setStats({
+            sessions: data.sessions || 0,
+            aiSessions: data.aiSessions || 0,
+            materials: data.materials || 0
+          });
+        } catch (err) {
+          console.error("Stats load error:", err);
         }
+      }
 
-        // Wire up Sign Up Now and Login buttons in the join-us section
-        document.getElementById("joinSignupBtn").addEventListener("click", () => {
-          Clerk.openSignUp({
-            afterSignInUrl: "dashboard.html",
-            afterSignUpUrl: "dashboard.html",
+      loadStats();
+    }, []);
+
+    const items = [
+      { label: "Sessions", value: stats.sessions, sub: "Study count" },
+      { label: "AI Chats", value: stats.aiSessions, sub: "Tutor sessions" },
+      { label: "Materials", value: stats.materials, sub: "Resources" },
+      { label: "Focus", value: "72%", sub: "This week" }
+    ];
+
+    return (
+            <section className="stats-card card">
+              {items.map((item) => (
+                      <div className="mini-stat" key={item.label}>
+                        <div className="mini-stat-label">{item.label}</div>
+                        <div className="mini-stat-value">{item.value}</div>
+                        <div className="mini-stat-sub">{item.sub}</div>
+                      </div>
+              ))}
+            </section>
+    );
+  }
+
+  function FocusCard({ user }) {
+    return (
+            <section className="focus-card card">
+              <div className="card-head">
+                <div>
+                  <h2 className="card-title">Main</h2>
+                  <p className="card-subtitle">Your main study area for today</p>
+                </div>
+              </div>
+
+              <div className="focus-panel">
+                <div className="focus-top">
+                  <div className="avatar-box">
+                    {user.avatar ? (
+                            <img src={user.avatar} alt={user.name} crossOrigin="anonymous" />
+                    ) : (
+                            getInitials(user.name)
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="focus-user-name">{user.name || "Student"}</div>
+                    <div className="focus-user-meta">{user.email || "Ready to learn"}</div>
+                  </div>
+
+                  <div className="focus-badge">Active</div>
+                </div>
+
+                <div className="focus-center">
+                  <div className="focus-main-title">Continue your learning journey</div>
+                  <div className="focus-main-text">
+                    Keep your study flow simple and focused. Open your main tools, review what matters,
+                    and stay on track without leaving this page.
+                  </div>
+
+                  <div className="focus-progress">
+                    <div className="progress-top">
+                      <span>Weekly focus</span>
+                      <span>72%</span>
+                    </div>
+                    <div className="progress-bar">
+                      <div className="progress-fill"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="focus-bottom">
+                  <div className="info-pill">
+                    <div className="info-pill-label">Best tool</div>
+                    <div className="info-pill-value">AI Tutor</div>
+                  </div>
+                  <div className="info-pill">
+                    <div className="info-pill-label">Next step</div>
+                    <div className="info-pill-value">Review flashcards</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+    );
+  }
+
+  function FeatureCard({ icon, title, desc, href, color }) {
+    return (
+            <a className="feature-tile" href={href}>
+              <div>
+                <div className="feature-icon" style={{ background: `${color}22`, color }}>
+                  {icon}
+                </div>
+                <div className="feature-title">{title}</div>
+                <div className="feature-desc">{desc}</div>
+              </div>
+
+              <div className="feature-arrow">
+                <ArrowRightIcon />
+              </div>
+            </a>
+    );
+  }
+
+  function FeaturesCard() {
+    const features = [
+      {
+        icon: <BrainIcon />,
+        title: "AI Tutor",
+        desc: "Ask questions and get guided help instantly.",
+        href: "chat.html",
+        color: "#8b5cf6"
+      },
+      {
+        icon: <LayersIcon />,
+        title: "Flashcards",
+        desc: "Create and review key concepts faster.",
+        href: "flashcards.html",
+        color: "#22d3ee"
+      },
+      {
+        icon: <TimerIcon />,
+        title: "Pomodoro",
+        desc: "Stay focused with smart study sessions.",
+        href: "pomodoro.html",
+        color: "#22c55e"
+      },
+      {
+        icon: <CalDaysIcon />,
+        title: "Study Planner",
+        desc: "Organize your learning with simple plans.",
+        href: "study_reminder.html",
+        color: "#f59e0b"
+      }
+    ];
+
+    return (
+            <section className="features-card card">
+              <div className="card-head">
+                <div>
+                  <h2 className="card-title">Features</h2>
+                  <p className="card-subtitle">The most important tools, highlighted first</p>
+                </div>
+              </div>
+
+              <div className="features-grid">
+                {features.map((feature) => (
+                        <FeatureCard key={feature.title} {...feature} />
+                ))}
+              </div>
+            </section>
+    );
+  }
+
+  function ActivityCard() {
+    const items = [
+      {
+        icon: <BrainIcon />,
+        title: "AI Tutor session completed",
+        time: "2 hours ago",
+        color: "#8b5cf6"
+      },
+      {
+        icon: <LayersIcon />,
+        title: "Flashcards reviewed",
+        time: "Today",
+        color: "#22d3ee"
+      },
+      {
+        icon: <TimerIcon />,
+        title: "Pomodoro session finished",
+        time: "Yesterday",
+        color: "#22c55e"
+      }
+    ];
+
+    return (
+            <section className="activity-card card">
+              <div className="card-head">
+                <div>
+                  <h2 className="card-title">Recent</h2>
+                  <p className="card-subtitle">Quick recent activity</p>
+                </div>
+              </div>
+
+              <div className="activity-list">
+                {items.map((item, index) => (
+                        <div className="activity-item" key={index}>
+                          <div className="activity-icon" style={{ background: `${item.color}22`, color: item.color }}>
+                            {item.icon}
+                          </div>
+                          <div>
+                            <div className="activity-title">{item.title}</div>
+                            <div className="activity-time">{item.time}</div>
+                          </div>
+                        </div>
+                ))}
+              </div>
+            </section>
+    );
+  }
+
+  function TasksCard() {
+    const tasks = [
+      {
+        icon: <BookOpenIcon />,
+        title: "Revise database notes",
+        time: "Today",
+        status: "done",
+        color: "#8b5cf6"
+      },
+      {
+        icon: <SparklesIcon />,
+        title: "Practice AI tutor questions",
+        time: "Today",
+        status: "pending",
+        color: "#22d3ee"
+      },
+      {
+        icon: <CalDaysIcon />,
+        title: "Update weekly study plan",
+        time: "Tomorrow",
+        status: "idle",
+        color: "#f59e0b"
+      }
+    ];
+
+    return (
+            <section className="tasks-card card">
+              <div className="card-head">
+                <div>
+                  <h2 className="card-title">Tasks</h2>
+                  <p className="card-subtitle">Simple reminders for your flow</p>
+                </div>
+              </div>
+
+              <div className="task-list">
+                {tasks.map((task, index) => (
+                        <div className="task-item" key={index}>
+                          <div className="task-icon" style={{ background: `${task.color}22`, color: task.color }}>
+                            {task.icon}
+                          </div>
+
+                          <div>
+                            <div className="task-title">{task.title}</div>
+                            <div className="task-time">{task.time}</div>
+                          </div>
+
+                          <div className={`task-status ${task.status}`}></div>
+                        </div>
+                ))}
+              </div>
+            </section>
+    );
+  }
+
+  function DashboardPage({ user }) {
+    return (
+            <div className="dashboard-shell">
+              <div className="dashboard-frame">
+                <BackButton />
+
+                <div className="dashboard-grid">
+                  <WelcomeCard user={user} />
+                  <StatsCard />
+
+                  <div className="lower-grid">
+                    <FocusCard user={user} />
+                    <FeaturesCard />
+
+                    <div className="side-column">
+                      <ActivityCard />
+                      <TasksCard />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+    );
+  }
+
+  function App() {
+    const [user, setUser] = useState({
+      name: "Student",
+      email: "",
+      avatar: ""
+    });
+
+    useEffect(() => {
+      async function init() {
+        try {
+          document.body.classList.add("auth-checking");
+
+          await window.__clerkScriptLoaded;
+          await Clerk.load();
+
+          if (!Clerk.user) {
+            window.location.href = "sign_in.html";
+            return;
+          }
+
+          const fullName =
+                  [Clerk.user.firstName, Clerk.user.lastName].filter(Boolean).join(" ") ||
+                  Clerk.user.username ||
+                  "Student";
+
+          const email =
+                  Clerk.user.primaryEmailAddress?.emailAddress ||
+                  Clerk.user.emailAddresses?.[0]?.emailAddress ||
+                  "";
+
+          const avatar = Clerk.user.imageUrl || "";
+
+          setUser({
+            name: fullName,
+            email,
+            avatar
           });
-        });
 
-        document.getElementById("joinLoginBtn").addEventListener("click", () => {
-          Clerk.openSignIn({
-            afterSignInUrl: "dashboard.html",
-            afterSignUpUrl: "dashboard.html",
-          });
-        });
+          const loadingScreen = document.getElementById("loadingScreen");
+          const appRoot = document.getElementById("app-root");
 
-        return;
+          if (loadingScreen) loadingScreen.style.display = "none";
+          if (appRoot) appRoot.style.display = "block";
+        } catch (err) {
+          console.error("Auth init error:", err);
+          window.location.href = "sign_in.html";
+        } finally {
+          document.body.classList.remove("auth-checking");
+        }
       }
 
-      // User IS logged in
-      isLoggedIn = true;
-      showLoggedInUI();
+      init();
+    }, []);
 
-      // "Start Learning" scrolls to features when logged in
-      if (startLearningBtn) {
-        startLearningBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          document.getElementById("features").scrollIntoView({ behavior: "smooth" });
-        });
-      }
+    return <DashboardPage user={user} />;
+  }
 
-      const user = Clerk.user;
-
-      // Sync user to backend
-      try {
-        const token = await Clerk.session.getToken();
-        await fetch("https://studymaxx-backend-production.up.railway.app/api/users/sync", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        });
-      } catch (syncErr) {
-        console.warn("Backend sync failed:", syncErr);
-      }
-    } catch (err) {
-      console.error("Clerk error:", err);
-      showLoggedOutUI();
-    }
-  });
-
-  window.addEventListener("load", function () {
-    const loading = document.getElementById("loadingScreen");
-
-    if (!loading) return;
-
-    setTimeout(() => {
-      loading.style.opacity = "0";
-
-      setTimeout(() => {
-        loading.style.display = "none";
-      }, 300);
-    }, 500);
-  });
+  ReactDOM.createRoot(document.getElementById("app-root")).render(<App />);
 </script>
-
-<footer class="footer">
-  <div class="container">
-    <div class="footer-content">
-      <div class="footer-section">
-        <h3>StudyMaxx</h3>
-        <p>Empowering students with AI-driven learning.</p>
-      </div>
-
-      <div class="footer-section">
-        <h4>Quick Links</h4>
-        <a href="#our-mission">Our Mission</a>
-        <a href="#features">Features</a>
-        <a href="#reviews">Reviews</a>
-        <a href="team.html">Team</a>
-
-      </div>
-
-      <div class="footer-section">
-        <h4>Features</h4>
-        <a href="chat.html">AI Tutor</a>
-        <a href="study_reminder.html">Study Plans</a>
-        <a href="flashcards.html">Flashcards Generator</a>
-        <a href="pomodoro.html">Pomodoro</a>
-      </div>
-
-      <div class="footer-section">
-        <h4>Contact</h4>
-        <p>Email: studymaxxxing@gmail.com</p>
-        <p>Address: Colombo, Sri Lanka</p>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <p>&copy; 2026 StudyMaxx. All rights reserved.</p>
-    </div>
-  </div>
-</footer>
-
-<script src="js/home.js"></script>
 </body>
 </html>

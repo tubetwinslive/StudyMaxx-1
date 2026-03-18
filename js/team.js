@@ -62,7 +62,7 @@ window.addEventListener("load", async () => {
 
         if (viewProfileBtn) {
             viewProfileBtn.addEventListener("click", () => {
-                window.location.href = "profile.html";
+                window.location.href = "dashboard.html";
             });
         }
 
