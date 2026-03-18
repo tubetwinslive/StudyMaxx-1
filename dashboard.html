@@ -161,11 +161,29 @@
                     className="back-btn"
                     title="Back"
                     onClick={() => {
-                        window.location.href = "index.html";
-                      }
-                    }
+                      window.location.href = "index.html";
+                    }}
             >
-              <ArrowLeftIcon />
+              <img src="images/Back_button.png" alt="Back" className="back-icon-img" />
+            </button>
+    );
+  }
+
+  function LogoutButton() {
+    return (
+            <button
+                    className="logout-btn"
+                    title="Logout"
+                    onClick={async () => {
+                      try {
+                        await Clerk.signOut();
+                        window.location.href = "index.html";
+                      } catch (err) {
+                        console.error(err);
+                      }
+                    }}
+            >
+              <img src="images/icon/logout.png" alt="Logout" className="logout-icon-img" />
             </button>
     );
   }
@@ -478,6 +496,7 @@
             <div className="dashboard-shell">
               <div className="dashboard-frame">
                 <BackButton />
+                <LogoutButton/>
 
                 <div className="dashboard-grid">
                   <WelcomeCard user={user} />

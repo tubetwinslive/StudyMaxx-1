@@ -751,3 +751,31 @@ img {
         padding-top: 22px;
     }
 }
+
+.logout-btn {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border-color);
+    transition: var(--transition);
+    z-index: 5;
+}
+
+.logout-btn:hover {
+    transform: translateY(-2px);
+    background: rgba(139, 92, 246, 0.12);
+    border-color: var(--border-strong);
+}
+
+.logout-icon-img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
