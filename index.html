@@ -4,322 +4,381 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StudyMaxx - AI Study Companion</title>
-    <link rel="icon" type="image/png" href="images/favicon.png">
-
-
+    <link rel="icon" type="image/png" href="images/favicon.png" />
     <link rel="stylesheet" href="css/global.css" />
     <link rel="stylesheet" href="css/home.css" />
-
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-            href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single:wght@100..900&family=Chelsea+Market&family=Zen+Dots&display=swap"
-            rel="stylesheet"
-    />
-    <link
-            href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&display=swap"
-            rel="stylesheet"
-    />
-
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
     <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
-
 <body data-theme="dark" class="auth-checking">
+
+<!-- Loading -->
 <div id="loadingScreen" class="loading-screen">
-    <h2>StudyMaxx</h2>
+    <div class="loader-brand">StudyMaxx</div>
     <div class="spinner"></div>
 </div>
 <div class="cursor-dot" id="cursor-dot"></div>
 <div class="cursor-outline" id="cursor-outline"></div>
 
-<header class="header">
-    <div class="container">
-        <div class="header-content">
-            <div class="logo">
-                <img
-                        src="images/StudyMaxx_Logo.png"
-                        alt="StudyMaxx Logo"
-                        class="logo-image"
-                />
-                <div class="logo-glow"></div>
-            </div>
-
-            <nav class="nav">
-                <a href="#our-mission" class="nav-link">Mission</a>
-                <a href="#features" class="nav-link">Features</a>
-                <a href="#reviews" class="nav-link">Reviews</a>
-                <a href="team.html" class="nav-link">Team</a>
-            </nav>
-
-            <div class="header-actions">
-                <button class="cta-btn" id="getStartedBtn" onclick="document.getElementById('join-us').scrollIntoView({behavior:'smooth'})">Get Started</button>
-
-                <button id="menu-toggle" class="menu-toggle" aria-label="Open Menu">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
-            </div>
+<!-- HEADER -->
+<header class="header" id="mainHeader">
+    <div class="header-inner">
+        <div class="logo"><img src="images/StudyMaxx_Logo.png" alt="StudyMaxx" class="logo-image" /></div>
+        <nav class="nav" id="mainNav">
+            <a href="#our-mission" class="nav-link">Mission</a>
+            <a href="#features" class="nav-link">Features</a>
+            <a href="#compare" class="nav-link">Compare</a>
+            <a href="#reviews" class="nav-link">Reviews</a>
+            <a href="team.html" class="nav-link">Team</a>
+        </nav>
+        <div class="header-actions">
+            <button class="cta-btn" onclick="document.getElementById('join-us').scrollIntoView({behavior:'smooth'})">Get Started</button>
+            <button id="menu-toggle" class="menu-toggle" aria-label="Open Menu"><span></span><span></span><span></span></button>
         </div>
     </div>
 </header>
 
+<!-- HERO -->
 <section class="hero">
     <div class="hero-background">
-        <video autoplay muted loop playsinline class="hero-video">
-            <source src="images/hero.mp4" type="video/mp4" />
-            Your browser does not support the video tag.
-        </video>
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
+        <video autoplay muted loop playsinline class="hero-video"><source src="images/hero.mp4" type="video/mp4" /></video>
+        <div class="hero-overlay"></div>
+        <div class="hero-grid"></div>
     </div>
-
-    <div class="container">
-        <div class="hero-content">
-            <div id="greeting-root-hero"></div>
-
-            <h1 class="hero-title">
-                <span class="hero-word">Study</span>
-                <span class="hero-word">Smarter</span>
-                <span class="hero-word">with</span>
-                <span class="hero-word">AI</span>
-            </h1>
-
-            <p class="hero-subtitle">
-                Your intelligent study companion that adapts to your learning style
-            </p>
-
-            <div class="hero-buttons">
-                <button class="btn btn-primary" href="#features">Start Learning</button>
+    <div class="hero-container">
+        <div class="hero-badge"><span class="badge-pulse"></span><span>AI-Powered Learning Platform</span></div>
+        <div id="greeting-root"></div>
+        <h1 class="hero-title">
+            <span class="hero-line">Study</span>
+            <span class="hero-line accent-line">Smarter,</span>
+            <span class="hero-line">Not Harder</span>
+        </h1>
+        <p class="hero-sub">The intelligent study companion built for Sri Lankan university students &mdash; AI tutoring, flashcards, planners &amp; more, all in one place.</p>
+        <div class="hero-btns">
+            <button class="btn btn-primary" onclick="document.getElementById('join-us').scrollIntoView({behavior:'smooth'})">Start for Free <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="btn btn-ghost" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">See Features</button>
+        </div>
+        <div class="hero-stats" id="hero-stats">
+            <div class="h-stat">
+                <div class="h-stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                <span class="h-num" data-target="2500">0</span><span class="h-suf">+</span>
+                <span class="h-lbl">Students</span>
+            </div>
+            <div class="h-divider"></div>
+            <div class="h-stat">
+                <div class="h-stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+                <span class="h-num" data-target="6">0</span><span class="h-suf"> Tools</span>
+                <span class="h-lbl">In One App</span>
+            </div>
+            <div class="h-divider"></div>
+            <div class="h-stat">
+                <div class="h-stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+                <span class="h-num" data-target="98">0</span><span class="h-suf">%</span>
+                <span class="h-lbl">Satisfaction</span>
             </div>
         </div>
     </div>
+    <div class="scroll-down"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12l7 7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 </section>
 
-<section id="our-mission" class="our-mission">
-    <div class="container mission-container">
-        <div class="mission-text-content">
-            <h2 class="section-title left-align">
-                <span class="title-word">Our</span>
-                <span class="title-word">Mission</span>
-            </h2>
+<!-- MARQUEE -->
+<div class="marquee-bar"><div class="marquee-track">
+    <span>AI Tutor</span><span class="mdot">&#10022;</span>
+    <span>Smart Flashcards</span><span class="mdot">&#10022;</span>
+    <span>Pomodoro Timer</span><span class="mdot">&#10022;</span>
+    <span>Study Planner</span><span class="mdot">&#10022;</span>
+    <span>Bilingual Support</span><span class="mdot">&#10022;</span>
+    <span>Study Buddy Finder</span><span class="mdot">&#10022;</span>
+    <span>Progress Tracking</span><span class="mdot">&#10022;</span>
+    <span>24/7 AI Help</span><span class="mdot">&#10022;</span>
+    <span>AI Tutor</span><span class="mdot">&#10022;</span>
+    <span>Smart Flashcards</span><span class="mdot">&#10022;</span>
+    <span>Pomodoro Timer</span><span class="mdot">&#10022;</span>
+    <span>Study Planner</span><span class="mdot">&#10022;</span>
+    <span>Bilingual Support</span><span class="mdot">&#10022;</span>
+    <span>Study Buddy Finder</span><span class="mdot">&#10022;</span>
+    <span>Progress Tracking</span><span class="mdot">&#10022;</span>
+    <span>24/7 AI Help</span><span class="mdot">&#10022;</span>
+</div></div>
 
-            <p class="section-description-mission">
-                At StudyMaxx, our mission is to empower Sri Lankan university students with an intelligent,
-                all-in-one study platform that reduces academic stress and improves performance.
-                By combining AI-powered tutoring, personalized organization tools, and focused study support,
-                we help students manage lectures, assignments, and exams more effectively.
-            </p>
-
-            <br />
-
-            <p class="section-description-mission">
-                We are committed to making university education more accessible through bilingual support in English and Sinhala,
-                breaking language barriers and enabling every student to learn confidently and reach their full potential.
-            </p>
+<!-- MISSION -->
+<section id="our-mission" class="our-mission reveal">
+    <div class="container"><div class="mission-layout">
+        <div class="mission-left">
+            <div class="chip">Our Purpose</div>
+            <h2 class="sec-heading">Built for<br/><span class="grad-text">Sri Lankan</span><br/>Students</h2>
+            <p class="mission-body">At StudyMaxx, our mission is to empower Sri Lankan university students with an intelligent, all-in-one study platform that reduces academic stress and improves performance.</p>
+            <p class="mission-body">By combining AI-powered tutoring, personalized organization tools, and focused study support, we help students manage lectures, assignments, and exams more effectively &mdash; with bilingual support in English and Sinhala.</p>
         </div>
-
-        <div class="mission-tiles">
-            <div class="minimal-tile">
-            <span class="tile-icon"
-            ><img src="images/mission/mission_growth.png" alt="Growth"
-            /></span>
-                <div class="tile-text">
-                    <h4>Personalized Growth</h4>
-                    <p>Tailoring every study session to your unique learning pace.</p>
-                </div>
+        <div class="mission-right">
+            <div class="m-card reveal-child">
+                <div class="m-icon growth-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+                <div><h4>Personalized Growth</h4><p>Tailoring every study session to your unique learning pace and style.</p></div>
             </div>
-
-            <div class="minimal-tile">
-            <span class="tile-icon"
-            ><img src="images/mission/mission_efficiency.png" alt="Efficiency"
-            /></span>
-                <div class="tile-text">
-                    <h4>AI Efficiency</h4>
-                    <p>Leveraging cutting-edge tech to save you hours of manual work.</p>
-                </div>
+            <div class="m-card reveal-child" style="animation-delay:.12s">
+                <div class="m-icon efficiency-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+                <div><h4>AI Efficiency</h4><p>Leveraging cutting-edge AI to save you hours of manual work every week.</p></div>
             </div>
-
-            <div class="minimal-tile">
-            <span class="tile-icon"
-            ><img src="images/mission/mission_support.png" alt="Support"
-            /></span>
-                <div class="tile-text">
-                    <h4>Student Support</h4>
-                    <p>Building a community where every student has the tools to succeed.</p>
-                </div>
+            <div class="m-card reveal-child" style="animation-delay:.24s">
+                <div class="m-icon support-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                <div><h4>Student Support</h4><p>Building a community where every student has the tools to succeed.</p></div>
             </div>
         </div>
-    </div>
+    </div></div>
 </section>
 
-<section id="features" class="features">
+<!-- FEATURES -->
+<section id="features" class="features reveal">
     <div class="container">
-        <h2 class="section-title">
-            <span class="title-word">Core</span>
-            <span class="title-word">Features</span>
-        </h2>
+        <div class="sec-center">
+            <div class="chip">What We Offer</div>
+            <h2 class="sec-heading centered">Everything You Need<br/><span class="grad-text">to Excel</span></h2>
+            <p class="sec-sub">Six powerful tools, one unified platform designed for university success.</p>
+        </div>
+        <div class="bento">
 
-        <div class="features-grid">
-            <div class="feature-card js-3d-card card-wide" data-index="0">
-                <a href="#join-us">
-                    <div class="card-horizontal-content">
-                        <div class="feature-image-wrapper">
-                            <img
-                                    src="images/features/feature_aitutor.jpg"
-                                    alt="AI Tutor"
-                                    class="feature-image"
-                            />
-                        </div>
-                        <div class="feature-text">
-                            <h3>AI Tutor</h3>
-                            <p>Get instant answers to your questions with AI-powered explanations</p>
-                        </div>
-                    </div>
-                    <div class="card-accent"></div>
-                </a>
+            <div class="bento-card wide reveal-child">
+                <div class="bento-img"><img src="images/features/feature_aitutor.jpg" alt="AI Tutor" /><div class="img-fade"></div></div>
+                <div class="bento-body">
+                    <div class="feat-icon-wrap brain-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg></div>
+                    <h3>AI Tutor</h3>
+                    <p>Get instant, contextual answers with AI-powered explanations tailored to your syllabus.</p>
+                    <a href="#join-us" class="feat-link">Explore <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                </div>
             </div>
 
-            <div class="feature-card js-3d-card" data-index="3">
-                <a href="#join-us">
-                    <h3>Flashcards</h3>
-                    <p>Create custom cards from notes automatically</p>
-                    <div class="icon-box">
-                <span class="feature-icon"
-                ><img src="images/icon/icon_flashcard.gif" alt="flashcards"
-                /></span>
-                    </div>
-                    <div class="card-accent"></div>
-                </a>
+            <div class="bento-card reveal-child" style="animation-delay:.1s">
+                <div class="bento-body centered">
+                    <div class="feat-icon-wrap cards-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M16 2H8a2 2 0 0 0-2 2v2h12V4a2 2 0 0 0-2-2Z"/><line x1="12" y1="11" x2="12" y2="15"/><line x1="10" y1="13" x2="14" y2="13"/></svg></div>
+                    <h3>Smart Flashcards</h3>
+                    <p>Auto-generate study cards from your notes using AI.</p>
+                    <a href="#join-us" class="feat-link">Explore <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                </div>
             </div>
 
-            <div class="feature-card js-3d-card" data-index="4">
-                <a href="#join-us">
-                    <h3>Pomodoro</h3>
-                    <p>Stay focused and boost your productivity with the Pomodoro Timer</p>
-                    <div class="icon-box">
-                <span class="feature-icon"
-                ><img src="images/icon/icon_timer.gif" alt="timer"
-                /></span>
-                    </div>
-                    <div class="card-accent"></div>
-                </a>
+            <div class="bento-card reveal-child" style="animation-delay:.2s">
+                <div class="bento-body centered">
+                    <div class="feat-icon-wrap timer-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 3h6"/><path d="M12 3v2"/></svg></div>
+                    <h3>Pomodoro Timer</h3>
+                    <p>Stay focused with science-backed study-break cycles.</p>
+                    <a href="#join-us" class="feat-link">Explore <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                </div>
             </div>
 
-            <div class="feature-card js-3d-card card-wide" data-index="5">
-                <a href="#join-us">
-                    <div class="card-horizontal-content">
-                        <div class="feature-image-wrapper">
-                            <img
-                                    src="images/features/feature_planner.jpg"
-                                    alt="planner"
-                                    class="feature-image"
-                            />
-                        </div>
-                        <div class="feature-text">
-                            <h3>Study Planner</h3>
-                            <p>AI-generated personalized schedules</p>
-                        </div>
-                    </div>
-                    <div class="card-accent"></div>
-                </a>
+            <div class="bento-card wide reveal-child" style="animation-delay:.15s">
+                <div class="bento-img"><img src="images/features/feature_planner.jpg" alt="Planner" /><div class="img-fade"></div></div>
+                <div class="bento-body">
+                    <div class="feat-icon-wrap cal-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/></svg></div>
+                    <h3>Study Planner</h3>
+                    <p>AI-generated schedules that adapt to your exams, workload, and energy levels.</p>
+                    <a href="#join-us" class="feat-link">Explore <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                </div>
             </div>
 
-            <div class="feature-card js-3d-card card-wide" data-index="6">
-                <a href="#join-us">
-                    <div class="card-horizontal-content">
-                        <div class="feature-image-wrapper">
-                            <img
-                                    src="images/features/feature_aitutor.jpg"
-                                    alt="voice assistant"
-                                    class="feature-image"
-                            />
-                        </div>
-                        <div class="feature-text">
-                            <h3>Study Buddy Finder</h3>
-                            <p>Connect with compatible study partners based on subjects and goals</p>
-                        </div>
-                    </div>
-                    <div class="card-accent"></div>
-                </a>
+            <div class="bento-card reveal-child" style="animation-delay:.25s">
+                <div class="bento-body centered">
+                    <div class="feat-icon-wrap users-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                    <h3>Study Buddy Finder</h3>
+                    <p>Match with compatible study partners by subject and goals.</p>
+                    <a href="#join-us" class="feat-link">Explore <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                </div>
             </div>
 
-            <div class="feature-card js-3d-card" data-index="7">
-                <a href="#join-us">
+            <div class="bento-card accent reveal-child" style="animation-delay:.35s">
+                <div class="bento-body centered">
+                    <div class="feat-icon-wrap link-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
                     <h3>Collaborate</h3>
-                    <p>Collaborate with your friends and learn together</p>
-                    <div class="icon-box">
-                <span class="feature-icon"
-                ><img src="images/icon/icon_timer.gif" alt="study dashboard"
-                /></span>
-                    </div>
-                    <div class="card-accent"></div>
-                </a>
+                    <p>Study with friends in real-time and learn together smarter.</p>
+                    <a href="#join-us" class="feat-link light">Explore <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                </div>
             </div>
+
         </div>
     </div>
 </section>
 
-<section id="reviews" class="reviews">
+<!-- COMPARISON TABLE -->
+<section id="compare" class="compare-section reveal">
     <div class="container">
-        <h2 class="section-title">
-            <span class="title-word">Student</span>
-            <span class="title-word">Reviews</span>
-        </h2>
+        <div class="sec-center">
+            <div class="chip">Why StudyMaxx</div>
+            <h2 class="sec-heading centered">How We Stack Up<br/><span class="grad-text">Against Alternatives</span></h2>
+            <p class="sec-sub">See why thousands of Sri Lankan students choose StudyMaxx over generic study tools.</p>
+        </div>
+        <div class="tbl-wrap">
+            <table class="cmp-table">
+                <thead><tr>
+                    <th class="f-col">Feature</th>
+                    <th class="sm-col">
+                        <div class="th-brand active-brand">
+                            <img src="images/StudyMaxx_Logo.png" alt="StudyMaxx" class="th-logo" />
+                            <span class="best-pill">Best Pick</span>
+                        </div>
+                    </th>
+                    <th><div class="th-brand"><span class="th-name">Quizlet</span></div></th>
+                    <th><div class="th-brand"><span class="th-name">Notion AI</span></div></th>
+                    <th><div class="th-brand"><span class="th-name">ChatGPT</span></div></th>
+                </tr></thead>
+                <tbody>
+                <tr>
+                    <td class="f-name">AI Tutor / Q&amp;A</td>
+                    <td class="sm-col"><span class="ck yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                    <td><span class="ck par">~</span></td>
+                    <td><span class="ck yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                    <td><span class="ck yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                </tr>
+                <tr class="alt">
+                    <td class="f-name">Smart Flashcards</td>
+                    <td class="sm-col"><span class="ck yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                    <td><span class="ck yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                </tr>
+                <tr>
+                    <td class="f-name">Pomodoro Timer</td>
+                    <td class="sm-col"><span class="ck yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                </tr>
+                <tr class="alt">
+                    <td class="f-name">AI Study Planner</td>
+                    <td class="sm-col"><span class="ck yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck par">~</span></td>
+                    <td><span class="ck par">~</span></td>
+                </tr>
+                <tr>
+                    <td class="f-name">Bilingual (Sinhala / English)</td>
+                    <td class="sm-col"><span class="ck yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck par">~</span></td>
+                </tr>
+                <tr class="alt">
+                    <td class="f-name">Study Buddy Finder</td>
+                    <td class="sm-col"><span class="ck yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                </tr>
+                <tr>
+                    <td class="f-name">Built for LK Universities</td>
+                    <td class="sm-col"><span class="ck yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                </tr>
+                <tr class="alt">
+                    <td class="f-name">All-in-One Platform</td>
+                    <td class="sm-col"><span class="ck yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                </tr>
+                <tr>
+                    <td class="f-name">Free to Start</td>
+                    <td class="sm-col"><span class="ck yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+                    <td><span class="ck par">~</span></td>
+                    <td><span class="ck no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></td>
+                    <td><span class="ck par">~</span></td>
+                </tr>
+                </tbody>
+                <tfoot><tr>
+                    <td class="f-name score-lbl">Overall Score</td>
+                    <td class="sm-col"><div class="score-pill best">9 / 9</div></td>
+                    <td><div class="score-pill">3 / 9</div></td>
+                    <td><div class="score-pill">3 / 9</div></td>
+                    <td><div class="score-pill">4 / 9</div></td>
+                </tr></tfoot>
+            </table>
+        </div>
+        <p class="cmp-note"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Full support &nbsp;&middot;&nbsp; ~ Partial &nbsp;&middot;&nbsp; <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Not available</p>
+    </div>
+</section>
 
+<!-- NUMBERS -->
+<section class="numbers reveal">
+    <div class="container"><div class="nums-grid">
+        <div class="n-block reveal-child">
+            <div class="n-val"><span class="n-num counter" data-target="2500">0</span><span class="n-suf">+</span></div>
+            <p>Active Students</p>
+        </div>
+        <div class="n-block reveal-child" style="animation-delay:.1s">
+            <div class="n-val"><span class="n-num counter" data-target="4">0</span><span class="n-suf">x</span></div>
+            <p>Faster Revision</p>
+        </div>
+        <div class="n-block reveal-child" style="animation-delay:.2s">
+            <div class="n-val"><span class="n-num counter" data-target="6">0</span><span class="n-suf"></span></div>
+            <p>Tools in One App</p>
+        </div>
+        <div class="n-block reveal-child" style="animation-delay:.3s">
+            <div class="n-val"><span class="n-num counter" data-target="98">0</span><span class="n-suf">%</span></div>
+            <p>Student Satisfaction</p>
+        </div>
+    </div></div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews" class="reviews reveal">
+    <div class="container">
+        <div class="sec-center">
+            <div class="chip">Social Proof</div>
+            <h2 class="sec-heading centered">Loved by<br/><span class="grad-text">Real Students</span></h2>
+        </div>
         <div class="reviews-carousel-wrapper">
             <div class="reviews-grid testimonial-carousel">
-                <div class="review-card testimonial-slide" data-index="0">
-                    <div class="review-header">
-                        <div class="avatar avatar-1">
-                            <img src="images/review/siluna.jpeg" alt="siluna" />
-                        </div>
-                        <div>
-                            <h4>Siluna Pathirana</h4>
-                            <p class="review-role">Software Engineering Student</p>
-                        </div>
+
+                <div class="review-card testimonial-slide active-slide" data-index="0">
+                    <div class="star-row">
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
                     </div>
-                    <p class="review-text">
-                        "Love the Sinhala + English support. It really helps me understand tough concepts better"
-                    </p>
-                    <div class="stars">★★★★★</div>
+                    <p class="review-text">"Love the Sinhala + English support. It really helps me understand tough concepts better."</p>
+                    <div class="review-author">
+                        <div class="avatar avatar-1"><img src="images/review/siluna.jpeg" alt="Siluna" /></div>
+                        <div><h4>Siluna Pathirana</h4><p class="review-role">Software Engineering Student</p></div>
+                    </div>
                 </div>
 
                 <div class="review-card testimonial-slide" data-index="1">
-                    <div class="review-header">
-                        <div class="avatar avatar-2">
-                            <img src="images/review/onela.jpeg" alt="onela" />
-                        </div>
-                        <div>
-                            <h4>Onela Silva</h4>
-                            <p class="review-role">Business Major</p>
-                        </div>
+                    <div class="star-row">
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
                     </div>
-                    <p class="review-text">
-                        "Best study tool for university students in Sri Lanka. Everything I need is in one place"
-                    </p>
-                    <div class="stars">★★★★★</div>
+                    <p class="review-text">"Best study tool for university students in Sri Lanka. Everything I need is in one place."</p>
+                    <div class="review-author">
+                        <div class="avatar avatar-2"><img src="images/review/onela.jpeg" alt="Onela" /></div>
+                        <div><h4>Onela Silva</h4><p class="review-role">Business Major</p></div>
+                    </div>
                 </div>
 
                 <div class="review-card testimonial-slide" data-index="2">
-                    <div class="review-header">
-                        <div class="avatar avatar-3">
-                            <img src="images/review/sanjana.jpeg" alt="sanjana" />
-                        </div>
-                        <div>
-                            <h4>Sanjana Karannagoda</h4>
-                            <p class="review-role">Computer Science Student</p>
-                        </div>
+                    <div class="star-row">
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                        <span class="star-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
                     </div>
-                    <p class="review-text">
-                        "StudyMaxx feels like having a smart study partner 24/7. It keeps me organized and focused before exams"
-                    </p>
-                    <div class="stars">★★★★★</div>
+                    <p class="review-text">"StudyMaxx feels like having a smart study partner 24/7. It keeps me organized and focused before exams."</p>
+                    <div class="review-author">
+                        <div class="avatar avatar-3"><img src="images/review/sanjana.jpeg" alt="Sanjana" /></div>
+                        <div><h4>Sanjana Karannagoda</h4><p class="review-role">Computer Science Student</p></div>
+                    </div>
                 </div>
-            </div>
 
+            </div>
             <div class="carousel-indicators">
                 <button class="indicator active" data-slide="0"></button>
                 <button class="indicator" data-slide="1"></button>
@@ -329,238 +388,163 @@
     </div>
 </section>
 
-<section id="join-us" class="join-us">
-    <div class="container">
-        <div class="join-us-content">
-            <h2>Ready to Maximize Your Study Potential?</h2>
-            <p>
-                Join thousands of Sri Lankan university students who are studying smarter,
-                not harder.
-            </p>
-
-            <div class="join-buttons">
-                <button class="btn btn-primary btn-join" id="signupBtn">Sign Up Now</button>
-                <button class="btn btn-secondary btn-join" id="loginBtn">Login</button>
-            </div>
+<!-- JOIN US -->
+<section id="join-us" class="join-us reveal">
+    <div class="container"><div class="join-box">
+        <div class="join-glow"></div>
+        <div class="chip" style="margin:0 auto 1rem;">Get Started Today</div>
+        <h2 class="join-heading">Ready to Maximize Your<br/><span class="grad-text">Study Potential?</span></h2>
+        <p class="join-sub">Join thousands of Sri Lankan university students who are studying smarter, not harder.</p>
+        <div class="join-btns">
+            <button class="btn btn-primary" id="signupBtn">Sign Up Free <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="btn btn-outline" id="loginBtn">Login</button>
         </div>
-    </div>
+        <p class="join-note">No credit card required &middot; Free forever plan available</p>
+    </div></div>
 </section>
 
-<div id="react-root" style="margin-top: 40px; display: none"></div>
 <div id="back-to-top-root"></div>
 
-<!--  Clerk script MUST NOT be async -->
-<script>
-    const isLocalhost =
-        location.hostname === "localhost" || location.hostname === "127.0.0.1";
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <img src="images/StudyMaxx_Logo.png" alt="StudyMaxx" class="footer-logo" />
+                <p>Empowering Sri Lankan students<br/>with AI-driven learning.</p>
+                <div class="footer-social">
+                    <a href="mailto:studymaxxxing@gmail.com" class="soc-link" aria-label="Email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></a>
+                    <a href="#" class="soc-link" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg></a>
+                </div>
+            </div>
+            <div class="footer-cols">
+                <div class="footer-col">
+                    <h4>Platform</h4>
+                    <a href="#our-mission">Our Mission</a>
+                    <a href="#features">Features</a>
+                    <a href="#compare">Compare</a>
+                    <a href="#reviews">Reviews</a>
+                    <a href="team.html">Team</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Tools</h4>
+                    <a href="chat.html">AI Tutor</a>
+                    <a href="study_reminder.html">Study Plans</a>
+                    <a href="flashcards.html">Flashcards</a>
+                    <a href="pomodoro.html">Pomodoro</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact</h4>
+                    <p class="footer-contact-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>studymaxxxing@gmail.com</span></p>
+                    <p class="footer-contact-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Colombo, Sri Lanka</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 StudyMaxx. All rights reserved.</p>
+            <span class="lk-badge">&#127473;&#127472; Made in Sri Lanka</span>
+        </div>
+    </div>
+</footer>
 
+<!-- Clerk -->
+<script>
+    const isLocalhost = location.hostname === "localhost" || location.hostname === "127.0.0.1";
     const CLERK_PUBLISHABLE_KEY = isLocalhost
         ? "pk_test_YW1hemVkLWJhcm5hY2xlLTEzLmNsZXJrLmFjY291bnRzLmRldiQ"
         : "pk_live_Y2xlcmsuc3R1ZHltYXh4LmxrJA";
-
     window.__clerkScriptLoaded = new Promise((resolve, reject) => {
         const s = document.createElement("script");
         s.crossOrigin = "anonymous";
         s.setAttribute("data-clerk-publishable-key", CLERK_PUBLISHABLE_KEY);
-
         s.src = isLocalhost
             ? "https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
             : "https://clerk.studymaxx.lk/npm/@clerk/clerk-js@latest/dist/clerk.browser.js";
-
-        s.onload = resolve;
-        s.onerror = reject;
+        s.onload = resolve; s.onerror = reject;
         document.head.appendChild(s);
     });
 </script>
 
-<!-- React/Babel script -->
 <script type="text/babel">
-    const { useState, useEffect } = React;
-
-    function HeaderGreeting() {
-        const [greeting, setGreeting] = useState("");
-
-        useEffect(() => {
-            const hour = new Date().getHours();
-            let newGreeting;
-
-            if (hour < 12) newGreeting = "Good Morning!";
-            else if (hour < 18) newGreeting = "Good Afternoon!";
-            else newGreeting = "Good Evening!";
-
-            setGreeting(newGreeting);
+    function Greeting() {
+        const [txt, setTxt] = React.useState("");
+        React.useEffect(() => {
+            const h = new Date().getHours();
+            const greetings = [
+                { icon: "sunrise", text: "Good Morning!" },
+                { icon: "sun",     text: "Good Afternoon!" },
+                { icon: "moon",    text: "Good Evening!" },
+            ];
+            const g = h < 12 ? greetings[0] : h < 18 ? greetings[1] : greetings[2];
+            setTxt(g.text);
         }, []);
-
-        return (
-            <p
-                style={{
-                    fontSize: "1.2rem",
-                    fontWeight: "600",
-                    marginBottom: "1rem",
-                    textAlign: "center",
-                }}
-            >
-                {greeting}
-            </p>
-        );
+        return txt ? React.createElement("div", {className:"hero-greeting"}, txt) : null;
     }
-
     function BackToTop() {
-        const [isVisible, setIsVisible] = useState(false);
-
-        const toggleVisibility = () => {
-            if (window.pageYOffset > 300) setIsVisible(true);
-            else setIsVisible(false);
-        };
-
-        const scrollToTop = () => {
-            window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-
-        useEffect(() => {
-            window.addEventListener("scroll", toggleVisibility);
-            return () => window.removeEventListener("scroll", toggleVisibility);
+        const [vis, setVis] = React.useState(false);
+        React.useEffect(() => {
+            const fn = () => setVis(window.scrollY > 400);
+            window.addEventListener("scroll", fn);
+            return () => window.removeEventListener("scroll", fn);
         }, []);
-
-        return (
-            <button
-                onClick={scrollToTop}
-                style={{
-                    position: "fixed",
-                    bottom: "100px",
-                    right: "30px",
-                    width: "50px",
-                    height: "50px",
-                    borderRadius: "50%",
-                    background: "var(--primary-purple)",
-                    color: "white",
-                    border: "none",
-                    cursor: "pointer",
-                    zIndex: 90,
-                    opacity: isVisible ? 1 : 0,
-                    transform: isVisible ? "scale(1)" : "scale(0.8)",
-                    transition: "opacity 0.3s, transform 0.3s",
-                }}
-                aria-label="Back to top"
-            >
-                ▲
-            </button>
-        );
+        return React.createElement("button", {
+            onClick: () => window.scrollTo({top:0, behavior:"smooth"}),
+            className: "back-top" + (vis ? " show" : ""),
+            "aria-label": "Back to top",
+            dangerouslySetInnerHTML: {__html: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>'}
+        });
     }
-
-    ReactDOM.createRoot(document.getElementById("greeting-root-hero")).render(
-        <HeaderGreeting />
-    );
-    ReactDOM.createRoot(document.getElementById("back-to-top-root")).render(
-        <BackToTop />
-    );
-
-    // Custom cursor logic
+    ReactDOM.createRoot(document.getElementById("greeting-root")).render(React.createElement(Greeting));
+    ReactDOM.createRoot(document.getElementById("back-to-top-root")).render(React.createElement(BackToTop));
     const dot = document.getElementById("cursor-dot");
-    const outline = document.getElementById("cursor-outline");
-
-    window.addEventListener("mousemove", (e) => {
-        const posX = e.clientX;
-        const posY = e.clientY;
-
-        // Move the solid dot instantly
-        dot.style.left = `${posX}px`;
-        dot.style.top = `${posY}px`;
-
-        // Move the outline (CSS transition handles the smooth follow)
-        outline.style.left = `${posX}px`;
-        outline.style.top = `${posY}px`;
+    const ring = document.getElementById("cursor-outline");
+    window.addEventListener("mousemove", e => {
+        dot.style.left = e.clientX + "px"; dot.style.top = e.clientY + "px";
+        ring.style.left = e.clientX + "px"; ring.style.top = e.clientY + "px";
     });
 </script>
 
 <script>
     window.addEventListener("load", async () => {
         const loading = document.getElementById("loadingScreen");
-        const loginBtn = document.getElementById("loginBtn");
-        const signupBtn = document.getElementById("signupBtn");
+        document.getElementById("loginBtn").onclick = () => location.href = "login.html?mode=signin";
+        document.getElementById("signupBtn").onclick = () => location.href = "login.html?mode=signup";
+        try { await window.__clerkScriptLoaded; await Clerk.load(); if (Clerk.user) { location.replace("dashboard.html"); return; } } catch(e) { console.error(e); }
+        document.body.classList.remove("auth-checking");
+        loading.style.opacity = "0"; setTimeout(() => loading.style.display = "none", 300);
+    });
 
-        if (loginBtn) {
-            loginBtn.onclick = () => {
-                window.location.href = "login.html?mode=signin";
-            };
-        }
+    const hdr = document.getElementById("mainHeader");
+    window.addEventListener("scroll", () => hdr.classList.toggle("scrolled", scrollY > 60));
 
-        if (signupBtn) {
-            signupBtn.onclick = () => {
-                window.location.href = "login.html?mode=signup";
-            };
-        }
+    const toggle = document.getElementById("menu-toggle");
+    const nav = document.getElementById("mainNav");
+    toggle.addEventListener("click", () => { toggle.classList.toggle("open"); nav.classList.toggle("mobile-open"); });
+    document.addEventListener("click", e => { if (!toggle.contains(e.target) && !nav.contains(e.target)) { toggle.classList.remove("open"); nav.classList.remove("mobile-open"); } });
 
-        try {
-            await window.__clerkScriptLoaded;
-            await Clerk.load();
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }); }, { threshold: 0.1 });
+    document.querySelectorAll(".reveal, .reveal-child").forEach(el => io.observe(el));
 
-            if (Clerk.user) {
-                window.location.replace("dashboard.html");
-                return;
-            }
+    function runCounter(el) {
+        const target = +el.dataset.target, dur = 1800, start = performance.now();
+        const tick = now => { const p = Math.min((now-start)/dur,1); el.textContent = Math.floor((1-Math.pow(1-p,3))*target); if(p<1) requestAnimationFrame(tick); else el.textContent=target; };
+        requestAnimationFrame(tick);
+    }
+    const cio = new IntersectionObserver(entries => { entries.forEach(en => { if(en.isIntersecting){en.target.querySelectorAll(".counter,.h-num").forEach(runCounter);cio.unobserve(en.target);} }); }, {threshold:0.3});
+    document.querySelectorAll(".numbers,.hero-stats").forEach(el => cio.observe(el));
 
-            document.body.classList.remove("auth-checking");
+    let cur = 0;
+    const slides = document.querySelectorAll(".testimonial-slide");
+    const dots   = document.querySelectorAll(".indicator");
+    function goTo(i) { slides.forEach((s,idx)=>s.classList.toggle("active-slide",idx===i)); dots.forEach((d,idx)=>d.classList.toggle("active",idx===i)); cur=i; }
+    dots.forEach((d,i)=>d.addEventListener("click",()=>goTo(i)));
+    setInterval(()=>goTo((cur+1)%slides.length),5000);
 
-            if (loading) {
-                loading.style.opacity = "0";
-                setTimeout(() => {
-                    loading.style.display = "none";
-                }, 300);
-            }
-        } catch (err) {
-            console.error("Clerk failed:", err);
-
-            document.body.classList.remove("auth-checking");
-
-            if (loading) {
-                loading.style.opacity = "0";
-                setTimeout(() => {
-                    loading.style.display = "none";
-                }, 300);
-            }
-        }
+    document.querySelectorAll(".bento-card").forEach(card => {
+        card.addEventListener("mousemove", e => { const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5; card.style.transform=`perspective(700px) rotateX(${-y*7}deg) rotateY(${x*7}deg) translateY(-4px)`; });
+        card.addEventListener("mouseleave", () => card.style.transform="");
     });
 </script>
-
-<footer class="footer">
-    <div class="container">
-        <div class="footer-content">
-            <div class="footer-section">
-                <h3>StudyMaxx</h3>
-                <p>Empowering students with AI-driven learning.</p>
-            </div>
-
-            <div class="footer-section">
-                <h4>Quick Links</h4>
-                <a href="#our-mission">Our Mission</a>
-                <a href="#features">Features</a>
-                <a href="#reviews">Reviews</a>
-                <a href="team.html">Team</a>
-
-            </div>
-
-            <div class="footer-section">
-                <h4>Features</h4>
-                <a href="chat.html">AI Tutor</a>
-                <a href="study_reminder.html">Study Plans</a>
-                <a href="flashcards.html">Flashcards Generator</a>
-                <a href="pomodoro.html">Pomodoro</a>
-            </div>
-
-            <div class="footer-section">
-                <h4>Contact</h4>
-                <p>Email: studymaxxxing@gmail.com</p>
-                <p>Address: Colombo, Sri Lanka</p>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2026 StudyMaxx. All rights reserved.</p>
-        </div>
-    </div>
-</footer>
-
 <script src="js/home.js"></script>
 </body>
 </html>
