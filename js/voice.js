@@ -24,6 +24,7 @@ const muteLabel = $("muteLabel");
 const langBtn = $("langBtn");
 const loadingScreen = $("loadingScreen");
 const appContent = $("appContent");
+const statePills = Array.from(document.querySelectorAll(".state-pill"));
 
 // ===============================
 // STATE
@@ -40,13 +41,26 @@ let currentLang = localStorage.getItem("voice_lang") || "en";
 // UI HELPERS
 // ===============================
 function setStatus(text) {
-    if (voiceStatus) voiceStatus.textContent = text;
+    if (!voiceStatus) return;
+    voiceStatus.textContent = text;
+    voiceStatus.classList.remove("status-animate");
+    // Force reflow so repeated updates replay the animation.
+    void voiceStatus.offsetWidth;
+    voiceStatus.classList.add("status-animate");
 }
 
 function setOrb(state) {
     if (!voiceOrb) return;
     voiceOrb.classList.remove("idle", "listening", "thinking", "speaking");
     voiceOrb.classList.add(state);
+
+    if (appContent) appContent.setAttribute("data-voice-state", state);
+
+    statePills.forEach((pill) => {
+        const isActive = pill.dataset.state === state;
+        pill.classList.toggle("active", isActive);
+        pill.setAttribute("aria-current", isActive ? "step" : "false");
+    });
 }
 
 function stopAudio() {
@@ -355,6 +369,7 @@ window.addEventListener("load", async () => {
         return;
     }
 
+    setOrb("idle");
     updateLangUI();
 
     setTimeout(() => {
