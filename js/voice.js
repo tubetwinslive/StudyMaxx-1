@@ -362,42 +362,6 @@ window.addEventListener("load", async () => {
     }, 300);
 });
 
-const dot = document.getElementById("cursor-dot");
-const outline = document.getElementById("cursor-outline");
-
-const interactables = document.querySelectorAll("a, button, .js-3d-card, .how-card");
-
-interactables.forEach((el) => {
-    el.addEventListener("mouseenter", () => {
-        if (!outline) return;
-        outline.style.width = "60px";
-        outline.style.height = "60px";
-        outline.style.backgroundColor = "rgba(147, 51, 234, 0.1)";
-    });
-
-    el.addEventListener("mouseleave", () => {
-        if (!outline) return;
-        outline.style.width = "40px";
-        outline.style.height = "40px";
-        outline.style.backgroundColor = "transparent";
-    });
-});
-
-
-window.addEventListener("mousemove", (e) => {
-    const x = e.clientX;
-    const y = e.clientY;
-
-    if (dot) {
-        dot.style.left = x + "px";
-        dot.style.top = y + "px";
-    }
-
-    if (outline) {
-        outline.style.left = x + "px";
-        outline.style.top = y + "px";
-    }
-});
 
 // ===============================
 // KEYBOARD SHORTCUTS

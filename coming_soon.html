@@ -24,6 +24,7 @@
       --text-secondary: #9a9ab5;
       --text-muted: #6f6f8c;
       --purple: #8b5cf6;
+      --purple-dark: #6d28d9;
       --font-heading: "Zen Dots", cursive;
       --font-body: "Zalando Sans Expanded", sans-serif;
       --radius: 18px;
@@ -154,20 +155,7 @@
 
   </div>
 </div>
-<script>
-  const dot = document.getElementById("cursor-dot");
-  const outline = document.getElementById("cursor-outline");
-
-  window.addEventListener("mousemove", (e) => {
-    const posX = e.clientX;
-    const posY = e.clientY;
-    dot.style.left = `${posX}px`;
-    dot.style.top = `${posY}px`;
-    outline.style.left = `${posX}px`;
-    outline.style.top = `${posY}px`;
-  });
-</script>
-
+<script src="js/custom-cursor.js"></script>
 
 <footer class="footer">
   <p class="footer-note">

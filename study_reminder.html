@@ -739,19 +739,6 @@
     <div class="cursor-dot"></div>
     <div class="cursor-outline"></div>
 
-    <script>
-        const dot = document.querySelector(".cursor-dot");
-        const outline = document.querySelector(".cursor-outline");
-
-        window.addEventListener("mousemove", (e) => {
-            const { clientX, clientY } = e;
-
-            dot.style.left = clientX + "px";
-            dot.style.top = clientY + "px";
-
-            outline.style.left = clientX + "px";
-            outline.style.top = clientY + "px";
-        });
-    </script>
+    <script src="js/custom-cursor.js"></script>
 </body>
 </html>
