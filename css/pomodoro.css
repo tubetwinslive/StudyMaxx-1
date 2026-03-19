@@ -826,3 +826,275 @@ body {
         height: 260px;
     }
 }
+/* ===== DESKTOP LEFT/RIGHT LAYOUT OVERRIDE ===== */
+
+.container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.pomodoro-wrapper {
+    width: min(1200px, 100%);
+    min-height: calc(100vh - 40px);
+    display: grid;
+    grid-template-columns: minmax(380px, 460px) minmax(420px, 1fr);
+    grid-template-areas:
+        "title title"
+        "timer presets"
+        "controls custom"
+        ". session"
+        ". reset";
+    column-gap: 48px;
+    row-gap: 18px;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+/* title */
+.pomodoro-title {
+    grid-area: title;
+    text-align: center;
+    margin: 0 0 8px 0;
+}
+
+/* LEFT SIDE */
+.timer-display {
+    grid-area: timer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-self: center;
+    gap: 14px;
+}
+
+.timer-controls {
+    grid-area: controls;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 420px;
+    justify-self: center;
+}
+
+/* RIGHT SIDE */
+.presets-section {
+    grid-area: presets;
+    width: 100%;
+    max-width: 520px;
+    justify-self: center;
+}
+
+.custom-time-section {
+    grid-area: custom;
+    width: 100%;
+    max-width: 520px;
+    justify-self: center;
+}
+
+.session-counter {
+    grid-area: session;
+    justify-self: center;
+    margin-top: 4px;
+}
+
+#session-reset {
+    grid-area: reset;
+    justify-self: center;
+    margin-top: 2px;
+}
+
+/* make right side use space better */
+.preset-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(80px, 1fr));
+    gap: 10px;
+}
+
+.preset-btn {
+    min-height: 84px;
+    padding: 12px 8px;
+}
+
+.custom-time-input {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+}
+
+.section-title {
+    text-align: center;
+}
+
+/* keep left side visually balanced */
+.timer-circle {
+    width: 240px;
+    height: 240px;
+}
+
+.timer-text {
+    font-size: clamp(2.8rem, 5vw, 3.8rem);
+}
+
+.timer-label {
+    font-size: 0.85rem;
+}
+
+/* laptop / tablet */
+@media (max-width: 980px) {
+    .pomodoro-wrapper {
+        width: min(760px, 100%);
+        min-height: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 80px 16px 24px;
+    }
+
+    .pomodoro-title,
+    .timer-display,
+    .timer-controls,
+    .presets-section,
+    .custom-time-section,
+    .session-counter,
+    #session-reset {
+        width: 100%;
+        max-width: 460px;
+    }
+
+    .timer-display,
+    .timer-controls,
+    .session-counter,
+    #session-reset {
+        justify-self: center;
+        align-self: center;
+    }
+
+    .presets-section,
+    .custom-time-section {
+        justify-self: center;
+    }
+
+    .section-title {
+        text-align: center;
+    }
+
+    .custom-time-input {
+        justify-content: center;
+    }
+
+    .session-counter,
+    #session-reset {
+        align-self: center;
+    }
+
+    .timer-circle {
+        width: 190px;
+        height: 190px;
+    }
+}
+
+/* mobile */
+@media (max-width: 768px) {
+    .container {
+        padding: 14px;
+    }
+
+    .pomodoro-wrapper {
+        padding: 72px 10px 16px;
+        gap: 14px;
+    }
+
+    .pomodoro-title {
+        font-size: 1.5rem;
+    }
+
+    .timer-circle {
+        width: 160px;
+        height: 160px;
+    }
+
+    .timer-text {
+        font-size: 2.5rem;
+    }
+
+    .timer-controls {
+        gap: 8px;
+    }
+
+    .control-btn {
+        padding: 8px 14px;
+        font-size: 0.8rem;
+    }
+
+    .preset-buttons {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+    }
+
+    .preset-btn {
+        min-height: 74px;
+        padding: 10px 4px;
+        border-radius: 10px;
+    }
+
+    .preset-time {
+        font-size: 1.1rem;
+    }
+
+    .preset-label {
+        font-size: 0.5rem;
+    }
+
+    .section-title {
+        font-size: 0.6rem;
+        margin-bottom: 8px;
+        text-align: center;
+    }
+
+    .custom-time-input {
+        gap: 6px;
+        justify-content: center;
+    }
+
+    .input-group input {
+        width: 60px;
+        padding: 8px 6px;
+        font-size: 0.9rem;
+    }
+
+    .input-group label {
+        font-size: 0.55rem;
+    }
+
+    .set-custom-btn {
+        padding: 8px 14px;
+        font-size: 0.75rem;
+    }
+
+    .session-counter {
+        padding: 8px 18px;
+    }
+
+    .session-counter p {
+        font-size: 0.75rem;
+    }
+
+    #session-reset {
+        padding: 6px 12px;
+        font-size: 0.7rem;
+    }
+}
