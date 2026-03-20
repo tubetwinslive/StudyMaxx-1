@@ -719,6 +719,7 @@ body {
     #session-reset {
         padding: 6px 12px;
         font-size: 0.7rem;
+        width: fit-content;
     }
 
     .back-btn,
@@ -1096,5 +1097,7 @@ body {
     #session-reset {
         padding: 6px 12px;
         font-size: 0.7rem;
+        width: fit-content;
     }
 }
+
