@@ -179,6 +179,7 @@
 }
 
 .chat-greeting {
+    font-family: "Syne", "Zen Dots", sans-serif;
     font-size: 2.5rem;
     font-weight: 700;
     color: var(--text-primary);
