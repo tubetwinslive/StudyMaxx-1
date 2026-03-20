@@ -1150,3 +1150,161 @@ body {
     }
 }
 
+/* ===== FINAL VIEWPORT-FIT OVERRIDES ===== */
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+}
+
+.container {
+    min-height: 100dvh;
+    height: 100dvh;
+    padding: clamp(8px, 1.5vh, 16px);
+    overflow: hidden;
+}
+
+.pomodoro-wrapper {
+    height: calc(100dvh - clamp(16px, 3vh, 32px));
+    max-height: calc(100dvh - clamp(16px, 3vh, 32px));
+    padding: clamp(8px, 1.8vh, 20px) clamp(10px, 1.8vw, 20px);
+    row-gap: clamp(8px, 1.6vh, 16px);
+    overflow: hidden;
+}
+
+.pomodoro-title {
+    font-size: clamp(1.2rem, 3.6vh, 2rem);
+    margin-bottom: 0;
+}
+
+.timer-circle {
+    width: clamp(140px, 24vh, 220px);
+    height: clamp(140px, 24vh, 220px);
+}
+
+.timer-text {
+    font-size: clamp(2rem, 5.6vh, 3.3rem);
+}
+
+.timer-controls {
+    gap: clamp(6px, 1vh, 10px);
+}
+
+.control-btn {
+    padding: clamp(7px, 1.1vh, 10px) clamp(12px, 1.3vw, 18px);
+}
+
+.time-setup-section {
+    gap: clamp(8px, 1.1vh, 14px);
+}
+
+.preset-btn {
+    min-height: clamp(64px, 9vh, 82px);
+}
+
+.session-panel {
+    margin-top: clamp(2px, 0.7vh, 6px);
+}
+
+@media (max-width: 980px) {
+    .container {
+        min-height: 100dvh;
+        height: 100dvh;
+    }
+
+    .pomodoro-wrapper {
+        min-height: 0;
+        height: calc(100dvh - 18px);
+        max-height: calc(100dvh - 18px);
+        gap: clamp(8px, 1.3vh, 12px);
+        padding: 62px 10px 10px;
+        overflow: hidden;
+    }
+
+    .timer-circle {
+        width: clamp(132px, 21vh, 180px);
+        height: clamp(132px, 21vh, 180px);
+    }
+
+    .time-setup-section {
+        max-width: 440px;
+    }
+}
+
+@media (max-width: 768px) {
+    .pomodoro-wrapper {
+        padding: 58px 8px 8px;
+        gap: clamp(6px, 1vh, 10px);
+    }
+
+    .timer-label {
+        padding: 4px 10px;
+        font-size: 0.64rem;
+    }
+
+    .preset-buttons {
+        gap: 6px;
+    }
+
+    .session-panel {
+        padding: 8px;
+        gap: 8px;
+    }
+
+    #session-reset {
+        min-height: 34px;
+    }
+}
+
+@media (max-height: 700px) {
+    .pomodoro-wrapper {
+        row-gap: 8px;
+    }
+
+    .pomodoro-title {
+        font-size: 1.05rem;
+        letter-spacing: 1px;
+    }
+
+    .timer-circle {
+        width: 124px;
+        height: 124px;
+    }
+
+    .timer-text {
+        font-size: 1.7rem;
+    }
+
+    .timer-label {
+        font-size: 0.58rem;
+        letter-spacing: 1.3px;
+        padding: 3px 8px;
+    }
+
+    .control-btn,
+    .set-custom-btn {
+        font-size: 0.7rem;
+    }
+
+    .preset-btn {
+        min-height: 56px;
+        padding: 8px 4px;
+    }
+
+    .preset-time {
+        font-size: 1rem;
+    }
+
+    .preset-label,
+    .time-setup-subtitle,
+    .section-title,
+    .input-group label {
+        font-size: 0.5rem;
+    }
+
+    .input-group input {
+        width: 48px;
+        padding: 6px 5px;
+        font-size: 0.75rem;
+    }
+}
