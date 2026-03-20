@@ -543,11 +543,6 @@
                                 const isToday =
                                     new Date().toDateString() ===
                                     new Date(year, month, d).toDateString();
-                                const dayRems = reminders[dateKey] || [];
-                                const count = dayRems.length;
-                                const priorityClass = dayRems.some(r => r.priority === 'high') 
-                                    ? 'high' 
-                                    : (dayRems.some(r => r.priority === 'mid') ? 'mid' : 'low');
 
                                 return (
                                     <div
@@ -593,15 +588,6 @@
                                                 </div>
                                             ))}
                                         </div>
-                                            
-                                            {count > 0 && (
-                                                <span 
-                                                    className={`event-badge ${priorityClass}`} 
-                                                    title={`${count} reminders`}
-                                                >
-                                                    {count}
-                                                </span>
-                                            )}
                                     </div>
                                 );
                             })}

@@ -104,27 +104,6 @@ body {
     transition: max-height 0.3s ease;
 }
 
-.event-badge {
-    position: absolute;
-    bottom: 6px;
-    right: 6px;
-    width: 18px;
-    height: 18px;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9999px;
-    color: #ffffff;
-    font-size: 0.65rem;
-    font-weight: 800;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-}
-
-.event-badge.low { background: #7c3aed; }
-.event-badge.mid { background: #eab308; color: #111827; }
-.event-badge.high { background: #ef4444; }
-
 .reminder-chip .chip-content {
     flex: 1;
     min-width: 0;
@@ -680,7 +659,11 @@ body.light-mode .smart-input {
     .date-number {
         font-size: 0.75rem;
     }
-    .reminders-container { display: none; }
+    .reminders-container { 
+        display: flex; 
+        max-height: 64px; 
+        gap: 4px; 
+    }
     .reminder-chip {
         padding: 6px 8px;
         font-size: 0.7rem;
@@ -693,7 +676,6 @@ body.light-mode .smart-input {
         width: 100%;
         text-align: center;
     }
-    .event-badge { display: flex; }
     .stat-item {
         padding: 1.25rem;
     }
