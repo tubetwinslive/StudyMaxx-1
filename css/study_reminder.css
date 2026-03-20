@@ -28,11 +28,15 @@ body {
 
 
 .calendar-day {
-    min-height: 100px;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(168, 85, 247, 0.2);
     border-radius: 1rem;
     padding: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
 .calendar-day:hover {
@@ -75,6 +79,7 @@ body {
     color: #efefff;
     transition: all 0.2s ease;
     cursor: default;
+    gap: 8px;
 }
 
 .calendar-day:hover .reminders-container {
@@ -98,6 +103,19 @@ body {
     transition: max-height 0.3s ease;
 }
 
+.reminder-chip .chip-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.reminder-chip .subject-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
 .glass-card {
     background: rgba(255, 255, 255, 0.03);

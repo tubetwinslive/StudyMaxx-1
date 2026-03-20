@@ -563,7 +563,7 @@
                                         <div className="reminders-container">
                                             {reminders[dateKey]?.map((rem, idx) => (
                                                 <div key={idx} className={`reminder-chip ${rem.priority}`}>
-                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                                    <div className="chip-content" style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                                                         <small
                                                             style={{
                                                                 fontSize: '0.65rem',
@@ -573,7 +573,7 @@
                                                         >
                                                             {rem.time} • {rem.category.toUpperCase()}
                                                         </small>
-                                                        <div style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
+                                                        <div className="subject-text" style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
                                                             {rem.subject}
                                                         </div>
                                                     </div>
