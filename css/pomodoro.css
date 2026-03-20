@@ -14,6 +14,13 @@ body {
     z-index: 1;
 }
 
+.pomodoro-wrapper h1,
+.pomodoro-wrapper h2,
+.pomodoro-wrapper h3,
+.pomodoro-wrapper h4 {
+    font-family: "Syne", "Zen Dots", sans-serif;
+}
+
 .container {
     position: relative;
     z-index: 1;
