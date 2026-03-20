@@ -732,6 +732,25 @@ body.light-mode .smart-input {
     .time-row {
         gap: 0.5rem;
     }
+    .reminders-container {
+        display: flex;
+        max-height: 22px;
+        margin-top: 4px;
+        gap: 2px;
+    }
+    .reminders-container .reminder-chip:nth-child(n+2) {
+        display: none;
+    }
+    .reminder-chip {
+        padding: 2px 4px;
+        font-size: 0.6rem;
+    }
+    .reminder-chip small {
+        display: none;
+    }
+    .reminder-chip .subject-text {
+        font-size: 0.7rem;
+    }
 }
 
 @media (pointer: coarse) {
