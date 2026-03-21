@@ -47,6 +47,7 @@ generateBtn.addEventListener("click", async () => {
     try {
         const formData = new FormData();
         uploadedFiles.forEach(f => formData.append("files", f));
+
         const difficulty = document.getElementById("difficulty-level").value;
         const format = document.getElementById("card-format").value;
 
@@ -59,13 +60,22 @@ generateBtn.addEventListener("click", async () => {
             body: formData
         });
 
-        const data = await res.json();
+        const text = await res.text();
+        console.log("RAW RESPONSE:", text);
 
-        if (!res.ok) throw new Error(data.error || "Server error");
+        let data = {};
+        try {
+            data = JSON.parse(text);
+        } catch (_) {}
+
+        if (!res.ok) {
+            throw new Error(data.error || text || "Server error");
+        }
 
         renderFlashcards(data.flashcards);
 
     } catch (err) {
+        console.error("FLASHCARD FETCH ERROR:", err);
         alert(err.message);
     } finally {
         generateBtn.disabled = false;
