@@ -84,6 +84,8 @@
             const [smartMsg, setSmartMsg] = useState(null); // { type: 'success'|'error', text: string }
             const [isModalOpen, setIsModalOpen] = useState(false);
             const [activeDateKey, setActiveDateKey] = useState(null);
+            const [isDayActionsOpen, setIsDayActionsOpen] = useState(false);
+            const [isViewEventsOpen, setIsViewEventsOpen] = useState(false);
 
             const [formData, setFormData] = useState({
                 subject: '',
@@ -550,7 +552,7 @@
                                         className={`calendar-day ${isToday ? 'today' : ''}`}
                                         onClick={() => {
                                             setActiveDateKey(dateKey);
-                                            setIsModalOpen(true);
+                                            setIsDayActionsOpen(true);
                                         }}
                                     >
                                         <span
@@ -563,7 +565,7 @@
                                         <div className="reminders-container">
                                             {reminders[dateKey]?.map((rem, idx) => (
                                                 <div key={idx} className={`reminder-chip ${rem.priority}`}>
-                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                                    <div className="chip-content" style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                                                         <small
                                                             style={{
                                                                 fontSize: '0.65rem',
@@ -573,7 +575,7 @@
                                                         >
                                                             {rem.time} • {rem.category.toUpperCase()}
                                                         </small>
-                                                        <div style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
+                                                        <div className="subject-text" style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
                                                             {rem.subject}
                                                         </div>
                                                     </div>
@@ -594,9 +596,9 @@
                         </div>
                     </section>
 
-                    {/* Modal */}
+                    {/* Add Event Modal */}
                     {isModalOpen && (
-                        <div className="modal-overlay">
+                        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setIsModalOpen(false); }}>
                             <div className="modal-content">
                                 <h2
                                     className="month-title"
@@ -711,6 +713,80 @@
                             </div>
                         </div>
                     )}
+
+                    {/* Day Actions Modal */}
+                    {isDayActionsOpen && (
+                        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setIsDayActionsOpen(false); }}>
+                            <div className="modal-content small">
+                                <h3 className="modal-label" style={{ marginBottom: '1rem' }}>
+                                    {activeDateKey}
+                                </h3>
+                                <div className="modal-actions">
+                                    <button
+                                        className="action-btn primary"
+                                        onClick={() => { setIsDayActionsOpen(false); setIsViewEventsOpen(true); }}
+                                    >
+                                        View current events
+                                    </button>
+                                    <button
+                                        className="action-btn"
+                                        onClick={() => { setIsDayActionsOpen(false); setIsModalOpen(true); }}
+                                    >
+                                        Add new event
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* View Events Modal */}
+                    {isViewEventsOpen && (
+                        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setIsViewEventsOpen(false); }}>
+                            <div className="modal-content" style={{ maxWidth: '520px' }}>
+                                <h2 className="month-title" style={{ fontSize: '1.8rem', marginBottom: '0.5rem' }}>
+                                    Events on {activeDateKey}
+                                </h2>
+                                <div className="events-list">
+                                    {(reminders[activeDateKey] || []).length === 0 && (
+                                        <p className="label" style={{ color: '#9ca3af' }}>No events for this day.</p>
+                                    )}
+                                    {(reminders[activeDateKey] || []).map((rem, idx) => (
+                                        <div key={idx} className={`reminder-chip ${rem.priority}`}>
+                                            <div className="chip-content">
+                                                <small style={{ fontSize: '0.7rem', color: 'var(--soft-purple)', fontWeight: 700 }}>
+                                                    {rem.time} • {rem.category?.toUpperCase?.() || 'GENERAL'}
+                                                </small>
+                                                <div className="subject-text" style={{ fontSize: '0.9rem', fontWeight: 'bold' }}>
+                                                    {rem.subject}
+                                                </div>
+                                            </div>
+                                            <button
+                                                onClick={(e) => deleteReminder(activeDateKey, idx, e)}
+                                                className="del-btn"
+                                                title="Delete"
+                                            >
+                                                ✕
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem' }}>
+                                    <button className="btn-discard" onClick={() => setIsViewEventsOpen(false)}>Close</button>
+                                    <button className="btn-save" style={{
+                                        flex: 1,
+                                        background: 'var(--primary-purple)',
+                                        border: 'none',
+                                        color: 'white',
+                                        borderRadius: '1rem',
+                                        fontWeight: 'bold',
+                                        cursor: 'pointer'
+                                    }} onClick={() => { setIsViewEventsOpen(false); setIsModalOpen(true); }}>
+                                        Add new event
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </main>
             );
         };
@@ -739,19 +815,6 @@
     <div class="cursor-dot"></div>
     <div class="cursor-outline"></div>
 
-    <script>
-        const dot = document.querySelector(".cursor-dot");
-        const outline = document.querySelector(".cursor-outline");
-
-        window.addEventListener("mousemove", (e) => {
-            const { clientX, clientY } = e;
-
-            dot.style.left = clientX + "px";
-            dot.style.top = clientY + "px";
-
-            outline.style.left = clientX + "px";
-            outline.style.top = clientY + "px";
-        });
-    </script>
+    <script src="js/custom-cursor.js"></script>
 </body>
 </html>

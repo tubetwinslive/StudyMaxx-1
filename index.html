@@ -18,9 +18,10 @@
 
 <!-- Loading -->
 <div id="loadingScreen" class="loading-screen">
-    <div class="loader-brand">StudyMaxx</div>
+    <h2>StudyMaxx</h2>
     <div class="spinner"></div>
 </div>
+
 <div class="cursor-dot" id="cursor-dot"></div>
 <div class="cursor-outline" id="cursor-outline"></div>
 
@@ -507,12 +508,59 @@
 <script>
     window.addEventListener("load", async () => {
         const loading = document.getElementById("loadingScreen");
-        document.getElementById("loginBtn").onclick = () => location.href = "login.html?mode=signin";
-        document.getElementById("signupBtn").onclick = () => location.href = "login.html?mode=signup";
-        try { await window.__clerkScriptLoaded; await Clerk.load(); if (Clerk.user) { location.replace("dashboard.html"); return; } } catch(e) { console.error(e); }
+
+        const loginBtn = document.getElementById("loginBtn");
+        const signupBtn = document.getElementById("signupBtn");
+        const headerGetStartedBtn = document.querySelector(".header-actions .cta-btn");
+        const heroPrimaryBtn = document.querySelector(".hero-btns .btn-primary");
+        const joinBtnsWrap = document.querySelector(".join-btns");
+
+        if (loginBtn) {
+            loginBtn.onclick = () => location.href = "login.html?mode=signin";
+        }
+
+        if (signupBtn) {
+            signupBtn.onclick = () => location.href = "login.html?mode=signup";
+        }
+
+        try {
+            await window.__clerkScriptLoaded;
+            await Clerk.load();
+
+            if (Clerk.user) {
+                // Change header "Get Started" button
+                if (headerGetStartedBtn) {
+                    headerGetStartedBtn.textContent = "Go to Dashboard";
+                    headerGetStartedBtn.onclick = () => location.href = "dashboard.html";
+                }
+
+                // Change hero primary button
+                if (heroPrimaryBtn) {
+                    heroPrimaryBtn.innerHTML = `
+                        Go to Dashboard
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    `;
+                    heroPrimaryBtn.onclick = () => location.href = "dashboard.html";
+                }
+
+                // Hide Sign Up / Login section
+                if (joinBtnsWrap) {
+                    joinBtnsWrap.style.display = "none";
+                }
+            }
+        } catch (e) {
+            console.error(e);
+        }
+
         document.body.classList.remove("auth-checking");
-        loading.style.opacity = "0"; setTimeout(() => loading.style.display = "none", 300);
+        if (loading) {
+            loading.style.opacity = "0";
+            setTimeout(() => loading.style.display = "none", 300);
+        }
     });
+
 
     const hdr = document.getElementById("mainHeader");
     window.addEventListener("scroll", () => hdr.classList.toggle("scrolled", scrollY > 60));

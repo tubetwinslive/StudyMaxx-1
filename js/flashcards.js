@@ -191,33 +191,3 @@ window.addEventListener("load", function () {
         }, 300);
     }, 500);
 });
-
-const dot = document.getElementById("cursor-dot");
-const outline = document.getElementById("cursor-outline");
-
-window.addEventListener("mousemove", (e) => {
-    const posX = e.clientX;
-    const posY = e.clientY;
-    dot.style.left = `${posX}px`;
-    dot.style.top = `${posY}px`;
-    outline.style.left = `${posX}px`;
-    outline.style.top = `${posY}px`;
-});
-
-const interactables = document.querySelectorAll("a, button, .js-3d-card, .how-card");
-
-interactables.forEach((el) => {
-    el.addEventListener("mouseenter", () => {
-        if (!outline) return;
-        outline.style.width = "60px";
-        outline.style.height = "60px";
-        outline.style.backgroundColor = "rgba(147, 51, 234, 0.1)";
-    });
-
-    el.addEventListener("mouseleave", () => {
-        if (!outline) return;
-        outline.style.width = "40px";
-        outline.style.height = "40px";
-        outline.style.backgroundColor = "transparent";
-    });
-});

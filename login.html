@@ -21,6 +21,8 @@
             rel="stylesheet"
     />
 
+    <script src="js/custom-cursor.js" defer></script>
+
     <!-- Clerk (same CDN + key as dashboard & index) -->
     <script>
         const isLocalhost =
@@ -130,20 +132,6 @@
                 }, 300);
             }
         }
-    });
-
-    const dot = document.getElementById("cursor-dot");
-    const outline = document.getElementById("cursor-outline");
-
-    window.addEventListener("mousemove", (e) => {
-        const posX = e.clientX;
-        const posY = e.clientY;
-
-        dot.style.left = `${posX}px`;
-        dot.style.top = `${posY}px`;
-
-        outline.style.left = `${posX}px`;
-        outline.style.top = `${posY}px`;
     });
 </script>
 </body>

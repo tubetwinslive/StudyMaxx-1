@@ -284,28 +284,6 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-const cursorDot = document.querySelector('.cursor-dot');
-const cursorOutline = document.querySelector('.cursor-outline');
-
-if (cursorDot && cursorOutline) {
-    document.addEventListener('mousemove', (e) => {
-        cursorDot.style.left = e.clientX + 'px';
-        cursorDot.style.top = e.clientY + 'px';
-        cursorOutline.style.left = e.clientX + 'px';
-        cursorOutline.style.top = e.clientY + 'px';
-    });
-
-    document.addEventListener('mouseenter', () => {
-        cursorDot.style.opacity = '1';
-        cursorOutline.style.opacity = '1';
-    });
-
-    document.addEventListener('mouseleave', () => {
-        cursorDot.style.opacity = '0';
-        cursorOutline.style.opacity = '0';
-    });
-}
-
 const body = document.body;
 const themeToggle = document.getElementById('theme-toggle');
 
@@ -348,23 +326,4 @@ window.addEventListener("load", function () {
             if (content) content.style.display = "block";
         }, 300);
     }, 500);
-});
-
-const outline = document.getElementById("cursor-outline");
-const interactables = document.querySelectorAll("a, button, .js-3d-card, .how-card");
-
-interactables.forEach((el) => {
-    el.addEventListener("mouseenter", () => {
-        if (!outline) return;
-        outline.style.width = "60px";
-        outline.style.height = "60px";
-        outline.style.backgroundColor = "rgba(147, 51, 234, 0.1)";
-    });
-
-    el.addEventListener("mouseleave", () => {
-        if (!outline) return;
-        outline.style.width = "40px";
-        outline.style.height = "40px";
-        outline.style.backgroundColor = "transparent";
-    });
 });

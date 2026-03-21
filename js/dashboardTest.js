@@ -360,7 +360,7 @@ async function initDashboard() {
         const viewProfileBtn = qs("#viewProfileBtn");
         if (viewProfileBtn) viewProfileBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            window.location.href = "profile.html";
+            window.location.href = "dashboard.html";
         });
 
         const logoutBtn = qs("#logoutBtn");

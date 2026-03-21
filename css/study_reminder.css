@@ -28,11 +28,16 @@ body {
 
 
 .calendar-day {
-    min-height: 100px;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(168, 85, 247, 0.2);
     border-radius: 1rem;
     padding: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
 }
 
 .calendar-day:hover {
@@ -75,6 +80,7 @@ body {
     color: #efefff;
     transition: all 0.2s ease;
     cursor: default;
+    gap: 8px;
 }
 
 .calendar-day:hover .reminders-container {
@@ -98,6 +104,19 @@ body {
     transition: max-height 0.3s ease;
 }
 
+.reminder-chip .chip-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.reminder-chip .subject-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
 .glass-card {
     background: rgba(255, 255, 255, 0.03);
@@ -155,14 +174,6 @@ body {
     border-left-color: #a855f7; /* Default Purple */
     background: rgba(168, 85, 247, 0.2); 
 }
-
-
-
-/* Custom Scrollbar */
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: #000; }
-::-webkit-scrollbar-thumb { background: #581c87; border-radius: 10px; border: 2px solid #000; }
-::-webkit-scrollbar-thumb:hover { background: #7e22ce; }
 
 /* Responsive adjustments */
 
@@ -278,6 +289,49 @@ body {
     display: flex;
     flex-direction: column;
     gap: 2rem; /* Adds space between "crumpled" elements */
+}
+
+.modal-content.small {
+    max-width: 360px;
+    padding: 1.5rem;
+    gap: 1rem;
+}
+
+.modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.action-btn {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border-radius: 0.9rem;
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.action-btn:hover {
+    background: rgba(168, 85, 247, 0.15);
+}
+.action-btn.primary {
+    background: var(--primary-purple);
+    border-color: var(--primary-purple);
+}
+.action-btn.primary:hover {
+    filter: brightness(1.05);
+}
+
+.events-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
 }
 
 .modal-label {
@@ -630,7 +684,7 @@ body.light-mode .smart-input {
         font-size: 1rem;
     }
     .calendar-day {
-        min-height: 90px;
+        min-height: 0;
         padding: 8px;
     }
     .calendar-grid {
@@ -643,14 +697,15 @@ body.light-mode .smart-input {
     .calendar-grid {
         gap: 8px;
         padding: 1rem;
-        grid-auto-rows: 1fr;
+        grid-auto-rows: auto;
     }
     .date-number {
         font-size: 0.75rem;
     }
-    .reminders-container {
-        max-height: 64px;
-        gap: 4px;
+    .reminders-container { 
+        display: flex; 
+        max-height: 64px; 
+        gap: 4px; 
     }
     .reminder-chip {
         padding: 6px 8px;
@@ -698,7 +753,7 @@ body.light-mode .smart-input {
         font-size: 2rem;
     }
     .calendar-day {
-        min-height: 72px;
+        min-height: 0;
         border-radius: 1rem;
         padding: 6px;
     }
@@ -719,6 +774,25 @@ body.light-mode .smart-input {
     }
     .time-row {
         gap: 0.5rem;
+    }
+    .reminders-container {
+        display: flex;
+        max-height: 22px;
+        margin-top: 4px;
+        gap: 2px;
+    }
+    .reminders-container .reminder-chip:nth-child(n+2) {
+        display: none;
+    }
+    .reminder-chip {
+        padding: 2px 4px;
+        font-size: 0.6rem;
+    }
+    .reminder-chip small {
+        display: none;
+    }
+    .reminder-chip .subject-text {
+        font-size: 0.7rem;
     }
 }
 
