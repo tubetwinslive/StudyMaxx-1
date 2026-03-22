@@ -144,10 +144,6 @@
     box-shadow: 0 20px 55px rgba(147, 51, 234, 0.34);
 }
 
-/* ===============================
-   SETTINGS PANEL
-=================================*/
-
 .settings-panel {
     border-radius: 18px;
     background: radial-gradient(1200px 800px at 70% 0%, rgba(147, 51, 234, 0.10), transparent 55%),
@@ -277,3 +273,186 @@
 .flashcard-item:focus {
     outline: 2px solid rgba(147, 51, 234, 0.6);
 }
+
+
+.fill-blank-card,
+.mc-card {
+    height: auto;
+    min-height: 280px;
+    cursor: default;       /* not a flip card */
+}
+
+.fill-blank-card:hover,
+.mc-card:hover {
+    box-shadow: 0 12px 32px rgba(147, 51, 234, 0.15);
+}
+
+.fill-blank-card .flashcard-front,
+.mc-card .flashcard-front {
+    position: relative;
+    height: auto;
+}
+
+.fill-blank-card .flashcard-content,
+.mc-card .flashcard-content {
+    height: 100%;
+}
+
+/* ---- Fill in the Blank ---- */
+.fill-sentence {
+    line-height: 1.8;
+    font-size: 1rem;
+}
+
+.blank-placeholder {
+    display: inline-block;
+    border-bottom: 2px solid #a855f7;
+    min-width: 80px;
+    color: transparent;
+    margin: 0 4px;
+}
+
+.fill-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    align-items: center;
+}
+
+.fill-input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1.5px solid rgba(168, 85, 247, 0.4);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.15);
+    color: #ffffff;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.fill-input:focus {
+    border-color: #a855f7;
+}
+
+.fill-input:disabled {
+    opacity: 0.6;
+}
+
+.fill-check-btn {
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #a855f7, #7c3aed);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: opacity 0.2s, box-shadow 0.2s;
+    box-shadow: 0 6px 20px rgba(147, 51, 234, 0.28);
+}
+
+.fill-check-btn:hover:not(:disabled) {
+    opacity: 0.88;
+    box-shadow: 0 10px 30px rgba(147, 51, 234, 0.38);
+}
+
+.fill-check-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.fill-feedback {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.fill-feedback.correct  { background: rgba(34, 197, 94, 0.15);  color: #22c55e; }
+.fill-feedback.incorrect { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+.fill-feedback.warning  { background: rgba(234, 179, 8, 0.15);  color: #eab308; }
+
+/* ---- Multiple Choice ---- */
+.mc-question {
+    margin-bottom: 12px;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.mc-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.mc-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(147, 51, 234, 0.25);
+    background: rgba(0, 0, 0, 0.10);
+    color: #ffffff;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.88rem;
+    transition: background 0.15s, border-color 0.15s;
+    width: 100%;
+}
+
+.mc-option:hover:not(:disabled) {
+    background: rgba(147, 51, 234, 0.15);
+    border-color: #a855f7;
+}
+
+.mc-option:disabled {
+    cursor: default;
+}
+
+.mc-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(147, 51, 234, 0.2);
+    font-weight: 700;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+}
+
+.mc-option.mc-correct {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: #22c55e;
+}
+
+.mc-option.mc-correct .mc-letter {
+    background: #22c55e;
+    color: #fff;
+}
+
+.mc-option.mc-wrong {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: #ef4444;
+}
+
+.mc-option.mc-wrong .mc-letter {
+    background: #ef4444;
+    color: #fff;
+}
+
+.mc-feedback {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.mc-feedback.correct  { background: rgba(34, 197, 94, 0.15);  color: #22c55e; }
+.mc-feedback.incorrect { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
