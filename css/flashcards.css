@@ -192,14 +192,13 @@
     opacity: 0.5;
 }
 
-
 .flashcards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 2rem;
 }
 
-
+/* Flashcard */
 .flashcard-item {
     background: var(--card-bg);
     border: 1px solid rgba(147, 51, 234, 0.15);
@@ -278,21 +277,3 @@
 .flashcard-item:focus {
     outline: 2px solid rgba(147, 51, 234, 0.6);
 }
-
-.flashcard-options {
-    margin-top: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-}
-
-.flashcard-option {
-    padding: 0.7rem 0.9rem;
-    border-radius: 8px;
-    background: rgba(147, 51, 234, 0.08);
-    border: 1px solid rgba(147, 51, 234, 0.15);
-    color: #ffffff;
-    font-size: 0.95rem;
-}
-
-
