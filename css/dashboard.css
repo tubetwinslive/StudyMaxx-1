@@ -659,35 +659,47 @@ img {
 
 @media (max-width: 1100px) {
     .dashboard-grid {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
         min-height: auto;
     }
 
-    .welcome-card{
+    .lower-grid {
+        display: contents;
+    }
+
+    .welcome-card {
         order: 1;
     }
 
-    .lower-grid {
+    .focus-card {
         order: 2;
-        grid-template-columns: 1fr;
-        display: grid;
-        gap: 16px;
     }
 
-    .stats-card{
+    .stats-card {
         order: 3;
     }
 
-    .welcome-card,
-    .stats-card,
-    .lower-grid {
-        grid-column: auto;
-        grid-row: auto;
+    .features-card {
+        order: 4;
     }
 
     .side-column {
+        order: 5;
+        display: grid;
         grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .welcome-card,
+    .focus-card,
+    .stats-card,
+    .features-card,
+    .side-column {
+        grid-column: auto;
+        grid-row: auto;
+        width: 100%;
     }
 }
 
