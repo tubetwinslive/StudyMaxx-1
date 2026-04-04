@@ -664,15 +664,26 @@ img {
         min-height: auto;
     }
 
+    .welcome-card{
+        order: 1;
+    }
+
+    .lower-grid {
+        order: 2;
+        grid-template-columns: 1fr;
+        display: grid;
+        gap: 16px;
+    }
+
+    .stats-card{
+        order: 3;
+    }
+
     .welcome-card,
     .stats-card,
     .lower-grid {
         grid-column: auto;
         grid-row: auto;
-    }
-
-    .lower-grid {
-        grid-template-columns: 1fr;
     }
 
     .side-column {
