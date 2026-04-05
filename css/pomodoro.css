@@ -976,6 +976,8 @@ body {
     .session-panel {
         width: 100%;
         max-width: 460px;
+        margin-left: auto;
+        margin-right: auto;
     }
 
     .timer-display,
